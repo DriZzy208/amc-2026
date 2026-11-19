@@ -1,6 +1,6 @@
 import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 
-// Bottom tabs, in order. Edited by `npm run feature:new` on main only.
+// Bottom tabs, in order. Add an entry here when a feature gets its own tab.
 // `route` = file name in src/app/(tabs)/, `sf` = iOS SF Symbol, `md` = Android Material icon.
 
 export type TabConfig = {

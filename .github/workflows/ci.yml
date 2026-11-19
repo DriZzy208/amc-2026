@@ -14,16 +14,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: npm
       - run: npm ci --no-audit --no-fund
-      - name: Scope
-        if: github.event_name == 'pull_request'
-        run: node scripts/check-scope.mjs
       - name: Typecheck
         run: npm run typecheck
       - name: Lint

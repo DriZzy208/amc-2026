@@ -1,6 +1,6 @@
 # L'app
 
-<!-- À remplir pendant la discussion du début, avant de scaffolder les features.
+<!-- À remplir pendant la discussion du début, avant de coder la structure.
      Les agents lisent ce fichier en premier: plus c'est clair, mieux ils codent. -->
 
 ## Thème du hackathon

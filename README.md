@@ -1,98 +1,86 @@
 # AMC 2026
 
-Notre app pour l'Applets Mobile Challenge (21-22 novembre, ÉTS). Expo + React Native + TypeScript.
+Notre app pour l'**Applets Mobile Challenge** (7e édition, ÉTS, 21-22 novembre 2026): 24h pour faire une app mobile
+sur un thème dévoilé au début. L'idée et les features sont dans [`docs/IDEA.md`](docs/IDEA.md).
 
-## Setup (à faire AVANT samedi, le wifi de l'ÉTS est lent)
+Stack: **Expo (SDK 58) + React Native + TypeScript**, expo-router pour la navigation, React Query pour les données.
+Le repo contient une base (thème, composants UI, navigation, client API) et une feature d'exemple à copier.
 
-Prérequis: Node 22+, git, l'app **Expo Go** sur ton téléphone, et ton agent (Claude Code / Codex) installé et connecté.
+## Lancer l'app
+
+Prérequis:
+
+- Node 22+ et git
+- L'app **Expo Go** sur ton téléphone (App Store / Play Store)
 
 ```bash
-git clone git@github.com:DriZzy208/amc-2026.git
+git clone https://github.com/DriZzy208/amc-2026.git
 cd amc-2026
-npm install          # installe aussi le hook git de scope
-npm start            # scanne le QR code avec Expo Go
+npm install
+npm start
 ```
 
-Tu dois voir l'onglet "Exemple" avec deux items. Si ça marche, t'es prêt.
+Scanne le QR code avec Expo Go (Android) ou l'appareil photo (iPhone). Tu dois voir l'onglet "Exemple".
 
-Pas sur le même réseau que ton ordi? `npm start -- --tunnel`.
+- Ton téléphone ne trouve pas l'ordi (wifi de l'école, réseau différent)? `npm start -- --tunnel`
+- `npm run check`: typecheck + lint
+- `npm run format`: formate le code avec Prettier
 
-## Comment on travaille
+**Fais tout ça avant samedi**: le wifi de l'ÉTS est lent, il faut que `npm install` soit déjà fait.
 
-**1. Discussion (début du hackathon).** On choisit l'idée, on remplit `docs/IDEA.md`, on découpe en features
-qui se touchent le moins possible. Une feature = une personne.
+## Contribuer
 
-**2. Main (Noril).** Pour chaque feature:
+### Comment on se divise le travail
+
+Chaque personne a **une feature** (une partie de l'app), dans son propre dossier `src/features/<feature>/`.
+Comme chacun travaille dans son dossier, on évite presque tous les conflits.
+Les fichiers partagés (`src/shared/`, les layouts, `package.json`) se touchent le moins possible.
+
+### Le workflow
 
 ```bash
-npm run feature:new -- profil --tab "Profil" --sf person.crop.circle --md person
+git checkout main && git pull
+git checkout -b feat/<ta-feature>
 ```
 
-Ça crée le dossier, l'écran vide, la route, l'onglet et un `FEATURE.md` à compléter.
-On complète les `FEATURE.md`, commit, push. Tout ce qui est partagé (thème, composants, backend) est fait à ce moment-là.
+1. Lance ton agent dans le repo (voir plus bas).
+2. Commit souvent, petits commits clairs: `profil: ajoute la liste d'amis`.
+3. Avant la PR: `git pull --rebase origin main` puis `npm run check`.
+4. Push et ouvre une PR vers `main`. Si tu as touché un fichier hors de ta feature, dis-le dans la PR.
+5. Quelqu'un review, on squash merge, et tout le monde `git pull` sur main.
 
-**3. Features.** Chacun part de main:
+Jamais de push direct sur `main`, jamais de force-push.
 
-```bash
-npm run feature:start -- profil
-```
+### Avec un agent
 
-Ça crée `feat/profil` depuis `origin/main` et affiche le prompt à donner à ton agent
-(aussi dans `.agent/PROMPT.md`):
+Le contexte du projet (structure, règles, conventions) est dans [`AGENTS.md`](AGENTS.md). Ton agent le lit tout seul:
 
-```bash
-claude "$(cat .agent/PROMPT.md)"     # Claude Code
-codex "$(cat .agent/PROMPT.md)"      # Codex
-```
+| Agent         | Comment                                                                   |
+| ------------- | ------------------------------------------------------------------------- |
+| Claude Code   | `claude` dans le dossier du repo (lit `CLAUDE.md`, qui pointe vers AGENTS.md) |
+| Codex         | `codex` dans le dossier du repo (lit `AGENTS.md`)                         |
+| Gemini (web)  | Colle le contenu de `AGENTS.md` au début de la conversation               |
 
-Deuxième agent sur la même feature, dans un dossier séparé pour pas qu'ils se marchent dessus:
+Dis à ton agent sur quelle feature tu travailles, par exemple:
 
-```bash
-npm run feature:start -- profil --as api --worktree --focus "api.ts et hooks.ts"
-```
+> Je travaille sur la feature `profil` (branche feat/profil). Lis AGENTS.md et docs/IDEA.md. Ne modifie que
+> src/features/profil/ et ses routes. Propose-moi un plan avant de coder.
 
-**Gemini dans le browser** (pas d'accès au repo):
+### Ajouter une feature
 
-```bash
-npm run feature:context -- profil   # génère .agent/context-profil.md (copié dans le presse-papier)
-# colle dans Gemini, colle sa réponse dans .agent/response.md
-npm run feature:apply -- profil     # écrit les fichiers, refuse ceux hors scope
-```
+Copie `src/features/example/` et regarde comment il est branché:
 
-**4. PR.** `npm run sync` puis `npm run check`, push, PR vers main. La CI vérifie le scope, les types et le lint.
-Review à la main, squash merge. Tout le monde fait `npm run sync` après un merge.
+- `src/features/<nom>/`: écrans, composants, `hooks.ts`, `api.ts`, `types.ts`
+- `src/app/(tabs)/<nom>.tsx`: si la feature a un onglet (et ajoute-le dans `src/shared/config/tabs.ts`)
+- `src/app/<nom>/...`: les autres écrans de la feature (ex. `[id].tsx` pour un détail)
 
-## La règle du scope
-
-Sur `feat/<feature>`, on modifie seulement `src/features/<feature>/`, `src/app/<feature>/`,
-`src/app/(tabs)/<feature>.tsx` et `assets/<feature>/`. Le reste appartient à main.
-
-Besoin d'un truc ailleurs? Une ligne dans `src/features/<feature>/REQUESTS.md`. Noril le fait sur une branche
-`core/...`, merge vite, tout le monde sync.
-
-C'est vérifié à 3 endroits: hook Claude Code (bloque l'écriture), hook git pre-commit (bloque le commit, peu importe l'outil),
-CI (bloque la PR).
-
-## Scripts
-
-| Commande                        | Quoi                                             |
-| ------------------------------- | ------------------------------------------------ |
-| `npm start`                     | Serveur Expo                                     |
-| `npm run check`                 | typecheck + lint + scope                         |
-| `npm run sync`                  | Rebase sur origin/main                           |
-| `npm run feature:new -- <nom>`  | (main) Crée une feature                          |
-| `npm run feature:start -- <nom>`| Branche + prompt pour l'agent                    |
-| `npm run feature:context -- <nom>` | Contexte à coller dans un agent web           |
-| `npm run feature:apply -- <nom>`| Applique la réponse de l'agent web               |
+Les règles de code sont dans [`docs/CONVENTIONS.md`](docs/CONVENTIONS.md).
 
 ## Structure
 
 ```
-src/app/          routes (expo-router), minces
-src/features/     une feature par dossier, tout son code dedans
-src/shared/       ui, theme, api, config (géré par main)
-docs/             IDEA.md (l'app), CONVENTIONS.md, PITCH.md
-scripts/          outils de workflow
+src/app/          routes (expo-router), fichiers minces qui importent depuis features/
+src/features/     une feature par dossier
+src/shared/       ui, theme, api, config (partagé par tout le monde)
+docs/             IDEA.md (l'app), CONVENTIONS.md, PITCH.md (la présentation)
 ```
-
-Détails pour les agents (et les humains): [AGENTS.md](AGENTS.md).

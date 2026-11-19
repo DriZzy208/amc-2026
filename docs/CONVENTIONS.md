@@ -30,7 +30,7 @@ Screen  →  hooks.ts (useQuery / useMutation)  →  api.ts  →  shared/api (ht
 
 ## Git
 
-- Branches: `feat/<feature>` (ou `feat/<feature>-<suffixe>` pour un 2e agent). Changements de main: `core/<sujet>`.
+- Branches: `feat/<feature>`.
 - Commits courts au présent, préfixés par la feature: `profil: ajoute la liste d'amis`.
 - PR petite et souvent (toutes les 1-2h), squash merge.
-- `npm run sync` avant d'ouvrir une PR.
+- `git pull --rebase origin main` avant d'ouvrir une PR.

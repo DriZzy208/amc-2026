@@ -1,4 +1,0 @@
-#!/bin/sh
-# Blocks commits on feat/* branches that touch files outside the feature.
-# Works for everyone: Claude Code, Codex, Gemini copy-paste, and humans.
-node scripts/check-scope.mjs --staged

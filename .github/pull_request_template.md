@@ -10,5 +10,4 @@
 
 - [ ] `npm run check` passe
 - [ ] Testé sur un vrai téléphone (iOS ou Android)
-- [ ] Rien hors de la feature (la CI le vérifie)
-- [ ] Les besoins hors scope sont dans `REQUESTS.md`
+- [ ] Fichiers hors de ma partie modifiés seulement si nécessaire (et mentionnés ici)

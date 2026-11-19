@@ -45,13 +45,7 @@
     "typecheck": "tsc --noEmit",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
-    "check": "npm run typecheck && npm run lint && node scripts/check-scope.mjs",
-    "sync": "git fetch origin && git rebase origin/main",
-    "feature:new": "node scripts/feature-new.mjs",
-    "feature:start": "node scripts/feature-start.mjs",
-    "feature:context": "node scripts/feature-context.mjs",
-    "feature:apply": "node scripts/feature-apply.mjs",
-    "prepare": "node scripts/setup-hooks.mjs"
+    "check": "npm run typecheck && npm run lint"
   },
   "private": true
 }
