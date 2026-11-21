@@ -32,6 +32,7 @@ export const ICON_NAMES = [
   'error',
   'delete',
   'filter',
+  'settings',
   'checkbox',
   'checkbox-checked',
   'offline',

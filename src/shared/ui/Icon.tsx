@@ -41,6 +41,7 @@ const IONICONS: Record<IconName, IoniconName> = {
   error: 'alert-circle-outline',
   delete: 'trash-outline',
   filter: 'options',
+  settings: 'settings-outline',
   checkbox: 'square-outline',
   'checkbox-checked': 'checkbox',
   offline: 'cloud-offline-outline',
