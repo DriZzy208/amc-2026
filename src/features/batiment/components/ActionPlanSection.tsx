@@ -7,6 +7,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/shared/ui';
 
 import { useActionPlan } from '../hooks';
 import { ActionCard } from './ActionCard';
+import { NotFoundNotice } from './NotFoundNotice';
 
 export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
   const { spacing } = useTheme();
@@ -15,7 +16,15 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
   const toggleDone = useToggleActionDone();
 
   if (plan.isPending || done.isPending) return <LoadingState />;
-  if (plan.error) return <ErrorState error={plan.error} onRetry={plan.refetch} />;
+  if (plan.error) {
+    return (
+      <NotFoundNotice
+        title="Plan d’action indisponible"
+        cause={`Le plan dépend de l’année et des permis du bâtiment. ${plan.error.message}`}
+        onRetry={plan.refetch}
+      />
+    );
+  }
   if (done.error) return <ErrorState error={done.error} onRetry={done.refetch} />;
 
   return (

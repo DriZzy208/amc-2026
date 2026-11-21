@@ -2,6 +2,7 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 
 import type { AddressKey } from '@/shared/domain';
+import { useTheme } from '@/shared/theme';
 import { ErrorState, LoadingState, Screen } from '@/shared/ui';
 
 import { ActionPlanSection } from '../components/ActionPlanSection';
@@ -13,6 +14,7 @@ import { useAddress } from '../hooks';
 import type { BuildingSection } from '../types';
 
 export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
+  const { colors } = useTheme();
   const [section, setSection] = useState<BuildingSection>('summary');
   const { data: address, isPending, error, refetch } = useAddress(addressKey);
 
@@ -21,7 +23,15 @@ export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
 
   return (
     <Screen edges={[]}>
-      <Stack.Screen options={{ title: `${address.civic} ${address.street}` }} />
+      {/* Opaque header: on iOS 26 the default native header is translucent and the content slid under it. */}
+      <Stack.Screen
+        options={{
+          title: `${address.civic} ${address.street}`,
+          headerTransparent: false,
+          headerStyle: { backgroundColor: colors.background },
+          headerShadowVisible: false,
+        }}
+      />
       <HomeButton addressKey={addressKey} />
       <SectionTabs value={section} onChange={setSection} />
       {section === 'summary' && <SummarySection address={address} />}
