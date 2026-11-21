@@ -62,3 +62,4 @@ npm run check      # typecheck + lint, doit passer avant de dire "fini"
 - Propose un plan court avant de coder.
 - Petits commits clairs (`profil: liste des amis`).
 - Pas de push sur main, pas de force-push.
+- Pas de coauthor line
