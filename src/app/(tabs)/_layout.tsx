@@ -9,6 +9,7 @@ export default function TabsLayout() {
   return (
     <NativeTabs
       backgroundColor={colors.background}
+      tintColor={colors.primary}
       indicatorColor={colors.surfaceAlt}
       labelStyle={{ selected: { color: colors.text } }}>
       {TABS.map((tab) => (
