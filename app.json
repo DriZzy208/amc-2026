@@ -32,6 +32,19 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
+      ],
+      [
+        "expo-location",
+        {
+          "locationWhenInUsePermission": "Pour trouver votre maison"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Pour ajouter des photos de vos travaux",
+          "cameraPermission": "Pour ajouter des photos de vos travaux"
+        }
       ]
     ],
     "experiments": {
