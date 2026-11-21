@@ -3,7 +3,8 @@ import { View } from 'react-native';
 import { riskColor, type RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 
-export function RiskDot({ level }: { level: RiskLevel }) {
+/** A null level means the neighbourhood has no data yet. */
+export function RiskDot({ level }: { level: RiskLevel | null }) {
   const { colors, spacing, radius } = useTheme();
 
   return (
@@ -12,7 +13,7 @@ export function RiskDot({ level }: { level: RiskLevel }) {
         width: spacing.md,
         height: spacing.md,
         borderRadius: radius.pill,
-        backgroundColor: colors[riskColor(level)],
+        backgroundColor: level === null ? colors.textMuted : colors[riskColor(level)],
       }}
     />
   );

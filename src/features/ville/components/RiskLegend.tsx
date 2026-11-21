@@ -7,10 +7,11 @@ import { Text } from '@/shared/ui';
 import { RiskDot } from './RiskDot';
 
 // One representative level per color of riskColor().
-const LEGEND: { level: RiskLevel; label: string }[] = [
+const LEGEND: { level: RiskLevel | null; label: string }[] = [
   { level: 4, label: 'Élevé' },
   { level: 2, label: 'Modéré à moyen' },
   { level: 1, label: 'Faible' },
+  { level: null, label: 'À venir' },
 ];
 
 /** Floats over the top of the map, where it cannot hide the map's legal notice. */
@@ -35,10 +36,10 @@ export function RiskLegend() {
         backgroundColor: colors.surface,
       }}>
       <Text variant="caption" bold>
-        Risque pluie
+        Pluie
       </Text>
       {LEGEND.map(({ level, label }) => (
-        <View key={level} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+        <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
           <RiskDot level={level} />
           <Text variant="caption">{label}</Text>
         </View>

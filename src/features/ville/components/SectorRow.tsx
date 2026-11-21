@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
-import { riskLabel, type Sector } from '@/shared/domain';
+import { riskColor, riskLabel, type Sector } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, Text } from '@/shared/ui';
 
@@ -11,14 +11,23 @@ import { RiskDot } from './RiskDot';
 type Props = {
   sector: Sector;
   rank: number;
+  selected: boolean;
   onPress: () => void;
 };
 
-export function SectorRow({ sector, rank, onPress }: Props) {
+export function SectorRow({ sector, rank, selected, onPress }: Props) {
   const { colors, spacing, fontSize } = useTheme();
 
   return (
-    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+    <Card
+      onPress={onPress}
+      style={{
+        flexDirection: 'row',
+        alignItems: 'center',
+        gap: spacing.md,
+        borderWidth: 2,
+        borderColor: selected ? colors[riskColor(sector.rainRisk)] : 'transparent',
+      }}>
       <Text variant="subtitle" color="textMuted">
         {rank}
       </Text>
