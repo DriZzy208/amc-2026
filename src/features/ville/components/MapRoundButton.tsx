@@ -42,7 +42,13 @@ export function MapRoundButton({ icon, label, active = false, expanded, onPress 
         borderColor: CITY.text,
         backgroundColor: active ? CITY.primary : CITY.surface,
       }}>
-      <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
+      <Icon
+        name={icon}
+        size={ICON_SIZE}
+        color={active ? 'onPrimary' : 'text'}
+        scheme="dark"
+        active={active}
+      />
     </Pressable>
   );
 }

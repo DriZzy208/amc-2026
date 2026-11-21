@@ -23,8 +23,9 @@ export type BrandFont = {
 };
 
 export type BrandIcons = {
+  // 'phosphor' = Phosphor icons (shared/ui/icons/phosphor.ts), outline with a filled variant when active.
   // 'city' = SVG icons of the City of Montréal (shared/ui/icons/montreal.ts), 'ionicons' = @expo/vector-icons.
-  set: 'city' | 'ionicons';
+  set: 'phosphor' | 'city' | 'ionicons';
   // One-off overrides: a semantic name drawn with another glyph of the set.
   overrides?: Partial<Record<IconName, string>>;
 };

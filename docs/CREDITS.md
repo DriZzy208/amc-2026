@@ -1,5 +1,15 @@
 # Crédits
 
+## Icônes Phosphor
+
+`src/shared/ui/icons/phosphor.ts` utilise le paquet npm `phosphor-react-native` (https://phosphoricons.com),
+sous licence MIT (Copyright (c) 2020 Dustin Do et contributeurs de Phosphor Icons).
+
+## Polices
+
+Space Grotesk (Florian Karsten) et Inter (Rasmus Andersson), via `@expo-google-fonts`, sous licence
+SIL Open Font License 1.1.
+
 ## Icônes de la Ville de Montréal
 
 Les chemins SVG de `src/shared/ui/icons/montreal.ts` viennent du paquet npm `@villedemontreal/angular-ui`
