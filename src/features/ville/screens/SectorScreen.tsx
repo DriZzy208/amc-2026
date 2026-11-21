@@ -1,65 +1,68 @@
+import { Ionicons } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
 
-import { riskLabel } from '@/shared/domain';
+import { riskColor, riskLabel } from '@/shared/domain';
+import { useTheme } from '@/shared/theme';
 import { Card, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 
+import { ProtectionCard } from '../components/ProtectionCard';
 import { useSector } from '../hooks';
-import { BOROUGH_NAMES, formatCount, protectedShare, unprotectedCount } from '../sector';
+import { BOROUGH_NAMES, formatCount, protectedShare } from '../sector';
 
 // Below this share of protected buildings, a sector is worth a targeted subsidy campaign.
 const PRIORITY_THRESHOLD = 0.25;
 
 export function SectorScreen({ id }: { id: string }) {
+  const { colors, spacing, fontSize } = useTheme();
   const { data, isPending, error, refetch } = useSector(id);
 
   if (isPending) return <LoadingState />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
-  const share = protectedShare(data);
-
   return (
     <Screen scroll edges={[]}>
-      <Stack.Screen options={{ title: data.name }} />
+      {/* An opaque header stops the scrolled content from showing through it on iOS. */}
+      <Stack.Screen
+        options={{
+          title: data.name,
+          headerTransparent: false,
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+        }}
+      />
       <Text color="textMuted">{BOROUGH_NAMES[data.borough]}</Text>
-      {share < PRIORITY_THRESHOLD ? (
-        <Text bold color="danger">
-          Secteur prioritaire pour une campagne de subventions
-        </Text>
+      {protectedShare(data) < PRIORITY_THRESHOLD ? (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <Ionicons name="flag" size={fontSize.body} color={colors.danger} />
+          <Text bold color="danger" style={{ flex: 1 }}>
+            Secteur prioritaire pour une campagne de subventions
+          </Text>
+        </View>
       ) : null}
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Risque pluie
-        </Text>
-        <Text variant="subtitle">
-          {data.rainRisk}/5 · {riskLabel(data.rainRisk)}
-        </Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Bâtiments à risque
-        </Text>
-        <Text variant="subtitle">{formatCount(data.buildingsAtRisk)}</Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Bâtiments protégés
-        </Text>
-        <Text variant="subtitle">
-          {formatCount(data.buildingsProtected)} ({Math.round(share * 100)} %)
-        </Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Sans protection connue
-        </Text>
-        <Text variant="subtitle">{formatCount(unprotectedCount(data))}</Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Interventions des pompiers pour inondation
-        </Text>
-        <Text variant="subtitle">{formatCount(data.pastFloodCalls)}</Text>
-      </Card>
+      <ProtectionCard sector={data} />
+      <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <Card style={{ flex: 1 }}>
+          <Text variant="caption" color="textMuted">
+            Risque pluie
+          </Text>
+          <Text variant="subtitle" color={riskColor(data.rainRisk)}>
+            {riskLabel(data.rainRisk)}
+          </Text>
+          <Text variant="caption" color="textMuted">
+            {data.rainRisk} sur 5
+          </Text>
+        </Card>
+        <Card style={{ flex: 1 }}>
+          <Text variant="caption" color="textMuted">
+            Pompiers
+          </Text>
+          <Text variant="subtitle">{formatCount(data.pastFloodCalls)}</Text>
+          <Text variant="caption" color="textMuted">
+            interventions pour inondation
+          </Text>
+        </Card>
+      </View>
     </Screen>
   );
 }
