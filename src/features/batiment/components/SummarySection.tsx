@@ -1,4 +1,4 @@
-import { Alert, Pressable, ScrollView, View } from 'react-native';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
@@ -17,7 +17,7 @@ const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
 
 export function SummarySection({ address }: { address: AddressRecord }) {
-  const { spacing } = useTheme();
+  const { colors, spacing } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
   const { risk } = address;
   const overall = overallRisk(risk);
@@ -37,15 +37,22 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           <Text variant="subtitle" color={ink} style={[TABULAR, { opacity: 0.85 }]}>
             {overall}/5
           </Text>
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Ce que veut dire ce score"
-            hitSlop={spacing.md}
-            onPress={() => Alert.alert(riskLabel(overall), explainRisk(risk).join('\n\n'))}>
-            <Icon name="info-plain" size={24} color={ink} />
-          </Pressable>
         </View>
         <RiskScale level={overall} />
+        {explainRisk(risk).map((sentence) => (
+          <Text key={sentence} color={ink}>
+            {sentence}
+          </Text>
+        ))}
+        <View
+          style={{
+            alignSelf: 'center',
+            width: '40%',
+            height: StyleSheet.hairlineWidth,
+            backgroundColor: colors[ink],
+            opacity: 0.3,
+          }}
+        />
         <View>
           <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={risk.rain} />
           <RiskRow icon="flood" label="Crue de rivière" ink={ink} level={risk.flood} />
@@ -81,7 +88,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             label="Logements"
             value={building.units?.toString() ?? UNKNOWN}
             icon="home"
-            tint="primaryDark"
+            tint="primary"
           />
           <StatTile label="Usage" value={building.usage ?? UNKNOWN} icon="document" tint="accent" />
         </View>
