@@ -1,23 +1,22 @@
-// Design tokens. Change the palette here once the theme of the app is known,
-// everything else (ui/, features/) reads from useTheme().
+import { brand } from '@/shared/brand';
 
-export const palette = {
+// Design tokens. Neutrals, states and the risk scale are fixed for every brand (aligned on montreal.ca);
+// brand colors come from the active brand (src/shared/brand). Everything else reads from useTheme().
+
+export const neutrals = {
   light: {
-    primary: '#2F6BFF',
-    onPrimary: '#FFFFFF',
     background: '#FFFFFF',
-    surface: '#F3F4F7',
-    surfaceAlt: '#E6E8EE',
-    border: '#D9DCE3',
-    text: '#0E1116',
-    textMuted: '#5D6470',
-    success: '#1F9D55',
-    warning: '#C98A00',
-    danger: '#D93838',
+    surface: '#F8F9FA',
+    surfaceAlt: '#E9ECEF',
+    border: '#CED4DA',
+    text: '#212529',
+    textMuted: '#637381',
+    success: '#0DA566',
+    warning: '#FFB833',
+    danger: '#D3310A',
+    verified: '#0079C4',
   },
   dark: {
-    primary: '#6F97FF',
-    onPrimary: '#0B0D12',
     background: '#0B0D12',
     surface: '#171A21',
     surfaceAlt: '#22262F',
@@ -25,13 +24,55 @@ export const palette = {
     text: '#F2F4F8',
     textMuted: '#A3AAB6',
     success: '#3BC47A',
-    warning: '#E8B23A',
-    danger: '#FF6B6B',
+    warning: '#FFC95C',
+    danger: '#FF6B4A',
+    verified: '#4DA8E8',
   },
 } as const;
 
+/**
+ * Risk scale 0 (none) to 5 (very high), and the ink drawn on it (same in both schemes, for contrast).
+ * No brand can override it: risk must read the same everywhere.
+ */
+export const riskScale = {
+  light: {
+    risk0: '#8A94A3',
+    risk1: '#2E9E5B',
+    risk2: '#9BB536',
+    risk3: '#E0A000',
+    risk4: '#E8590C',
+    risk5: '#B42318',
+    riskInkLight: '#FFFFFF',
+    riskInkDark: '#212529',
+  },
+  dark: {
+    risk0: '#7D8694',
+    risk1: '#3BC47A',
+    risk2: '#B5D04A',
+    risk3: '#F2B93B',
+    risk4: '#FF7A33',
+    risk5: '#FF5A4E',
+    riskInkLight: '#FFFFFF',
+    riskInkDark: '#212529',
+  },
+} as const;
+
+/** Full palette per scheme: fixed neutrals + fixed risk scale + colors of the active brand. */
+export const palette = {
+  light: { ...neutrals.light, ...riskScale.light, ...brand.colors.light },
+  dark: { ...neutrals.dark, ...riskScale.dark, ...brand.colors.dark },
+};
+
 export type ColorName = keyof typeof palette.light;
 export type Colors = Record<ColorName, string>;
+
+export type Fonts = { regular?: string; medium?: string; bold?: string };
+
+export const fonts: Fonts = {
+  regular: brand.font.regular,
+  medium: brand.font.medium,
+  bold: brand.font.bold,
+};
 
 export const spacing = {
   xs: 4,

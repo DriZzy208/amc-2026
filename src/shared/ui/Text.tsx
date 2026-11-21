@@ -19,8 +19,11 @@ export function Text({
   style,
   ...rest
 }: TextProps) {
-  const { colors, fontSize } = useTheme();
+  const { colors, fonts, fontSize } = useTheme();
   const isHeading = variant === 'display' || variant === 'title' || variant === 'subtitle';
+  const strong = bold || isHeading;
+  // A brand font carries its own weight; the system font gets it from fontWeight.
+  const fontFamily = strong ? fonts.bold : fonts.regular;
 
   return (
     <RNText
@@ -29,7 +32,8 @@ export function Text({
           color: colors[color],
           fontSize: fontSize[variant],
           lineHeight: Math.round(fontSize[variant] * 1.35),
-          fontWeight: bold || isHeading ? '700' : '400',
+          fontFamily,
+          fontWeight: fontFamily ? undefined : strong ? '700' : '400',
           textAlign: center ? 'center' : undefined,
         },
         style,

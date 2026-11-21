@@ -1,3 +1,4 @@
+import { brand } from '@/shared/brand';
 import type { Subsidy, SubsidyId } from '@/shared/domain';
 
 // Real programs, checked on 2026-11-21 (see docs/PRODUCT.md).
@@ -32,4 +33,14 @@ export const SUBSIDIES: Record<SubsidyId, Subsidy> = {
 
 export function getSubsidy(id: SubsidyId): Subsidy {
   return SUBSIDIES[id];
+}
+
+/** Québec-wide programs, offered whatever the brand. */
+export const COMMON_PROGRAMS: SubsidyId[] = ['renoclimat-simple', 'renoclimat-accompagne'];
+
+/** Programs available in the app: the common ones plus those of the active brand. */
+export const AVAILABLE_PROGRAMS: SubsidyId[] = [...COMMON_PROGRAMS, ...brand.programs];
+
+export function isProgramAvailable(id: SubsidyId): boolean {
+  return AVAILABLE_PROGRAMS.includes(id);
 }

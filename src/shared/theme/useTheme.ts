@@ -1,10 +1,11 @@
 import { useColorScheme } from 'react-native';
 
-import { fontSize, palette, radius, spacing, type Colors } from './tokens';
+import { fonts, fontSize, palette, radius, spacing, type Colors, type Fonts } from './tokens';
 
 export type Theme = {
   dark: boolean;
   colors: Colors;
+  fonts: Fonts;
   spacing: typeof spacing;
   radius: typeof radius;
   fontSize: typeof fontSize;
@@ -15,6 +16,7 @@ export function useTheme(): Theme {
   return {
     dark,
     colors: dark ? palette.dark : palette.light,
+    fonts,
     spacing,
     radius,
     fontSize,

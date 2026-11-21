@@ -9,4 +9,21 @@ module.exports = defineConfig([
   {
     ignores: ['dist/*', '.expo/*'],
   },
+  {
+    // Icons go through <Icon /> of @/shared/ui (see AGENTS.md, "Marque et design").
+    // A warning for now, until every feature has migrated.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/shared/ui/**', 'src/shared/config/tabs.ts'],
+    rules: {
+      'no-restricted-imports': [
+        'warn',
+        {
+          paths: [
+            { name: '@expo/vector-icons', message: 'Utilise <Icon /> de @/shared/ui.' },
+            { name: 'expo-symbols', message: 'Utilise <Icon /> de @/shared/ui.' },
+          ],
+        },
+      ],
+    },
+  },
 ]);

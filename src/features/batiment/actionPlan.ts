@@ -1,3 +1,4 @@
+import { isProgramAvailable } from '@/shared/data';
 import type { Action, ActionId, Building, Permit, Risk, Work } from '@/shared/domain';
 
 // Personalized action plan: the core business rules of the app (see docs/PRODUCT.md).
@@ -87,5 +88,9 @@ const RULES: Rule[] = [
 export function buildActionPlan(input: ActionPlanInput): Action[] {
   return RULES.filter((rule) => rule.applies(input))
     .slice(0, MAX_ACTIONS)
-    .map((rule) => ({ id: rule.id, ...rule.build(input) }));
+    .map((rule) => {
+      const action = rule.build(input);
+      // Keep only the programs the active brand offers (Québec-wide ones are always there).
+      return { id: rule.id, ...action, subsidies: action.subsidies.filter(isProgramAvailable) };
+    });
 }
