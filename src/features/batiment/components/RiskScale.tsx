@@ -5,7 +5,7 @@ import { useTheme } from '@/shared/theme';
 
 const LEVELS: RiskLevel[] = [1, 2, 3, 4, 5];
 
-/** Five segments: those up to the level take their color of the risk scale, the rest stay neutral. */
+/** Five segments: those up to the level take the color of that level, the rest stay neutral. */
 export function RiskScale({ level }: { level: RiskLevel }) {
   const { colors, spacing, radius } = useTheme();
 
@@ -21,7 +21,7 @@ export function RiskScale({ level }: { level: RiskLevel }) {
             flex: 1,
             height: spacing.sm,
             borderRadius: radius.pill,
-            backgroundColor: step <= level ? colors[riskColor(step)] : colors.surfaceAlt,
+            backgroundColor: step <= level ? colors[riskColor(level)] : colors.surfaceAlt,
           }}
         />
       ))}
