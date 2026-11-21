@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
-import { riskColor, riskLabel, riskOnColor, type AddressRecord } from '@/shared/domain';
+import { riskColor, riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, LoadingState, Text } from '@/shared/ui';
 
@@ -21,58 +21,50 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
   const { risk } = address;
   const overall = overallRisk(risk);
+  const ink = 'text';
 
   return (
     <ScrollView contentContainerStyle={{ gap: spacing.lg, paddingBottom: spacing.lg }}>
       {/* The risk comes first: it is what the owner opens the sheet for. */}
-      <TintedCard
-        color={riskColor(overall)}
-        icon="flood"
-        iconColor={riskOnColor(overall)}
-        style={{ gap: spacing.md }}>
-        <Text color={riskOnColor(overall)} style={{ opacity: 0.85 }}>
+      <TintedCard color={riskColor(overall)} soft style={{ gap: spacing.md }}>
+        <Text color={ink} style={{ opacity: 0.85 }}>
           Risque d’inondation
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
-          <Text variant="display" color={riskOnColor(overall)} style={{ flexShrink: 1 }}>
+          <Text variant="display" color={ink} style={{ flexShrink: 1 }}>
             {riskLabel(overall)}
           </Text>
-          <Text
-            variant="subtitle"
-            color={riskOnColor(overall)}
-            style={[TABULAR, { opacity: 0.85 }]}>
+          <Text variant="subtitle" color={ink} style={[TABULAR, { opacity: 0.85 }]}>
             {overall}/5
           </Text>
         </View>
         <RiskScale level={overall} />
         {explainRisk(risk).map((sentence) => (
-          <Text key={sentence} color={riskOnColor(overall)}>
+          <Text key={sentence} color={ink}>
             {sentence}
           </Text>
         ))}
+        <View>
+          <RiskRow
+            icon="rain"
+            label="Pluies abondantes"
+            ink={ink}
+            value={`${risk.rain}/5 · ${riskLabel(risk.rain)}`}
+          />
+          <RiskRow
+            icon="flood"
+            label="Crue de rivière"
+            ink={ink}
+            value={`${risk.flood}/5 · ${riskLabel(risk.flood)}`}
+          />
+          <RiskRow
+            icon="basin"
+            label="Dans une cuvette"
+            value={risk.basin ? 'Oui' : 'Non'}
+            ink={ink}
+          />
+        </View>
       </TintedCard>
-
-      <View>
-        <RiskRow
-          icon="rain"
-          label="Pluies abondantes"
-          value={`${risk.rain}/5 · ${riskLabel(risk.rain)}`}
-          color={riskColor(risk.rain)}
-        />
-        <RiskRow
-          icon="flood"
-          label="Crue de rivière"
-          value={`${risk.flood}/5 · ${riskLabel(risk.flood)}`}
-          color={riskColor(risk.flood)}
-        />
-        <RiskRow
-          icon="basin"
-          label="Dans une cuvette"
-          value={risk.basin ? 'Oui' : 'Non'}
-          color={risk.basin ? 'warning' : undefined}
-          last
-        />
-      </View>
 
       {/* Building figures from the assessment roll: a failed request only affects this block. */}
       {isPending ? (
@@ -91,7 +83,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             label="Étages"
             value={building.floors?.toString() ?? UNKNOWN}
             icon="house"
-            tint="verified"
+            tint="primary"
           />
           <StatTile
             label="Logements"

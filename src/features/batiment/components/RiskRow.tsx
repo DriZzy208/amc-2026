@@ -1,25 +1,23 @@
-import { StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
 import { useTheme, type ColorName } from '@/shared/theme';
 import { Icon, Text, type IconName } from '@/shared/ui';
 
 import { TABULAR } from '../tabular';
 
-/** One factor of the flood risk on its own line: icon and label, value on the right. */
+/** One factor of the flood risk on its own line, drawn inside the risk card in that card's ink. */
 export function RiskRow({
   icon,
   label,
   value,
-  color,
-  last = false,
+  ink,
 }: {
   icon: IconName;
   label: string;
   value: string;
-  color?: ColorName;
-  last?: boolean;
+  ink: ColorName;
 }) {
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
 
   return (
     <View
@@ -27,15 +25,13 @@ export function RiskRow({
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        paddingVertical: spacing.md,
-        borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth,
-        borderBottomColor: colors.border,
+        paddingVertical: spacing.sm,
       }}>
-      <Icon name={icon} size={20} color="textMuted" />
-      <Text color="textMuted" style={{ flex: 1 }}>
+      <Icon name={icon} size={20} color={ink} />
+      <Text color={ink} style={{ flex: 1, opacity: 0.85 }}>
         {label}
       </Text>
-      <Text bold color={color} style={TABULAR}>
+      <Text bold color={ink} style={TABULAR}>
         {value}
       </Text>
     </View>
