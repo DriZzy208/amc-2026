@@ -17,8 +17,10 @@ export function CarnetScreen() {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
   if (!home) {
     return (
-      <Screen>
-        <EmptyState icon="home-outline" title="Choisissez votre maison dans Rechercher" />
+      <Screen scroll style={{ flexGrow: 1, justifyContent: 'center' }}>
+        <View>
+          <EmptyState icon="home-outline" title="Choisissez votre maison dans Rechercher" />
+        </View>
         <Button
           title="Rechercher"
           style={{ alignSelf: 'center' }}

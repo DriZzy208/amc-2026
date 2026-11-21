@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { FlatList } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
@@ -24,12 +23,7 @@ export function ExampleListScreen() {
         ListEmptyComponent={<EmptyState title="Rien ici" />}
         onRefresh={refetch}
         refreshing={isRefetching}
-        renderItem={({ item }) => (
-          <ItemCard
-            item={item}
-            onPress={() => router.push({ pathname: '/example/[id]', params: { id: item.id } })}
-          />
-        )}
+        renderItem={({ item }) => <ItemCard item={item} />}
       />
     </Screen>
   );

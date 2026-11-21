@@ -29,8 +29,19 @@ export function useHome() {
 }
 
 export function useSetHome() {
+  const client = useQueryClient();
   const invalidate = useInvalidateCarnet();
-  return useMutation({ mutationFn: (key: AddressKey) => setHome(key), onSuccess: invalidate });
+  return useMutation({
+    mutationFn: (choice: AddressKey | { key: AddressKey; previous: AddressKey }) =>
+      typeof choice === 'string' ? setHome(choice) : setHome(choice.key, choice.previous),
+    onSuccess: (_, choice) => {
+      if (typeof choice !== 'string') {
+        client.removeQueries({ queryKey: keys.all, type: 'inactive' });
+      }
+      client.setQueryData(keys.home, typeof choice === 'string' ? choice : choice.key);
+    },
+    onSettled: invalidate,
+  });
 }
 
 export function useWorks(key?: AddressKey) {

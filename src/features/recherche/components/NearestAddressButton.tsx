@@ -1,22 +1,54 @@
 import { View } from 'react-native';
 
+import { beginHomeReplacement, useHome, useSetHome } from '@/features/carnet';
 import type { AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Button, Text } from '@/shared/ui';
 
 import { useNearestAddress } from '../hooks';
 
-/** « Ma maison »: locates the user and hands the closest address to `onFound`. */
-export function NearestAddressButton({ onFound }: { onFound: (address: AddressRecord) => void }) {
+/** Open the building only after its address has been saved in the owner's record. */
+export function NearestAddressButton({
+  onFound,
+  selecting = false,
+}: {
+  onFound: (address: AddressRecord) => void;
+  selecting?: boolean;
+}) {
   const { spacing } = useTheme();
   const nearest = useNearestAddress();
+  const home = useHome();
+  const setHome = useSetHome();
 
-  const locate = () =>
-    nearest.mutate(undefined, { onSuccess: (address) => address && onFound(address) });
+  function locate() {
+    if (home.data && !selecting) return beginHomeReplacement(home.data);
+    setHome.reset();
+    nearest.mutate(undefined, {
+      onSuccess: (address) => {
+        if (!address) return;
+        if (selecting) onFound(address);
+        else setHome.mutate(address.key, { onSuccess: () => onFound(address) });
+      },
+    });
+  }
 
   return (
     <View style={{ gap: spacing.xs }}>
-      <Button title="Ma maison" variant="secondary" loading={nearest.isPending} onPress={locate} />
+      <Button
+        title={selecting ? 'Utiliser ma position' : 'Choisir une maison'}
+        variant="secondary"
+        loading={home.isPending || nearest.isPending || setHome.isPending}
+        disabled={Boolean(home.error)}
+        onPress={locate}
+      />
+      {home.error ? (
+        <Button title="Réessayer de charger ma maison" onPress={() => home.refetch()} />
+      ) : null}
+      {setHome.error ? (
+        <Text variant="caption" color="danger">
+          Impossible d’enregistrer votre maison. Réessayez.
+        </Text>
+      ) : null}
       {nearest.error ? (
         <Text variant="caption" color="danger">
           {nearest.error.message}
