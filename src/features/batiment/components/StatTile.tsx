@@ -6,9 +6,7 @@ import { Icon, Text, type IconName } from '@/shared/ui';
 
 import { TABULAR } from '../tabular';
 
-const ICON_TILE = 44;
-
-/** A key figure of the building: a card filled with its color, lighter in the corner, the icon on a light tile. */
+/** A key figure of the building: a card filled with its color, lighter in the corner, the icon in that corner. */
 export function StatTile({
   label,
   value,
@@ -45,25 +43,8 @@ export function StatTile({
         </Defs>
         <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
       </Svg>
-      <View
-        style={{
-          position: 'absolute',
-          top: spacing.md,
-          right: spacing.md,
-          width: ICON_TILE,
-          height: ICON_TILE,
-          borderRadius: radius.md,
-          alignItems: 'center',
-          justifyContent: 'center',
-          backgroundColor: colors.background,
-          transform: [{ rotate: '-8deg' }],
-          shadowColor: colors.text,
-          shadowOpacity: 0.12,
-          shadowRadius: spacing.sm,
-          shadowOffset: { width: 0, height: spacing.xs },
-          elevation: 3,
-        }}>
-        <Icon name={icon} size={20} color={tint} />
+      <View style={{ position: 'absolute', top: spacing.lg, right: spacing.lg }}>
+        <Icon name={icon} size={24} color="onPrimary" />
       </View>
       <Text color="onPrimary" style={{ opacity: 0.85 }}>
         {label}
