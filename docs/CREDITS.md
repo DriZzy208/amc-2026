@@ -5,13 +5,13 @@
 Les chemins SVG de `src/shared/ui/icons/montreal.ts` viennent du paquet npm `@villedemontreal/angular-ui`
 (version 16.3.4, fichier `lib/icon/icons-dictionary`, objet `ICONS_DCT`),
 dépôt https://github.com/VilledeMontreal/angular-ui. Le fichier source porte l'en-tête
-« Licensed under the MIT license ». On copie seulement les chemins utiles, sans dépendance Angular.
+« Licensed under the MIT license » et le dépôt est sous licence MIT. On copie seulement les chemins utiles, sans dépendance Angular.
 L'app n'utilise ni le logo ni les armoiries de la Ville et n'est pas une app officielle de la Ville.
 
 ```
 MIT License
 
-Copyright (c) 2026 Ville de Montréal
+Copyright (c) 2019 Ville de Montréal
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
