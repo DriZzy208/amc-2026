@@ -28,8 +28,9 @@ export const template: Brand = {
       onPrimary: '#000000',
     },
   },
-  // TODO: {} keeps the system font. To load one: put the .ttf files in assets/fonts/, then
-  // { regular: 'Inter-Regular', bold: 'Inter-Bold', files: { 'Inter-Regular': require('@/assets/fonts/Inter-Regular.ttf'), ... } }
+  // TODO: {} keeps the system font. Inter is already bundled:
+  // { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' }
+  // Another font: add its files in shared/brand/fonts.ts first.
   font: {},
   icons: { set: 'ionicons' }, // TODO: 'city' only for Montréal's icons
   copy: {
