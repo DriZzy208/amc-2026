@@ -15,19 +15,14 @@ import { useTheme } from '@/shared/theme';
 import { Button, ErrorState, Input, LoadingState, Screen, Text } from '@/shared/ui';
 
 import { isWorkDate } from '../api';
+import { WorkDateField } from '../components/WorkDateField';
 import { useAddWork } from '../hooks';
 import { WORK_TYPE_LABELS } from '../labels';
+import { toWorkDate } from '../workDate';
 
 const WORK_TYPES = Object.keys(WORK_TYPE_LABELS) as WorkType[];
 const PICKER_OPTIONS: ImagePickerOptions = { mediaTypes: ['images'], quality: 0.7 };
 const PREVIEW_HEIGHT = 200;
-
-function today() {
-  const now = new Date();
-  const month = String(now.getMonth() + 1).padStart(2, '0');
-  const day = String(now.getDate()).padStart(2, '0');
-  return `${now.getFullYear()}-${month}-${day}`;
-}
 
 export function AddWorkScreen({ addressKey }: { addressKey?: AddressKey }) {
   if (!addressKey) return <ErrorState error={new Error('Adresse manquante.')} />;
@@ -40,7 +35,7 @@ function WorkForm({ addressKey }: { addressKey: AddressKey }) {
   const addWork = useAddWork();
   const saving = useRef(false);
   const [type, setType] = useState<WorkType>('backflow');
-  const [date, setDate] = useState(today);
+  const [date, setDate] = useState(() => toWorkDate(new Date()));
   const [note, setNote] = useState('');
   const [photoUri, setPhotoUri] = useState<string>();
   const [photoError, setPhotoError] = useState<string>();
@@ -48,7 +43,7 @@ function WorkForm({ addressKey }: { addressKey: AddressKey }) {
   if (address.isPending) return <LoadingState />;
   if (address.error) return <ErrorState error={address.error} onRetry={address.refetch} />;
 
-  const dateError = isWorkDate(date) ? undefined : 'Entrez une date valide au format AAAA-MM-JJ.';
+  const dateError = isWorkDate(date) ? undefined : 'Choisissez une date pour les travaux.';
 
   async function pickPhoto(source: 'library' | 'camera') {
     setPhotoError(undefined);
@@ -104,13 +99,8 @@ function WorkForm({ addressKey }: { addressKey: AddressKey }) {
             />
           ))}
         </View>
-        <Input
-          label="Date des travaux (AAAA-MM-JJ)"
-          value={date}
-          onChangeText={setDate}
-          error={dateError}
-          maxLength={10}
-        />
+        <WorkDateField value={date} onChange={setDate} />
+        {dateError ? <Text color="danger">{dateError}</Text> : null}
         <Input
           label="Note"
           value={note}

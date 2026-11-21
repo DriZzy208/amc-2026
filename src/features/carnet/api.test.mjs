@@ -6,6 +6,8 @@ import { extname, join, sep } from 'node:path';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
+import { toPickerDate, toWorkDate } from './workDate.ts';
+
 const mentana = '3767|rue de mentana';
 const christopheColomb = '10245|avenue christophe-colomb';
 const roof = { key: mentana, type: 'roof', date: '2026-10-15', note: 'Membrane remplacée' };
@@ -59,6 +61,24 @@ beforeEach(() => {
   directory = mkdtempSync(join(tmpdir(), 'carnet-test-'));
 });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
+
+test('picker dates keep their local day on leap day and at daylight saving transitions', (t) => {
+  const originalZone = process.env.TZ;
+  t.after(() => {
+    if (originalZone === undefined) delete process.env.TZ;
+    else process.env.TZ = originalZone;
+  });
+  for (const zone of ['America/Toronto', 'Pacific/Auckland']) {
+    process.env.TZ = zone;
+    for (const day of ['2024-02-29', '2026-03-08', '2026-11-01']) {
+      const selected = toPickerDate(day);
+      assert.equal(selected.getHours(), 12);
+      assert.equal(toWorkDate(selected), day);
+      assert.equal(toWorkDate(new Date(`${day}T00:01:00`)), day);
+      assert.equal(toWorkDate(new Date(`${day}T23:59:00`)), day);
+    }
+  }
+});
 
 test('validates the work date and timestamps the addition separately', async () => {
   const api = await reopenCarnet();
