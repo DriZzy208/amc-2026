@@ -1,4 +1,4 @@
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, View } from 'react-native';
 
 import { riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
@@ -12,12 +12,13 @@ import { RiskRow } from './RiskRow';
 import { RiskScale } from './RiskScale';
 import { StatTile } from './StatTile';
 import { TintedCard } from './TintedCard';
+import { WaterLevel } from './WaterLevel';
 
 const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
 
 export function SummarySection({ address }: { address: AddressRecord }) {
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
   const { risk } = address;
   const overall = overallRisk(risk);
@@ -26,7 +27,8 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   return (
     <ScrollView contentContainerStyle={{ gap: spacing.lg, paddingBottom: spacing.lg }}>
       {/* The risk comes first: it is what the owner opens the sheet for. */}
-      <TintedCard color="primaryDark" style={{ gap: spacing.md }}>
+      <TintedCard color="primaryDark" hexagon={false} style={{ gap: spacing.md }}>
+        <WaterLevel level={overall} color="accent" />
         <Text color={ink} style={{ opacity: 0.85 }}>
           Risque d’inondation
         </Text>
@@ -44,15 +46,6 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             {sentence}
           </Text>
         ))}
-        <View
-          style={{
-            alignSelf: 'center',
-            width: '40%',
-            height: StyleSheet.hairlineWidth,
-            backgroundColor: colors[ink],
-            opacity: 0.3,
-          }}
-        />
         <View>
           <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={risk.rain} />
           <RiskRow icon="flood" label="Crue de rivière" ink={ink} level={risk.flood} />

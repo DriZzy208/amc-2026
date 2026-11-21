@@ -11,7 +11,7 @@ const SECTIONS: { id: BuildingSection; label: string }[] = [
   { id: 'plan', label: 'Plan d’action' },
 ];
 
-/** Segmented control: quiet, so the content below stays the first thing the eye catches. */
+/** Segmented control in the sheet's greens: the selected section on the dark brand green. */
 export function SectionTabs({
   value,
   onChange,
@@ -26,8 +26,8 @@ export function SectionTabs({
       accessibilityRole="tablist"
       style={{
         flexDirection: 'row',
-        backgroundColor: colors.surfaceAlt,
-        borderRadius: radius.md,
+        backgroundColor: colors.primarySoft,
+        borderRadius: radius.lg,
         padding: spacing.xs,
       }}>
       {SECTIONS.map((section) => {
@@ -42,10 +42,10 @@ export function SectionTabs({
               flex: 1,
               alignItems: 'center',
               paddingVertical: spacing.sm,
-              borderRadius: radius.sm,
-              backgroundColor: selected ? colors.background : 'transparent',
+              borderRadius: radius.md,
+              backgroundColor: selected ? colors.primaryDark : 'transparent',
             }}>
-            <Text bold={selected} color={selected ? 'text' : 'textMuted'}>
+            <Text bold={selected} color={selected ? 'onPrimary' : 'primaryDark'}>
               {section.label}
             </Text>
           </Pressable>

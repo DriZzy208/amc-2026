@@ -20,7 +20,7 @@ export function StatTile({
     <TintedCard
       color={tint}
       icon={icon}
-      iconColor="onPrimary"
+      iconColor={tint}
       style={{ flexGrow: 1, flexBasis: '40%', minHeight: 120, justifyContent: 'flex-end' }}>
       <Text color="onPrimary" style={{ opacity: 0.85 }}>
         {label}
