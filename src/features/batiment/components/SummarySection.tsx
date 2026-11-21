@@ -85,7 +85,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             label="Logements"
             value={building.units?.toString() ?? UNKNOWN}
             icon="home"
-            tint="warning"
+            tint="primaryDark"
           />
           <StatTile label="Usage" value={building.usage ?? UNKNOWN} icon="document" tint="accent" />
         </View>
