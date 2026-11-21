@@ -1,10 +1,10 @@
-import { riskColor, type BoroughId, type Sector } from '@/shared/domain';
+import { riskBand, type BoroughId, type Sector } from '@/shared/domain';
 
-/** 'all', or one of the three colors of riskColor(). */
+/** 'all', or one of the three bands of riskBand(). */
 export type RiskFilter = 'all' | 'danger' | 'warning' | 'success';
 
 export function matchesRiskFilter(sector: Sector, filter: RiskFilter): boolean {
-  return filter === 'all' || riskColor(sector.rainRisk) === filter;
+  return filter === 'all' || riskBand(sector.rainRisk) === filter;
 }
 
 /** Appends a 2-hex-digit alpha to a #RRGGBB theme color. */
