@@ -13,8 +13,7 @@ export const RESOURCES = {
 } as const;
 
 type CkanResponse<T> =
-  | { success: true; result: { records: T[] } }
-  | { success: false; error?: { message?: string } };
+  { success: true; result: { records: T[] } } | { success: false; error?: { message?: string } };
 
 export async function ckanSql<T>(sql: string): Promise<T[]> {
   const res = await fetch(CKAN_SQL_URL, {

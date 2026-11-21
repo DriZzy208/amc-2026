@@ -89,7 +89,11 @@ export function AddWorkScreen({ addressKey }: { addressKey?: AddressKey }) {
         multiline
       />
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-        <Button title="Ajouter une photo" variant="secondary" onPress={() => pickPhoto('library')} />
+        <Button
+          title="Ajouter une photo"
+          variant="secondary"
+          onPress={() => pickPhoto('library')}
+        />
         <Button title="Prendre une photo" variant="secondary" onPress={() => pickPhoto('camera')} />
       </View>
       {photoError ? <Text color="danger">{photoError}</Text> : null}

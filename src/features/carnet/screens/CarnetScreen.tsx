@@ -69,7 +69,9 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
             <Text variant="subtitle">Mes travaux</Text>
           </View>
         }
-        ListEmptyComponent={<EmptyState icon="construct-outline" title="Aucun travail pour l'instant" />}
+        ListEmptyComponent={
+          <EmptyState icon="construct-outline" title="Aucun travail pour l'instant" />
+        }
         renderItem={({ item }) => <WorkRow work={item} />}
       />
     </Screen>

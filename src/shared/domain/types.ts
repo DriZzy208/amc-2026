@@ -35,12 +35,7 @@ export type Building = {
 };
 
 export type PermitCategory =
-  | 'backflow'
-  | 'drain'
-  | 'foundation'
-  | 'waterproofing'
-  | 'roof'
-  | 'other';
+  'backflow' | 'drain' | 'foundation' | 'waterproofing' | 'roof' | 'other';
 
 export type Permit = {
   id: string;
@@ -51,13 +46,7 @@ export type Permit = {
 };
 
 export type WorkType =
-  | 'backflow'
-  | 'sump-pump'
-  | 'barrier'
-  | 'drain'
-  | 'foundation'
-  | 'roof'
-  | 'other';
+  'backflow' | 'sump-pump' | 'barrier' | 'drain' | 'foundation' | 'roof' | 'other';
 
 /** Work declared by the owner in the local record. */
 export type Work = {
@@ -83,11 +72,7 @@ export type Subsidy = {
 };
 
 export type ActionId =
-  | 'backflow-valve'
-  | 'barrier'
-  | 'sump-pump'
-  | 'resilience-diagnosis'
-  | 'drain-check';
+  'backflow-valve' | 'barrier' | 'sump-pump' | 'resilience-diagnosis' | 'drain-check';
 
 export type Action = {
   id: ActionId;
