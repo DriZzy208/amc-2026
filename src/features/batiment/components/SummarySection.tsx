@@ -62,29 +62,39 @@ export function SummarySection({ address }: { address: AddressRecord }) {
         </View>
       </Card>
 
-      <Card style={{ gap: spacing.md }}>
-        <Text variant="caption" color="textMuted" bold>
-          Bâtiment
-        </Text>
-        {/* The risk above is local, so a failed request only affects this card. */}
-        {isPending ? (
-          <LoadingState />
-        ) : error ? (
-          <NotFoundNotice title={NOT_FOUND_TITLE} cause={error.message} onRetry={refetch} />
-        ) : building && (building.matricule !== null || building.yearBuilt !== null) ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-            <StatTile value={building.yearBuilt?.toString() ?? UNKNOWN} label="Construit en" />
-            <StatTile value={building.floors?.toString() ?? UNKNOWN} label="Étages" />
-            <StatTile value={building.units?.toString() ?? UNKNOWN} label="Logements" />
-            <StatTile value={building.usage ?? UNKNOWN} label="Usage" />
-          </View>
-        ) : (
-          <NotFoundNotice
-            title={NOT_FOUND_TITLE}
-            cause="Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse."
+      {/* Building figures from the assessment roll: a failed request only affects this block. */}
+      {isPending ? (
+        <LoadingState />
+      ) : error ? (
+        <NotFoundNotice title={NOT_FOUND_TITLE} cause={error.message} onRetry={refetch} />
+      ) : building && (building.matricule !== null || building.yearBuilt !== null) ? (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
+          <StatTile
+            label="Construit en"
+            value={building.yearBuilt?.toString() ?? UNKNOWN}
+            icon="calendar"
+            tint="primary"
           />
-        )}
-      </Card>
+          <StatTile
+            label="Étages"
+            value={building.floors?.toString() ?? UNKNOWN}
+            icon="house"
+            tint="verified"
+          />
+          <StatTile
+            label="Logements"
+            value={building.units?.toString() ?? UNKNOWN}
+            icon="home"
+            tint="warning"
+          />
+          <StatTile label="Usage" value={building.usage ?? UNKNOWN} icon="document" tint="accent" />
+        </View>
+      ) : (
+        <NotFoundNotice
+          title={NOT_FOUND_TITLE}
+          cause="Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse."
+        />
+      )}
 
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Icon name="info" size={16} color="textMuted" />
