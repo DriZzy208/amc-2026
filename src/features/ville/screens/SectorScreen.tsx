@@ -1,65 +1,64 @@
 import { Stack } from 'expo-router';
+import { View } from 'react-native';
 
 import { riskLabel } from '@/shared/domain';
+import { useTheme } from '@/shared/theme';
 import { Card, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 
+import { ProtectionCard } from '../components/ProtectionCard';
+import { RiskDot } from '../components/RiskDot';
 import { useSector } from '../hooks';
-import { BOROUGH_NAMES, formatCount, protectedShare, unprotectedCount } from '../sector';
+import { BOROUGH_NAMES, formatCount, protectedShare } from '../sector';
+import { FIGURE, MEDIUM } from '../textStyles';
 
 // Below this share of protected buildings, a sector is worth a targeted subsidy campaign.
 const PRIORITY_THRESHOLD = 0.25;
 
 export function SectorScreen({ id }: { id: string }) {
+  const { colors, spacing } = useTheme();
   const { data, isPending, error, refetch } = useSector(id);
 
   if (isPending) return <LoadingState />;
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
-  const share = protectedShare(data);
+  const borough = BOROUGH_NAMES[data.borough];
 
   return (
     <Screen scroll edges={[]}>
-      <Stack.Screen options={{ title: data.name }} />
-      <Text color="textMuted">{BOROUGH_NAMES[data.borough]}</Text>
-      {share < PRIORITY_THRESHOLD ? (
-        <Text bold color="danger">
-          Secteur prioritaire pour une campagne de subventions
-        </Text>
-      ) : null}
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Risque pluie
-        </Text>
-        <Text variant="subtitle">
-          {data.rainRisk}/5 · {riskLabel(data.rainRisk)}
-        </Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Bâtiments à risque
-        </Text>
-        <Text variant="subtitle">{formatCount(data.buildingsAtRisk)}</Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Bâtiments protégés
-        </Text>
-        <Text variant="subtitle">
-          {formatCount(data.buildingsProtected)} ({Math.round(share * 100)} %)
-        </Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Sans protection connue
-        </Text>
-        <Text variant="subtitle">{formatCount(unprotectedCount(data))}</Text>
-      </Card>
-      <Card>
-        <Text variant="caption" color="textMuted">
-          Interventions des pompiers pour inondation
-        </Text>
-        <Text variant="subtitle">{formatCount(data.pastFloodCalls)}</Text>
-      </Card>
+      {/* An opaque header stops the scrolled content from showing through it on iOS. */}
+      <Stack.Screen
+        options={{
+          title: data.name,
+          headerTransparent: false,
+          headerShadowVisible: false,
+          headerStyle: { backgroundColor: colors.background },
+        }}
+      />
+      <Text color="textMuted">
+        {protectedShare(data) < PRIORITY_THRESHOLD ? `${borough} · Prioritaire` : borough}
+      </Text>
+      <ProtectionCard sector={data} />
+      <View style={{ flexDirection: 'row', gap: spacing.md }}>
+        <Card style={{ flex: 1 }}>
+          <Text variant="caption" color="textMuted">
+            Risque pluie
+          </Text>
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+            <RiskDot level={data.rainRisk} />
+            <Text variant="subtitle" style={[MEDIUM, FIGURE]}>
+              {riskLabel(data.rainRisk)} · {data.rainRisk}/5
+            </Text>
+          </View>
+        </Card>
+        <Card style={{ flex: 1 }}>
+          <Text variant="caption" color="textMuted">
+            Appels pompiers
+          </Text>
+          <Text variant="subtitle" style={[MEDIUM, FIGURE]}>
+            {formatCount(data.pastFloodCalls)}
+          </Text>
+        </Card>
+      </View>
     </Screen>
   );
 }
