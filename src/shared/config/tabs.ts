@@ -4,18 +4,32 @@ import { brand } from '@/shared/brand';
 
 // Bottom tabs, in order. Add an entry here when a feature gets its own tab.
 // `route` = file name in src/app/(tabs)/, `sf` = iOS SF Symbol, `md` = Android Material icon.
+// Tabs are native, so they use system symbols, not <Icon />. Like the Phosphor set, the selected
+// tab shows the filled variant of the same outline symbol.
+
+type SymbolStates<T> = T | { default: T; selected: T };
 
 export type TabConfig = {
   route: string;
   label: string;
-  sf: SFSymbol;
-  md: AndroidSymbol;
+  sf: SymbolStates<SFSymbol>;
+  md: SymbolStates<AndroidSymbol>;
 };
 
 export const TABS: TabConfig[] = [
   // tabs:start
   { route: 'recherche', label: 'Rechercher', sf: 'magnifyingglass', md: 'search' },
-  { route: 'carnet', label: 'Mon carnet', sf: 'house', md: 'home' },
-  { route: 'ville', label: brand.copy.cityTabLabel, sf: 'map', md: 'map' },
+  {
+    route: 'carnet',
+    label: 'Mon carnet',
+    sf: { default: 'house', selected: 'house.fill' },
+    md: 'home',
+  },
+  {
+    route: 'ville',
+    label: brand.copy.cityTabLabel,
+    sf: { default: 'map', selected: 'map.fill' },
+    md: 'map',
+  },
   // tabs:end
 ];

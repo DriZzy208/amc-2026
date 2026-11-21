@@ -28,11 +28,12 @@ export const template: Brand = {
       onPrimary: '#000000',
     },
   },
-  // TODO: {} keeps the system font. Inter is already bundled:
+  // TODO: {} keeps the system font. Space Grotesk and Inter are already bundled:
+  // { regular: 'SpaceGrotesk_400Regular', medium: 'SpaceGrotesk_500Medium', semibold: 'SpaceGrotesk_600SemiBold', bold: 'SpaceGrotesk_700Bold' }
   // { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' }
   // Another font: add its files in shared/brand/fonts.ts first.
   font: {},
-  icons: { set: 'ionicons' }, // TODO: 'city' only for Montréal's icons
+  icons: { set: 'phosphor' }, // TODO: 'phosphor', 'ionicons', or 'city' (the City of Montréal's icons)
   copy: {
     welcomeTitle: 'TODO', // 2 sentences max
     welcomeBody: 'TODO', // 2 sentences max

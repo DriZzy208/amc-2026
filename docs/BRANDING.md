@@ -18,6 +18,15 @@ Une seule valeur dans `.env.local` : `EXPO_PUBLIC_BRAND=montreal`. Vide ou incon
 
 Aucun autre fichier ne change.
 
+## Police et icônes
+
+- Police : `font` nomme une famille par graisse (400, 500, 600, 700). Montréal utilise Space Grotesk ;
+  Inter est aussi incluse. Une autre police : ajouter ses fichiers dans `src/shared/brand/fonts.ts`.
+- Icônes : `icons.set` vaut `'phosphor'` (Montréal par défaut), `'city'` (icônes de la Ville de Montréal)
+  ou `'ionicons'`. Avec Phosphor, `<Icon active />` dessine la version pleine (élément sélectionné).
+- Les onglets du bas sont natifs (SF Symbols sur iOS, Material sur Android) : ils ne passent pas par `<Icon />`
+  et montrent la version pleine du symbole quand l'onglet est actif (`src/shared/config/tabs.ts`).
+
 ## Ce qu'une marque ne change pas
 
 - Les neutres (fond, texte, bordures) et les états (succès, alerte, danger, vérifié) : `src/shared/theme/tokens.ts`.
