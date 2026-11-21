@@ -96,8 +96,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Icon name="info" size={16} color="textMuted" />
         <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
-          Ce score est une estimation pour le secteur (grille de vulnérabilité 2025 de la Ville),
-          pas une inspection de votre bâtiment.
+          Ce score est une estimation pour le secteur (grille de vulnérabilité 2025 de la Ville).
         </Text>
       </View>
     </ScrollView>
