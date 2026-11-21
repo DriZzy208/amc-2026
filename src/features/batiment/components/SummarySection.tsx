@@ -42,7 +42,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             accessibilityLabel="Ce que veut dire ce score"
             hitSlop={spacing.md}
             onPress={() => Alert.alert(riskLabel(overall), explainRisk(risk).join('\n\n'))}>
-            <Icon name="info" size={20} color={ink} />
+            <Icon name="info-plain" size={24} color={ink} />
           </Pressable>
         </View>
         <RiskScale level={overall} />
