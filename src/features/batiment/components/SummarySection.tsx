@@ -1,4 +1,4 @@
-import { ScrollView, View } from 'react-native';
+import { Alert, Pressable, ScrollView, View } from 'react-native';
 
 import { riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
@@ -15,6 +15,8 @@ import { TintedCard } from './TintedCard';
 
 const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
+const SCORE_SOURCE =
+  'Ce score est une estimation pour le secteur (grille de vulnérabilité 2025 de la Ville).';
 
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing } = useTheme();
@@ -37,6 +39,13 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           <Text variant="subtitle" color={ink} style={[TABULAR, { opacity: 0.85 }]}>
             {overall}/5
           </Text>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel="D’où vient ce score"
+            hitSlop={spacing.md}
+            onPress={() => Alert.alert('D’où vient ce score', SCORE_SOURCE)}>
+            <Icon name="info" size={20} color={ink} />
+          </Pressable>
         </View>
         <RiskScale level={overall} />
         {explainRisk(risk).map((sentence) => (
@@ -89,13 +98,6 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           cause="Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse."
         />
       )}
-
-      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-        <Icon name="info" size={16} color="textMuted" />
-        <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
-          Ce score est une estimation pour le secteur (grille de vulnérabilité 2025 de la Ville).
-        </Text>
-      </View>
     </ScrollView>
   );
 }
