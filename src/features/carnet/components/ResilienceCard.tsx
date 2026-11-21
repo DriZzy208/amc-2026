@@ -1,26 +1,40 @@
-import { useActionPlan } from '@/features/batiment';
+import { router } from 'expo-router';
+import { View } from 'react-native';
+
+import { useActionChecklist } from '@/features/batiment';
 import type { AddressKey } from '@/shared/domain';
-import { Card, Text } from '@/shared/ui';
+import { useTheme } from '@/shared/theme';
+import { Button, Card, ErrorState, LoadingState, Text } from '@/shared/ui';
 
-import { useDoneActions } from '../hooks';
+import { useDoneActions, useLegacyDoneActions } from '../hooks';
 
-/** Simple resilience score: proposed actions of the plan that the owner marked as done. */
+/** The score and the bounded checklist share one denominator, including completed actions. */
 export function ResilienceCard({ addressKey }: { addressKey: AddressKey }) {
-  const plan = useActionPlan(addressKey);
+  const { spacing } = useTheme();
+  const plan = useActionChecklist(addressKey);
   const done = useDoneActions(addressKey);
+  const legacy = useLegacyDoneActions(addressKey);
 
-  if (plan.isPending || done.isPending) {
+  if (plan.isPending || done.isPending || legacy.isPending) {
     return (
-      <Card>
-        <Text color="textMuted">Calcul du score…</Text>
-      </Card>
+      <View>
+        <LoadingState label="Chargement des gestes…" />
+      </View>
     );
   }
-  const error = plan.error ?? done.error;
+  const error = plan.error ?? done.error ?? legacy.error;
   if (error || !plan.data || !done.data) {
     return (
       <Card>
-        <Text color="danger">{error?.message ?? 'Score indisponible.'}</Text>
+        <Text variant="subtitle">Gestes et progression indisponibles</Text>
+        <ErrorState
+          error={error ?? new Error('Impossible de calculer les gestes.')}
+          onRetry={() => {
+            plan.refetch();
+            done.refetch();
+            legacy.refetch();
+          }}
+        />
       </Card>
     );
   }
@@ -28,19 +42,57 @@ export function ResilienceCard({ addressKey }: { addressKey: AddressKey }) {
   const doneIds = done.data;
   const total = plan.data.length;
   const doneCount = plan.data.filter((action) => doneIds.includes(action.id)).length;
-  const percent = total === 0 ? 100 : Math.round((doneCount / total) * 100);
+  const percent = total === 0 ? null : Math.round((doneCount / total) * 100);
 
   return (
-    <Card>
-      <Text variant="caption" color="textMuted" bold>
-        Score de résilience
-      </Text>
-      <Text variant="display" color="primary">
-        {percent} %
-      </Text>
-      <Text color="textMuted">
-        {total === 0 ? 'Aucun geste proposé' : `${doneCount} / ${total} gestes faits`}
-      </Text>
-    </Card>
+    <View style={{ gap: spacing.md }}>
+      <Card>
+        <Text variant="caption" color="textMuted" bold>
+          Progression des gestes
+        </Text>
+        <Text variant="display" color="primary">
+          {percent === null ? '—' : `${percent} %`}
+        </Text>
+        <Text color="textMuted">
+          {total === 0
+            ? 'Aucun geste proposé selon les données disponibles'
+            : `${doneCount} / ${total} gestes réalisés`}
+        </Text>
+        <Text variant="caption" color="textMuted">
+          Ce suivi repose sur vos travaux déclarés et ne garantit pas la protection du bâtiment.
+        </Text>
+      </Card>
+      <Text variant="subtitle">Les gestes pour ma maison</Text>
+      {legacy.data ? (
+        <Text color="textMuted">
+          Les anciennes coches manuelles ne comptent plus. Vos travaux et photos sont conservés.
+          Enregistrez le travail correspondant pour déclarer un geste réalisé.
+        </Text>
+      ) : null}
+      {plan.data.map((action) => {
+        const completed = doneIds.includes(action.id);
+        return (
+          <Card key={action.id}>
+            <Text variant="subtitle">{action.title}</Text>
+            <Text>{action.why}</Text>
+            <Text bold color={completed ? 'success' : 'textMuted'}>
+              {completed ? 'Réalisé — travail déclaré' : 'À faire'}
+            </Text>
+            {!completed ? (
+              <Button
+                title="Ajouter le travail correspondant"
+                variant="secondary"
+                onPress={() =>
+                  router.push({
+                    pathname: '/carnet/ajouter',
+                    params: { key: addressKey, actionId: action.id },
+                  })
+                }
+              />
+            ) : null}
+          </Card>
+        );
+      })}
+    </View>
   );
 }

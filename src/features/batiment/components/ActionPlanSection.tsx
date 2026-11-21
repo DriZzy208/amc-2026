@@ -1,9 +1,8 @@
 import { FlatList } from 'react-native';
 
-import { useDoneActions, useToggleActionDone } from '@/features/carnet';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { EmptyState, ErrorState, LoadingState } from '@/shared/ui';
+import { EmptyState, LoadingState } from '@/shared/ui';
 
 import { useActionPlan } from '../hooks';
 import { ActionCard } from './ActionCard';
@@ -12,10 +11,8 @@ import { NotFoundNotice } from './NotFoundNotice';
 export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
   const { spacing } = useTheme();
   const plan = useActionPlan(addressKey);
-  const done = useDoneActions(addressKey);
-  const toggleDone = useToggleActionDone();
 
-  if (plan.isPending || done.isPending) return <LoadingState />;
+  if (plan.isPending) return <LoadingState />;
   if (plan.error) {
     return (
       <NotFoundNotice
@@ -25,7 +22,6 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
       />
     );
   }
-  if (done.error) return <ErrorState error={done.error} onRetry={done.refetch} />;
 
   return (
     <FlatList
@@ -39,13 +35,7 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
           icon="shield"
         />
       }
-      renderItem={({ item }) => (
-        <ActionCard
-          action={item}
-          done={done.data.includes(item.id)}
-          onToggleDone={() => toggleDone.mutate({ key: addressKey, actionId: item.id })}
-        />
-      )}
+      renderItem={({ item }) => <ActionCard action={item} />}
     />
   );
 }

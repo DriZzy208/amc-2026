@@ -1,4 +1,4 @@
-import { verifyWork, WORK_TYPE_LABELS } from '@/features/carnet';
+import { verifyWork, workLabel } from '@/features/carnet';
 import type { Permit, Work } from '@/shared/domain';
 
 import { PERMIT_CATEGORY_LABELS } from './permitCategory';
@@ -16,7 +16,7 @@ export function buildHistory(permits: Permit[], works: Work[]): HistoryEntry[] {
   const fromWorks = works.map<HistoryEntry>((w) => ({
     id: `work-${w.id}`,
     date: w.date,
-    title: WORK_TYPE_LABELS[w.type],
+    title: workLabel(w),
     detail: w.note,
     source: verifyWork(w, permits),
   }));

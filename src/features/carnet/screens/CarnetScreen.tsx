@@ -56,7 +56,6 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
             <Text variant="title">
               {address.data.civic} {address.data.street}
             </Text>
-            <ResilienceCard addressKey={addressKey} />
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
               <Button
                 title="Ajouter des travaux"
@@ -68,6 +67,7 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
                 onPress={() => router.push({ pathname: '/batiment/[key]', params })}
               />
             </View>
+            <ResilienceCard addressKey={addressKey} />
             <Text variant="subtitle">Mes travaux</Text>
           </View>
         }

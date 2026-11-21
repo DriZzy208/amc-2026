@@ -1,16 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { ActionId, AddressKey, Work } from '@/shared/domain';
+import type { AddressKey } from '@/shared/domain';
 
 import {
   addWork,
   deleteWork,
   getDoneActions,
   getHome,
+  hasLegacyDoneActions,
   listWorks,
   setHome,
-  toggleActionDone,
 } from './api';
+import type { NewWork } from './types';
 
 const keys = {
   all: ['carnet'] as const,
@@ -51,7 +52,7 @@ export function useWorks(key?: AddressKey) {
 export function useAddWork() {
   const invalidate = useInvalidateCarnet();
   return useMutation({
-    mutationFn: (input: Omit<Work, 'id' | 'createdAt'>) => addWork(input),
+    mutationFn: (input: NewWork) => addWork(input),
     onSuccess: invalidate,
   });
 }
@@ -65,11 +66,9 @@ export function useDoneActions(key: AddressKey) {
   return useQuery({ queryKey: keys.doneActions(key), queryFn: () => getDoneActions(key) });
 }
 
-export function useToggleActionDone() {
-  const invalidate = useInvalidateCarnet();
-  return useMutation({
-    mutationFn: ({ key, actionId }: { key: AddressKey; actionId: ActionId }) =>
-      toggleActionDone(key, actionId),
-    onSuccess: invalidate,
+export function useLegacyDoneActions(key: AddressKey) {
+  return useQuery({
+    queryKey: ['carnet', 'legacy-done', key],
+    queryFn: () => hasLegacyDoneActions(key),
   });
 }
