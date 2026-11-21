@@ -45,6 +45,19 @@ Nouvelle feature = nouveau dossier `src/features/<nom>/` + ses routes dans `src/
 - Textes de l'UI en français. Code et commentaires en anglais.
 - Évite d'ajouter des dépendances. Si nécessaire: `npx expo install <pkg>`, compatible Expo Go seulement, et dis-le.
 
+## Marque et design
+
+L'app est en marque blanche (`src/shared/brand/`, voir `docs/BRANDING.md`). Le code des écrans est le même pour toutes les marques.
+
+- Couleurs : seulement `useTheme().colors`. Jamais de hex, de `rgb()` ou de couleur nommée dans `src/features/` ni `src/app/`.
+- Risque : `riskColor()` / `riskOnColor()` et `riskLabel()`, toujours chiffre + mot + couleur. Jamais la couleur de marque pour signifier un risque.
+- Icônes : seulement `<Icon name="…" />` de `@/shared/ui`. Pas d'import direct de `@expo/vector-icons`, `expo-symbols` ou d'un SVG dans une feature.
+  Il manque une icône : ajoute le nom dans `src/shared/ui/icons/names.ts` + son repli Ionicons dans `Icon.tsx`, et dis-le.
+- Police : via `Text` de `@/shared/ui`, jamais de `fontFamily` dans un écran.
+- Espacements, rayons et tailles : `spacing`, `radius`, `fontSize` de `useTheme()`, pas de nombres magiques.
+- Textes de marque (nom de l'app, ville, accueil, programmes, contact) : `useBrand()`, jamais en dur.
+- Un croquis à coder : suivre le prompt « du croquis au code » du guide de design.
+
 ## Expo change vite
 
 Expo SDK 58. En cas de doute sur une API, vérifie https://docs.expo.dev/versions/v58.0.0/

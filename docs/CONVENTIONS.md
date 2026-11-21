@@ -26,7 +26,7 @@ Screen  →  hooks.ts (useQuery / useMutation)  →  api.ts  →  shared/api (ht
 - `Text` avec `variant` (`display`, `title`, `subtitle`, `body`, `caption`) et `color` (un nom du thème).
 - Espacements: `spacing.sm / md / lg / xl`. Coins: `radius.md / lg`.
 - Listes: `FlatList`, jamais `map` dans un `ScrollView` pour une liste de longueur inconnue.
-- Icônes: `Ionicons` de `@expo/vector-icons`.
+- Icônes: `<Icon name="…" />` de `@/shared/ui` (voir « Marque et design » dans `AGENTS.md`).
 
 ## Git
 
