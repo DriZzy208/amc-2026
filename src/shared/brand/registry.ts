@@ -1,0 +1,20 @@
+import { montreal } from './brands/montreal';
+import type { Brand } from './types';
+
+// The only list of known brands. Plain TypeScript (no React Native) so app.config.ts can read it.
+export const DEFAULT_BRAND_ID = 'montreal';
+
+export const BRANDS: Record<string, Brand> = {
+  montreal,
+};
+
+/** The brand for an EXPO_PUBLIC_BRAND value: empty means the default, unknown falls back with a warning. */
+export function resolveBrand(id: string | undefined): Brand {
+  const key = id?.trim().toLowerCase() || DEFAULT_BRAND_ID;
+  const found = BRANDS[key];
+  if (!found) {
+    console.warn(`Marque inconnue « ${key} » dans EXPO_PUBLIC_BRAND, retour à « ${DEFAULT_BRAND_ID} ».`);
+    return BRANDS[DEFAULT_BRAND_ID];
+  }
+  return found;
+}
