@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { File, Paths } from 'expo-file-system';
 
 import type { ActionId, AddressKey, Work } from '@/shared/domain';
 
@@ -8,6 +9,15 @@ const STORAGE = {
   works: 'carnet:works',
   doneActions: (key: AddressKey) => `carnet:done:${key}`,
 } as const;
+
+// AsyncStorage has no atomic read-modify-write. Keep rapid edits in the order they were made.
+let pendingWrite: Promise<unknown> = Promise.resolve();
+
+function enqueueWrite<T>(write: () => Promise<T>): Promise<T> {
+  const result = pendingWrite.then(write);
+  pendingWrite = result.catch(() => undefined);
+  return result;
+}
 
 async function readJson<T>(storageKey: string, fallback: T): Promise<T> {
   const raw = await AsyncStorage.getItem(storageKey);
@@ -22,12 +32,25 @@ function newId(): string {
   return `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
 }
 
+function photoDestination(workId: string, source: File): File {
+  return new File(Paths.document, `carnet-photo-${workId}${source.extension}`);
+}
+
+function removePhotoCopy(file: File) {
+  try {
+    if (file.exists) file.delete();
+  } catch (error) {
+    // The record may already be deleted. A cleanup failure must not undo a successful mutation.
+    console.warn('Could not remove a carnet photo', error);
+  }
+}
+
 export async function getHome(): Promise<AddressKey | null> {
   return AsyncStorage.getItem(STORAGE.home);
 }
 
-export async function setHome(key: AddressKey): Promise<void> {
-  await AsyncStorage.setItem(STORAGE.home, key);
+export function setHome(key: AddressKey): Promise<void> {
+  return enqueueWrite(() => AsyncStorage.setItem(STORAGE.home, key));
 }
 
 /** All declared works, newest first. Filtered by address when `key` is given. */
@@ -38,28 +61,56 @@ export async function listWorks(key?: AddressKey): Promise<Work[]> {
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export async function addWork(input: Omit<Work, 'id' | 'createdAt'>): Promise<Work> {
-  const works = await readJson<Work[]>(STORAGE.works, []);
-  const work: Work = { ...input, id: newId(), createdAt: new Date().toISOString() };
-  await writeJson(STORAGE.works, [...works, work]);
-  return work;
+export function addWork(input: Omit<Work, 'id' | 'createdAt'>): Promise<Work> {
+  return enqueueWrite(async () => {
+    const works = await readJson<Work[]>(STORAGE.works, []);
+    const work: Work = { ...input, id: newId(), createdAt: new Date().toISOString() };
+    let photoCopy: File | undefined;
+    try {
+      // Native image pickers return temporary files. The carnet owns a copy in Documents.
+      if (work.photoUri && /^(file|content):\/\//.test(work.photoUri)) {
+        const source = new File(work.photoUri);
+        photoCopy = photoDestination(work.id, source);
+        await source.copy(photoCopy);
+        work.photoUri = photoCopy.uri;
+      }
+      await writeJson(STORAGE.works, [...works, work]);
+      return work;
+    } catch (error) {
+      if (photoCopy) removePhotoCopy(photoCopy);
+      throw new Error('Impossible d’enregistrer ce travail sur l’appareil.', { cause: error });
+    }
+  });
 }
 
-export async function deleteWork(id: string): Promise<void> {
-  const works = await readJson<Work[]>(STORAGE.works, []);
-  await writeJson(
-    STORAGE.works,
-    works.filter((w) => w.id !== id),
-  );
+export function deleteWork(id: string): Promise<void> {
+  return enqueueWrite(async () => {
+    const works = await readJson<Work[]>(STORAGE.works, []);
+    const work = works.find((item) => item.id === id);
+    if (!work) return;
+    await writeJson(
+      STORAGE.works,
+      works.filter((item) => item.id !== id),
+    );
+    if (work.photoUri?.startsWith('file://')) {
+      const photo = new File(work.photoUri);
+      // Older records may point to the original picker file.
+      if (photo.uri === photoDestination(id, photo).uri) removePhotoCopy(photo);
+    }
+  });
 }
 
 export async function getDoneActions(key: AddressKey): Promise<ActionId[]> {
   return readJson<ActionId[]>(STORAGE.doneActions(key), []);
 }
 
-export async function toggleActionDone(key: AddressKey, actionId: ActionId): Promise<ActionId[]> {
-  const done = await getDoneActions(key);
-  const next = done.includes(actionId) ? done.filter((id) => id !== actionId) : [...done, actionId];
-  await writeJson(STORAGE.doneActions(key), next);
-  return next;
+export function toggleActionDone(key: AddressKey, actionId: ActionId): Promise<ActionId[]> {
+  return enqueueWrite(async () => {
+    const done = await getDoneActions(key);
+    const next = done.includes(actionId)
+      ? done.filter((id) => id !== actionId)
+      : [...done, actionId];
+    await writeJson(STORAGE.doneActions(key), next);
+    return next;
+  });
 }
