@@ -21,12 +21,12 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
   const { risk } = address;
   const overall = overallRisk(risk);
-  const ink = 'text';
+  const ink = 'onPrimary';
 
   return (
     <ScrollView contentContainerStyle={{ gap: spacing.lg, paddingBottom: spacing.lg }}>
       {/* The risk comes first: it is what the owner opens the sheet for. */}
-      <TintedCard color="primarySoft" style={{ gap: spacing.md }}>
+      <TintedCard color="primaryDark" style={{ gap: spacing.md }}>
         <Text color={ink} style={{ opacity: 0.85 }}>
           Risque d’inondation
         </Text>

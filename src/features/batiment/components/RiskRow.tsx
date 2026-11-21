@@ -5,9 +5,8 @@ import { useTheme, type ColorName } from '@/shared/theme';
 import { Icon, Text, type IconName } from '@/shared/ui';
 
 import { TABULAR } from '../tabular';
-import { RiskStars } from './RiskStars';
 
-/** One factor of the flood risk on its own line: stars and word for a score, or a plain value. */
+/** One factor of the flood risk on its own line: the word for a score, or a plain value. */
 export function RiskRow({
   icon,
   label,
@@ -35,7 +34,6 @@ export function RiskRow({
       <Text color={ink} style={{ flex: 1, opacity: 0.85 }}>
         {label}
       </Text>
-      {level !== undefined ? <RiskStars level={level} /> : null}
       <Text bold color={ink} style={TABULAR}>
         {level !== undefined ? riskLabel(level) : value}
       </Text>
