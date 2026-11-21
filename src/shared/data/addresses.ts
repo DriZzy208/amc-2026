@@ -1,0 +1,20 @@
+import raw from '@/assets/data/addresses.json';
+import type { AddressKey, AddressRecord } from '@/shared/domain';
+
+import { DEMO_ADDRESSES } from './fixtures';
+
+// Contract with scripts/data/build_data.py:
+//   assets/data/addresses.json is exactly AddressRecord[] (see src/shared/domain/types.ts).
+//   `key` is built with toAddressKey() from src/shared/domain/address.ts (same rules in Python).
+//   Coordinates in WGS84 (lat/lng), risk levels 0-5, basin as a boolean.
+// Metro cannot import a file that may not exist, so the JSON always ships; an empty array falls back to fixtures.
+
+const records = raw as AddressRecord[];
+
+export const ADDRESSES: AddressRecord[] = records.length > 0 ? records : DEMO_ADDRESSES;
+
+const BY_KEY = new Map(ADDRESSES.map((a) => [a.key, a]));
+
+export function findAddress(key: AddressKey): AddressRecord | undefined {
+  return BY_KEY.get(key);
+}
