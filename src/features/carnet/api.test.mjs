@@ -57,6 +57,18 @@ beforeEach(() => {
 });
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 
+test('validates the work date and timestamps the addition separately', async () => {
+  const api = await reopenCarnet();
+  for (const date of ['2026-02-31', '2025-02-29', '2026-13-01', '2026-1-15', '']) {
+    await assert.rejects(api.addWork({ ...roof, date }), /Date des travaux invalide/);
+  }
+  assert.deepEqual(await api.listWorks(mentana), []);
+  const before = Date.now();
+  const saved = await api.addWork({ ...roof, date: '2024-02-29' });
+  assert.equal(saved.date, '2024-02-29');
+  assert.ok(Date.parse(saved.createdAt) >= before && Date.parse(saved.createdAt) <= Date.now());
+});
+
 test('retains the home, dated works, photo and checked actions across a restart and a home change', async () => {
   let api = await reopenCarnet();
   assert.equal(await api.getHome(), null);
