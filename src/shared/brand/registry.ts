@@ -14,7 +14,9 @@ export function resolveBrand(id: string | undefined): Brand {
   const key = id?.trim().toLowerCase() || DEFAULT_BRAND_ID;
   const found = BRANDS[key];
   if (!found) {
-    console.warn(`Marque inconnue « ${key} » dans EXPO_PUBLIC_BRAND, retour à « ${DEFAULT_BRAND_ID} ».`);
+    console.warn(
+      `Marque inconnue « ${key} » dans EXPO_PUBLIC_BRAND, retour à « ${DEFAULT_BRAND_ID} ».`,
+    );
     return BRANDS[DEFAULT_BRAND_ID];
   }
   return found;
