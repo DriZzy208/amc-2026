@@ -1,10 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Image } from 'expo-image';
 import { Alert, Pressable, View } from 'react-native';
 
 import type { Work } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Card, Text } from '@/shared/ui';
+import { Card, Icon, Text } from '@/shared/ui';
 
 import { useDeleteWork } from '../hooks';
 import { WORK_TYPE_LABELS } from '../labels';
@@ -16,7 +15,7 @@ const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('fr-CA', { dateStyle: 'long', timeZone: 'UTC' });
 
 export function WorkRow({ work }: { work: Work }) {
-  const { colors, spacing, radius } = useTheme();
+  const { spacing, radius } = useTheme();
   const deleteWork = useDeleteWork();
 
   const confirmDelete = () =>
@@ -52,7 +51,7 @@ export function WorkRow({ work }: { work: Work }) {
         disabled={deleteWork.isPending}
         hitSlop={spacing.sm}
         onPress={confirmDelete}>
-        <Ionicons name="trash-outline" size={22} color={colors.danger} />
+        <Icon name="delete" size={22} color="danger" />
       </Pressable>
     </Card>
   );

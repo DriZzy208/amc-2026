@@ -26,7 +26,7 @@ export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
         <EmptyState
           title="Aucun permis ni travaux"
           message="La Ville n’a aucun permis de construction à cette adresse depuis 1990. Les travaux que vous ajoutez dans votre carnet apparaîtront ici."
-          icon="time-outline"
+          icon="history"
         />
       }
       renderItem={({ item }) => <HistoryRow entry={item} />}

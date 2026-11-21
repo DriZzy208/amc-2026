@@ -1,10 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/shared/theme';
-import { Text } from '@/shared/ui';
+import { Icon, Text } from '@/shared/ui';
 
 import { CITY } from '../cityColors';
 import type { RiskFilter } from '../sector';
@@ -44,7 +43,7 @@ export function RiskFilterButton({ value, onChange }: Props) {
         />
       ) : null}
       <MapRoundButton
-        icon="options"
+        icon="filter"
         label="Filtrer par risque"
         active={value !== 'all'}
         expanded={open}
@@ -91,7 +90,9 @@ export function RiskFilterButton({ value, onChange }: Props) {
                 <Text bold={selected} style={{ flex: 1, color: CITY.text }}>
                   {option.label}
                 </Text>
-                {selected ? <Ionicons name="checkmark" size={ICON_SIZE} color={CITY.text} /> : null}
+                {selected ? (
+                  <Icon name="check" size={ICON_SIZE} color="text" scheme="dark" />
+                ) : null}
               </Pressable>
             );
           })}

@@ -20,7 +20,7 @@ function openAddress(address: AddressRecord) {
 function ListState({ query }: { query: UseQueryResult<AddressRecord[]> }) {
   if (query.isPending) return <LoadingState />;
   if (query.error) return <ErrorState error={query.error} onRetry={query.refetch} />;
-  return <EmptyState title="Aucune adresse trouvée" icon="search-outline" />;
+  return <EmptyState title="Aucune adresse trouvée" icon="search" />;
 }
 
 export function SearchScreen({

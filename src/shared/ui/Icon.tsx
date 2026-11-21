@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import Svg, { Path } from 'react-native-svg';
 
 import { brand } from '@/shared/brand';
-import { useTheme, type ColorName } from '@/shared/theme';
+import { palette, useTheme, type ColorName } from '@/shared/theme';
 
 import { MONTREAL_ICONS } from './icons/montreal';
 import type { IconName } from './icons/names';
@@ -39,18 +39,26 @@ const IONICONS: Record<IconName, IoniconName> = {
   share: 'share-outline',
   empty: 'file-tray-outline',
   error: 'alert-circle-outline',
+  delete: 'trash-outline',
+  filter: 'options',
+  checkbox: 'square-outline',
+  'checkbox-checked': 'checkbox',
+  offline: 'cloud-offline-outline',
+  shield: 'shield-checkmark-outline',
 };
 
 export type IconProps = {
   name: IconName;
   size?: number;
   color?: ColorName;
+  // Forces one palette, for screens drawn in a fixed scheme (the City map is always dark).
+  scheme?: 'light' | 'dark';
 };
 
 /** Brand icon by semantic name: the City's SVG icons, or Ionicons when the set lacks the name. */
-export function Icon({ name, size = 24, color = 'text' }: IconProps) {
+export function Icon({ name, size = 24, color = 'text', scheme }: IconProps) {
   const { colors } = useTheme();
-  const tint = colors[color];
+  const tint = (scheme ? palette[scheme] : colors)[color];
   // An override names another glyph of the set: an icon of icons/montreal.ts, or an Ionicons name.
   const override = brand.icons.overrides?.[name];
   const paths =

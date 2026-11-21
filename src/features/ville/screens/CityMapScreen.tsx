@@ -73,7 +73,7 @@ export function CityMapScreen() {
             />
           ))
         ) : (
-          <EmptyState title="Aucun secteur" icon="map-outline" />
+          <EmptyState title="Aucun secteur" icon="map" />
         )}
       </SectorSheet>
     </Screen>

@@ -36,7 +36,7 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
         <EmptyState
           title="Aucun geste urgent"
           message="Le risque connu pour cette adresse ne demande pas de travaux prioritaires."
-          icon="shield-checkmark-outline"
+          icon="shield"
         />
       }
       renderItem={({ item }) => (

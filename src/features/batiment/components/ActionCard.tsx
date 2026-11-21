@@ -1,10 +1,9 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Pressable } from 'react-native';
 
 import { getSubsidy } from '@/shared/data';
 import type { Action } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Card, Text } from '@/shared/ui';
+import { Card, Icon, Text } from '@/shared/ui';
 
 import { InfoRow } from './InfoRow';
 import { SubsidySheet } from './SubsidySheet';
@@ -18,7 +17,7 @@ export function ActionCard({
   done: boolean;
   onToggleDone: () => void;
 }) {
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
 
   return (
     <Card>
@@ -34,10 +33,9 @@ export function ActionCard({
         accessibilityState={{ checked: done }}
         onPress={onToggleDone}
         style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Ionicons
-          name={done ? 'checkbox' : 'square-outline'}
-          size={24}
-          color={done ? colors.success : colors.textMuted}
+        <Icon
+          name={done ? 'checkbox-checked' : 'checkbox'}
+          color={done ? 'success' : 'textMuted'}
         />
         <Text bold color={done ? 'success' : undefined}>
           {done ? 'Fait' : 'Marquer comme fait'}

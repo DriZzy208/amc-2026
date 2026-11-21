@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
-import type { ComponentProps } from 'react';
 import { Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/shared/theme';
+import { Icon, type IconName } from '@/shared/ui';
 
 import { CITY } from '../cityColors';
 
@@ -12,7 +11,7 @@ const BUTTON_BORDER = 3;
 const ICON_SIZE = 24;
 
 type Props = {
-  icon: ComponentProps<typeof Ionicons>['name'];
+  icon: IconName;
   label: string;
   active?: boolean;
   expanded?: boolean;
@@ -43,7 +42,7 @@ export function MapRoundButton({ icon, label, active = false, expanded, onPress 
         borderColor: CITY.text,
         backgroundColor: active ? CITY.primary : CITY.surface,
       }}>
-      <Ionicons name={icon} size={ICON_SIZE} color={active ? CITY.onPrimary : CITY.text} />
+      <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
     </Pressable>
   );
 }

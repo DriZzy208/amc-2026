@@ -1,8 +1,7 @@
-import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
-import { Button, Text } from '@/shared/ui';
+import { Button, Icon, Text } from '@/shared/ui';
 
 /** "Nothing found" with its cause, and a retry button when the cause is a failed request. */
 export function NotFoundNotice({
@@ -14,15 +13,15 @@ export function NotFoundNotice({
   cause: string;
   onRetry?: () => void;
 }) {
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
 
   return (
     <View style={{ gap: spacing.sm }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Ionicons
-          name={onRetry ? 'cloud-offline-outline' : 'search-outline'}
+        <Icon
+          name={onRetry ? 'offline' : 'search'}
           size={20}
-          color={onRetry ? colors.danger : colors.textMuted}
+          color={onRetry ? 'danger' : 'textMuted'}
         />
         <Text bold>{title}</Text>
       </View>

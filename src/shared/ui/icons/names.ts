@@ -30,6 +30,12 @@ export const ICON_NAMES = [
   'share',
   'empty',
   'error',
+  'delete',
+  'filter',
+  'checkbox',
+  'checkbox-checked',
+  'offline',
+  'shield',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

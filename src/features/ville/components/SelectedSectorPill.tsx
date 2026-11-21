@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { View } from 'react-native';
 
 import type { Sector } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Text } from '@/shared/ui';
+import { Icon, Text } from '@/shared/ui';
 
 import { CITY, riskTone } from '../cityColors';
 import { formatCount, totalUnprotected, unprotectedCount } from '../sector';
@@ -41,7 +40,12 @@ export function SelectedSectorPill({ selected, sectors }: Props) {
         borderRadius: radius.md,
         backgroundColor: selected ? riskTone(selected.rainRisk).ink : CITY.primary,
       }}>
-      <Ionicons name={selected ? 'location' : 'search'} size={ICON_SIZE} color={ink} />
+      <Icon
+        name={selected ? 'location' : 'search'}
+        size={ICON_SIZE}
+        color="onPrimary"
+        scheme="dark"
+      />
       <Text bold numberOfLines={1} style={{ flex: 1, color: ink }}>
         {selected ? selected.name : 'Choisir un secteur'}
       </Text>

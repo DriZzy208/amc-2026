@@ -19,7 +19,7 @@ export function CarnetScreen() {
     return (
       <Screen scroll style={{ flexGrow: 1, justifyContent: 'center' }}>
         <View>
-          <EmptyState icon="home-outline" title="Choisissez votre maison dans Rechercher" />
+          <EmptyState icon="home" title="Choisissez votre maison dans Rechercher" />
         </View>
         <Button
           title="Rechercher"
@@ -71,9 +71,7 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
             <Text variant="subtitle">Mes travaux</Text>
           </View>
         }
-        ListEmptyComponent={
-          <EmptyState icon="construct-outline" title="Aucun travail pour l'instant" />
-        }
+        ListEmptyComponent={<EmptyState icon="tool" title="Aucun travail pour l'instant" />}
         renderItem={({ item }) => <WorkRow work={item} />}
       />
     </Screen>

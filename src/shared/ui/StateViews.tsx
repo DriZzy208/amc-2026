@@ -1,19 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
 import { ActivityIndicator, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 
 import { Button } from './Button';
 import { Icon } from './Icon';
-import { ICON_NAMES, type IconName } from './icons/names';
+import type { IconName } from './icons/names';
 import { Text } from './Text';
-
-// Ionicons names are still accepted until every feature passes an IconName.
-type LegacyIoniconName = keyof typeof Ionicons.glyphMap;
-
-function isIconName(name: IconName | LegacyIoniconName): name is IconName {
-  return (ICON_NAMES as readonly string[]).includes(name);
-}
 
 function Centered({ children }: { children: React.ReactNode }) {
   const { spacing } = useTheme();
@@ -48,16 +40,11 @@ export function EmptyState({
 }: {
   title: string;
   message?: string;
-  icon?: IconName | LegacyIoniconName;
+  icon?: IconName;
 }) {
-  const { colors } = useTheme();
   return (
     <Centered>
-      {isIconName(icon) ? (
-        <Icon name={icon} size={40} color="textMuted" />
-      ) : (
-        <Ionicons name={icon} size={40} color={colors.textMuted} />
-      )}
+      <Icon name={icon} size={40} color="textMuted" />
       <Text variant="subtitle" center>
         {title}
       </Text>
