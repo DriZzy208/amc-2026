@@ -2,7 +2,8 @@ import { ckanSql, mock, RESOURCES, sqlString } from '@/shared/api';
 import { USE_MOCKS } from '@/shared/config/data';
 import { DEMO_BUILDINGS, DEMO_PERMITS, findAddress } from '@/shared/data';
 import {
-  splitAddressKey,
+  parsePermitLocation,
+  toAddressKey,
   type AddressKey,
   type AddressRecord,
   type Building,
@@ -14,8 +15,8 @@ import type { AssessmentRow, PermitRow } from './types';
 
 // Addresses are always local (embedded addresses.json). Building and permits come from
 // donnees.montreal.ca when USE_MOCKS is false.
-// The key stores the normalized street (lowercase, no accents). ILIKE handles case, not accents.
-// TODO: match accented street names ("rue de l'église" vs "rue de l'Église"), e.g. with unaccent() if CKAN allows it.
+// The key has no accents but the City's data does, and ILIKE ignores case, not accents. So each query
+// searches with the accented display street of addresses.json, then keeps only the rows whose key matches.
 
 export async function getAddress(key: AddressKey): Promise<AddressRecord> {
   const address = findAddress(key);
@@ -33,18 +34,37 @@ function toNumber(value: string | null): number | null {
   return value !== null && value.trim() !== '' && Number.isFinite(n) ? n : null;
 }
 
+/** Escapes LIKE wildcards found in the data. */
+function likeText(value: string): string {
+  return value.replace(/[\\%_]/g, (char) => `\\${char}`);
+}
+
+/** LIKE pattern for a street. The City writes "rue de l' Église", with a space after the apostrophe. */
+function streetPattern(street: string): string {
+  return likeText(street).replace(/'\s*/g, "'%");
+}
+
+/** Key of an address written the City's way ("rue de l' Église  (MTL)"). */
+function cityAddressKey(civic: string, street: string): AddressKey {
+  return toAddressKey(civic, street.replace(/'\s+/g, "'"));
+}
+
 function getBuildingMock(key: AddressKey): Promise<Building> {
   return mock(DEMO_BUILDINGS[key] ?? emptyBuilding(key));
 }
 
 async function getBuildingLive(key: AddressKey): Promise<Building> {
-  const { civic, street } = splitAddressKey(key);
-  const [row] = await ckanSql<AssessmentRow>(
-    `SELECT "ANNEE_CONSTRUCTION", "ETAGE_HORS_SOL", "NOMBRE_LOGEMENT", "LIBELLE_UTILISATION", "MATRICULE83"
+  const address = findAddress(key);
+  if (!address) return emptyBuilding(key);
+  const rows = await ckanSql<AssessmentRow>(
+    `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "ANNEE_CONSTRUCTION", "ETAGE_HORS_SOL", "NOMBRE_LOGEMENT",
+       "LIBELLE_UTILISATION", "MATRICULE83"
      FROM "${RESOURCES.assessment}"
-     WHERE "CIVIQUE_DEBUT" = ${sqlString(civic)} AND "NOM_RUE" ILIKE ${sqlString(`${street}%`)}
-     LIMIT 1`,
+     WHERE "CIVIQUE_DEBUT" = ${sqlString(address.civic)}
+       AND "NOM_RUE" ILIKE ${sqlString(`${streetPattern(address.street)}%`)}
+     ORDER BY "_id"`,
   );
+  const row = rows.find((r) => cityAddressKey(r.CIVIQUE_DEBUT, r.NOM_RUE) === key);
   if (!row) return emptyBuilding(key);
   const year = toNumber(row.ANNEE_CONSTRUCTION);
   return {
@@ -62,20 +82,27 @@ function getPermitsMock(key: AddressKey): Promise<Permit[]> {
 }
 
 async function getPermitsLive(key: AddressKey): Promise<Permit[]> {
-  const { civic, street } = splitAddressKey(key);
+  const address = findAddress(key);
+  if (!address) return [];
+  const pattern = `${likeText(address.civic)} %${streetPattern(address.street)}`;
   const rows = await ckanSql<PermitRow>(
-    `SELECT no_demande, date_emission, description_type_demande, nature_travaux
+    `SELECT no_demande, emplacement, date_emission, description_type_demande, nature_travaux
      FROM "${RESOURCES.permits}"
-     WHERE emplacement ILIKE ${sqlString(`${civic} %${street}`)}
+     WHERE emplacement ILIKE ${sqlString(pattern)} AND date_emission IS NOT NULL
      ORDER BY date_emission`,
   );
-  return rows.map((row) => ({
-    id: row.no_demande,
-    date: (row.date_emission ?? '').slice(0, 10),
-    type: row.description_type_demande ?? '',
-    description: row.nature_travaux ?? '',
-    category: categorizePermit(row.nature_travaux ?? ''),
-  }));
+  return rows
+    .filter((row) => {
+      const location = parsePermitLocation(row.emplacement);
+      return location !== null && cityAddressKey(location.civic, location.street) === key;
+    })
+    .map((row) => ({
+      id: row.no_demande,
+      date: (row.date_emission ?? '').slice(0, 10),
+      type: row.description_type_demande ?? '',
+      description: row.nature_travaux ?? '',
+      category: categorizePermit(row.nature_travaux ?? ''),
+    }));
 }
 
 export const getBuilding = USE_MOCKS ? getBuildingMock : getBuildingLive;
