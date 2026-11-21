@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useEffectEvent, useRef, useState } from 'react';
 import { View } from 'react-native';
 import MapView, { Polygon, Polyline, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -7,17 +7,9 @@ import { riskColor, type Sector } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 
 import { CITY } from '../cityColors';
-import {
-  boundsOf,
-  flyToRegion,
-  focusRegion,
-  isInView,
-  regionContaining,
-  type MapSize,
-} from '../mapCamera';
+import { boundsOf, moveToOverview, moveToSector, type MapSize } from '../mapCamera';
 import { withAlpha } from '../sector';
 import type { SectorShape } from '../types';
-import { PILL_HEIGHT } from './SelectedSectorPill';
 
 const NEUTRAL_BORDER_WIDTH = 0.5;
 const SELECTED_EXTRA_WIDTH = 1;
@@ -42,12 +34,16 @@ const MONTREAL_REGION = {
   longitudeDelta: 0.12,
 };
 
-/** Keeps sectors clear of the status bar, the filter button and the selected-sector pill. */
-function mapPadding(spacing: Record<'lg' | 'xxl', number>, topInset: number) {
+/** Frames sectors between the status bar, the filter button and the panel at rest. */
+function mapPadding(
+  spacing: Record<'lg' | 'xxl', number>,
+  topInset: number,
+  coveredBottom: number,
+) {
   return {
     top: topInset + spacing.xxl * 2,
     right: spacing.lg,
-    bottom: PILL_HEIGHT + spacing.lg,
+    bottom: coveredBottom + spacing.lg,
     left: spacing.lg,
   };
 }
@@ -58,9 +54,20 @@ type Props = {
   /** A new object on each tap, so tapping the same sector again re-centers on it. */
   selection: { id: string } | null;
   onSelect: (id: string) => void;
+  /** Height hidden by the panel at rest, at the bottom of this full-screen map. */
+  coveredBottom: number;
+  /** Called when the camera has finished moving after a selection change. */
+  onMoveEnd: () => void;
 };
 
-export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
+export function SectorMap({
+  shapes,
+  sectors,
+  selection,
+  onSelect,
+  coveredBottom,
+  onMoveEnd,
+}: Props) {
   const { spacing } = useTheme();
   const colors = CITY;
   const { top: topInset } = useSafeAreaInsets();
@@ -69,6 +76,7 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
   const sizeRef = useRef<MapSize | null>(null);
   const cancelFlightRef = useRef<(() => void) | null>(null);
   const focusedRef = useRef(false);
+  const flyingRef = useRef(false);
   const [border, setBorder] = useState(BORDER_FAR);
   const byId = new Map(sectors.map((s) => [s.id, s]));
 
@@ -77,41 +85,57 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
     shape.id === selection?.id ? SELECTED_ORDER : (byId.get(shape.id)?.rainRisk ?? -1);
   const ordered = [...shapes].sort((a, b) => drawOrder(a) - drawOrder(b));
 
-  useEffect(() => {
-    const shape = selection && shapes.find((s) => s.id === selection.id);
+  const frameSelection = useEffectEvent((current: Props['selection']) => {
+    const shape = current && shapes.find((s) => s.id === current.id);
     const map = mapRef.current;
+    const size = sizeRef.current;
     const wasFocused = focusedRef.current;
     focusedRef.current = Boolean(shape);
 
-    // Leaving the focus returns to the view of all sectors.
-    if (!shape && wasFocused) {
-      map?.fitToCoordinates(
-        shapes.flatMap((item) => item.rings.flat()),
-        { edgePadding: mapPadding(spacing, topInset), animated: true },
-      );
+    if (!map || !size || (!shape && !wasFocused)) {
+      onMoveEnd();
+      return;
     }
-    if (!shape || !map || !sizeRef.current) return;
 
-    const from = regionRef.current;
-    const bounds = boundsOf(shape.rings);
-    const to = focusRegion(bounds, sizeRef.current, mapPadding(spacing, topInset));
-    // Off screen: the flight zooms out just enough to show it on the way.
-    const zoomOut = isInView(bounds, from) ? null : regionContaining(from, bounds);
-    const cancel = flyToRegion(map, from, to, zoomOut);
+    const finish = () => {
+      flyingRef.current = false;
+      setBorder(borderForZoom(regionRef.current.longitudeDelta));
+      onMoveEnd();
+    };
+    const padding = mapPadding(spacing, topInset, coveredBottom);
+    flyingRef.current = true;
+    // Leaving the focus returns to the view of all sectors.
+    const cancel = shape
+      ? moveToSector(map, boundsOf(shape.rings), size, padding, regionRef.current, finish)
+      : moveToOverview(
+          map,
+          boundsOf(shapes.flatMap((item) => item.rings)),
+          size,
+          padding,
+          regionRef.current,
+          finish,
+        );
     cancelFlightRef.current = cancel;
-    return cancel;
-  }, [selection, shapes, spacing, topInset]);
+    return () => {
+      cancel();
+      flyingRef.current = false;
+    };
+  });
 
+  // Only a selection moves the camera: dragging the panel just reveals the map.
+  useEffect(() => frameSelection(selection), [selection]);
+
+  // Redrawing every outline mid-flight would drop frames: the border waits for the landing.
   function trackRegion(region: Region) {
     regionRef.current = region;
-    setBorder(borderForZoom(region.longitudeDelta));
+    if (!flyingRef.current) setBorder(borderForZoom(region.longitudeDelta));
   }
 
   // initialRegion alone can land off-center on iOS, so frame the sectors once the map is ready.
   function frameSectors() {
     mapRef.current?.fitToCoordinates(
       shapes.flatMap((shape) => shape.rings.flat()),
-      { edgePadding: mapPadding(spacing, topInset), animated: false },
+      { edgePadding: mapPadding(spacing, topInset, coveredBottom), animated: false },
     );
   }
 
@@ -122,15 +146,18 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
         sizeRef.current = event.nativeEvent.layout;
       }}
       // A finger on the map takes over from a running flight.
-      onTouchStart={() => cancelFlightRef.current?.()}>
+      onTouchStart={() => {
+        cancelFlightRef.current?.();
+        flyingRef.current = false;
+      }}>
       <MapView
         ref={mapRef}
         style={{ flex: 1 }}
         initialRegion={MONTREAL_REGION}
         userInterfaceStyle="dark"
-        // Keeps the Apple Maps logo and legal notice visible above the floating bar.
-        legalLabelInsets={{ top: 0, left: 0, right: 0, bottom: PILL_HEIGHT + spacing.sm }}
-        appleLogoInsets={{ top: 0, left: 0, right: 0, bottom: PILL_HEIGHT + spacing.sm }}
+        // Keeps the Apple Maps logo and legal notice visible above the panel at rest.
+        legalLabelInsets={{ top: 0, left: 0, right: 0, bottom: coveredBottom + spacing.sm }}
+        appleLogoInsets={{ top: 0, left: 0, right: 0, bottom: coveredBottom + spacing.sm }}
         showsCompass={false}
         onMapReady={frameSectors}
         onRegionChange={trackRegion}

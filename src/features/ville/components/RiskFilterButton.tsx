@@ -10,7 +10,7 @@ import type { RiskFilter } from '../sector';
 import { MAP_BUTTON_SIZE, MapRoundButton } from './MapRoundButton';
 
 const ICON_SIZE = 24;
-const OPTION_HEIGHT = 48;
+const OPTION_HEIGHT = 44;
 const MENU_WIDTH = 176;
 const DOT_SIZE = 12;
 
@@ -19,7 +19,13 @@ const OPTIONS: { value: RiskFilter; label: string }[] = [
   { value: 'danger', label: 'Élevé' },
   { value: 'warning', label: 'Moyen' },
   { value: 'success', label: 'Faible' },
+  { value: 'none', label: 'Aucun' },
 ];
+
+function dotColor(value: RiskFilter): string {
+  if (value === 'all') return CITY.textMuted;
+  return value === 'none' ? CITY.risk0 : CITY[value];
+}
 
 type Props = {
   value: RiskFilter;
@@ -43,7 +49,7 @@ export function RiskFilterButton({ value, onChange }: Props) {
         />
       ) : null}
       <MapRoundButton
-        icon="filter"
+        icon="settings"
         label="Filtrer par risque"
         active={value !== 'all'}
         expanded={open}
@@ -84,7 +90,7 @@ export function RiskFilterButton({ value, onChange }: Props) {
                     width: DOT_SIZE,
                     height: DOT_SIZE,
                     borderRadius: radius.pill,
-                    backgroundColor: option.value === 'all' ? CITY.textMuted : CITY[option.value],
+                    backgroundColor: dotColor(option.value),
                   }}
                 />
                 <Text bold={selected} style={{ flex: 1, color: CITY.text }}>

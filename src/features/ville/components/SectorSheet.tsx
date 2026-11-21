@@ -1,15 +1,7 @@
-import {
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-  type ComponentRef,
-  type ReactNode,
-} from 'react';
+import { useEffect, useMemo, useRef, useState, type ComponentRef, type ReactNode } from 'react';
 import {
   AccessibilityInfo,
   Animated,
-  StyleSheet,
   View,
   type NativeScrollEvent,
   type NativeSyntheticEvent,
@@ -20,12 +12,15 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useTheme } from '@/shared/theme';
 
 import { CITY } from '../cityColors';
+import { withAlpha } from '../sector';
 import { MAP_PARALLAX, settleOffset, sheetGeometry, touchOffset } from '../sheetGeometry';
 import { MAP_BUTTON_SIZE } from './MapRoundButton';
 import { PILL_HEIGHT } from './SelectedSectorPill';
 
-// Distance over which the header background and the map controls fade.
-const FADE_DISTANCE = 24;
+// Scroll past the pin over which the status bar scrim appears.
+const SCRIM_FADE_DISTANCE = 24;
+// One surface from the junction with the map to the bottom of the screen, behind the tab bar.
+const PANEL_SURFACE = CITY.surface;
 
 function useReduceMotion() {
   const [enabled, setEnabled] = useState(false);
@@ -40,21 +35,22 @@ function useReduceMotion() {
 }
 
 type Props = {
-  /** Persistent background layer. It keeps its camera while the panel moves. */
-  map: ReactNode;
-  /** Buttons floating over the map. The header covers them as it rises. */
+  /** Persistent full-screen layer, told how much of it the panel hides at rest. */
+  renderMap: (coveredBottom: number) => ReactNode;
+  /** Buttons floating over the map, passing behind the panel as it rises. */
   controls: ReactNode;
   bar: ReactNode;
   /** Each new value brings the panel back to rest, so the camera move stays visible. */
   revealSignal: unknown;
-  children: ReactNode;
+  /** Gets the height its first block must add on top, so its color reaches the map. */
+  children: (firstBlockInset: number) => ReactNode;
 };
 
 /**
  * One native scroll drives everything: the header rises and pins, the rows continue under it,
  * and the map follows at a fraction of the header's speed.
  */
-export function SectorSheet({ map, controls, bar, revealSignal, children }: Props) {
+export function SectorSheet({ renderMap, controls, bar, revealSignal, children }: Props) {
   const { spacing } = useTheme();
   const insets = useSafeAreaInsets();
   const reduceMotion = useReduceMotion();
@@ -63,16 +59,18 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
   const [scrollY] = useState(() => new Animated.Value(0));
   const [touchScroll, setTouchScroll] = useState(0);
 
-  const barOverlap = spacing.sm;
   const layout = sheetGeometry({
     height,
     topInset: insets.top,
     bottomInset: insets.bottom,
     gap: spacing.sm,
-    barHeight: PILL_HEIGHT,
-    barOverlap,
+    headerHeight: PILL_HEIGHT,
   });
-  const { collapseDistance } = layout;
+  const { collapseDistance, coveredBottom } = layout;
+  // Memoized: the panel's touch area re-renders this component during a scroll, not the map.
+  const map = useMemo(() => renderMap(coveredBottom), [renderMap, coveredBottom]);
+  const firstBlockInset = layout.headerOverlap + spacing.xs;
+  const content = useMemo(() => children(firstBlockInset), [children, firstBlockInset]);
   // Keeps interpolation ranges valid before the first layout.
   const collapseEnd = Math.max(collapseDistance, 1);
 
@@ -102,17 +100,20 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
     outputRange: [0, -(reduceMotion ? 0 : MAP_PARALLAX) * collapseDistance],
     extrapolate: 'clamp',
   });
-  const pinnedOpacity = scrollY.interpolate({
-    inputRange: [Math.max(0, collapseEnd - FADE_DISTANCE), collapseEnd],
-    outputRange: [0, 1],
+  // Leaves the screen with the map, slower than the header, so the two never overlap.
+  const controlsBottom = insets.top + spacing.sm + MAP_BUTTON_SIZE;
+  const controlsTranslateY = scrollY.interpolate({
+    inputRange: [0, collapseEnd],
+    outputRange: [
+      0,
+      -Math.max(controlsBottom, (reduceMotion ? 0 : MAP_PARALLAX) * collapseDistance),
+    ],
     extrapolate: 'clamp',
   });
-  // Controls are gone by the time the header reaches them, so the two never compete for taps.
-  const controlsBottom = insets.top + spacing.sm + MAP_BUTTON_SIZE;
-  const controlsHidden = Math.max(1, layout.restingHeaderY - controlsBottom);
-  const controlsOpacity = scrollY.interpolate({
-    inputRange: [Math.max(0, controlsHidden - FADE_DISTANCE), controlsHidden],
-    outputRange: [1, 0],
+  // Appears only once rows pass behind the status bar, to keep the time and icons readable.
+  const statusScrimOpacity = scrollY.interpolate({
+    inputRange: [collapseEnd, collapseEnd + SCRIM_FADE_DISTANCE],
+    outputRange: [0, 1],
     extrapolate: 'clamp',
   });
 
@@ -126,11 +127,13 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
               top: 0,
               left: 0,
               right: 0,
-              height: layout.mapHeight,
+              // Full screen, so it reaches the panel at any position, even during a bounce.
+              height,
               transform: [{ translateY: mapTranslateY }],
             }}>
             {map}
           </Animated.View>
+          {/* Moved rather than faded: an opacity on a parent breaks the glass button. */}
           <Animated.View
             pointerEvents="box-none"
             style={{
@@ -138,8 +141,8 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
               top: 0,
               left: 0,
               right: 0,
-              height: layout.mapHeight,
-              opacity: controlsOpacity,
+              bottom: 0,
+              transform: [{ translateY: controlsTranslateY }],
             }}>
             {controls}
           </Animated.View>
@@ -147,7 +150,7 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
             ref={scrollRef}
             style={{
               position: 'absolute',
-              top: layout.pinnedHeaderY,
+              top: 0,
               left: 0,
               right: 0,
               bottom: 0,
@@ -155,7 +158,10 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
             // A ScrollView catches every touch in its frame: this shrinks its touch area to the
             // panel, so the exposed part of the map keeps its pan, zoom and tap.
             hitSlop={{
-              top: -Math.max(0, collapseDistance - touchScroll),
+              top:
+                touchScroll >= collapseDistance
+                  ? 0
+                  : -(collapseDistance - touchScroll + layout.pinnedHeaderY),
               left: 0,
               right: 0,
               bottom: 0,
@@ -168,24 +174,27 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
             onScroll={onScroll}
             onScrollEndDrag={settle}>
             <View pointerEvents="none" style={{ height: collapseDistance }} />
-            <View style={{ height: PILL_HEIGHT }}>
-              <Animated.View
-                pointerEvents="none"
-                style={[
-                  StyleSheet.absoluteFill,
-                  { backgroundColor: CITY.background, opacity: pinnedOpacity },
-                ]}
-              />
-              {bar}
+            {/* Always transparent: it pins at the screen top, its bar below the safe area. */}
+            <View style={{ height: layout.pinnedHeaderY + PILL_HEIGHT }}>
+              <View
+                style={{
+                  position: 'absolute',
+                  top: layout.pinnedHeaderY,
+                  left: 0,
+                  right: 0,
+                  height: PILL_HEIGHT,
+                }}>
+                {bar}
+              </View>
             </View>
             <View
               style={{
-                marginTop: -barOverlap,
+                marginTop: -layout.headerOverlap,
                 minHeight: layout.bodyMinHeight,
                 paddingBottom: layout.bottomClearance,
-                backgroundColor: CITY.background,
+                backgroundColor: PANEL_SURFACE,
               }}>
-              {children}
+              {content}
               {/* Keeps one surface when the end of the list bounces. */}
               <View
                 pointerEvents="none"
@@ -195,12 +204,11 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
                   left: 0,
                   right: 0,
                   height,
-                  backgroundColor: CITY.background,
+                  backgroundColor: PANEL_SURFACE,
                 }}
               />
             </View>
           </Animated.ScrollView>
-          {/* Covers the Dynamic Island area once the header is pinned. */}
           <Animated.View
             pointerEvents="none"
             style={{
@@ -209,8 +217,8 @@ export function SectorSheet({ map, controls, bar, revealSignal, children }: Prop
               left: 0,
               right: 0,
               height: layout.pinnedHeaderY,
-              backgroundColor: CITY.background,
-              opacity: pinnedOpacity,
+              opacity: statusScrimOpacity,
+              experimental_backgroundImage: `linear-gradient(to bottom, ${withAlpha(CITY.background, 'B3')}, ${withAlpha(CITY.background, '00')})`,
             }}
           />
         </>

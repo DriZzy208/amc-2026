@@ -1,18 +1,24 @@
 import type MapView from 'react-native-maps';
-import type { EdgePadding, Region } from 'react-native-maps';
+import type { BoundingBox, EdgePadding, Region } from 'react-native-maps';
 
 import type { LatLng } from '@/shared/data';
 
 type Bounds = { north: number; south: number; east: number; west: number };
 export type MapSize = { width: number; height: number };
 
-const FLIGHT_MS = 1200;
-const RECENTER_MS = 700;
+// Tune the speed here. One move and, if needed, one zoom: no intermediate step and no bounce.
+export const CAMERA_MS = 500;
 
-// Top of the map hidden by the status bar and filter button, as a share of its height.
-const TOP_OVERLAY_SHARE = 0.18;
-// Extra room around the view and the sector during the zoom-out step.
-const ZOOM_OUT_MARGIN = 1.2;
+// Tune the selection zoom here. Each value is the share of the visible map taken by the sector,
+// on its limiting dimension. The visible map already excludes the margins of mapPadding.
+const SECTOR_FILL = {
+  /** Below this, the sector is too small and the map zooms in. */
+  zoomInBelow: 0.25,
+  /** Share reached after zooming in. */
+  zoomInTo: 0.5,
+  /** Above this, the sector no longer fits and the map zooms out just enough. */
+  fitAbove: 1,
+};
 
 export function boundsOf(rings: LatLng[][]): Bounds {
   const points = rings.flat();
@@ -26,38 +32,43 @@ export function boundsOf(rings: LatLng[][]): Bounds {
   };
 }
 
-function viewBounds(region: Region): Bounds {
-  return {
-    north: region.latitude + region.latitudeDelta / 2,
-    south: region.latitude - region.latitudeDelta / 2,
-    east: region.longitude + region.longitudeDelta / 2,
-    west: region.longitude - region.longitudeDelta / 2,
-  };
+/** Share of the visible map the sector takes at this zoom, on its limiting dimension. */
+export function sectorFill(
+  bounds: Bounds,
+  view: Region,
+  size: MapSize,
+  padding: EdgePadding,
+): number {
+  const visibleHeight = size.height - padding.top - padding.bottom;
+  const visibleWidth = size.width - padding.left - padding.right;
+  const sectorHeight = ((bounds.north - bounds.south) / view.latitudeDelta) * size.height;
+  const sectorWidth = ((bounds.east - bounds.west) / view.longitudeDelta) * size.width;
+  return Math.max(sectorHeight / visibleHeight, sectorWidth / visibleWidth);
 }
 
-/** True when the whole sector is on screen and clear of the top overlays. */
-export function isInView(bounds: Bounds, region: Region): boolean {
-  const view = viewBounds(region);
-  return (
-    bounds.north <= view.north - region.latitudeDelta * TOP_OVERLAY_SHARE &&
-    bounds.south >= view.south &&
-    bounds.east <= view.east &&
-    bounds.west >= view.west
-  );
+/** Multiplies the visible span: below 1 zooms in, above 1 zooms out. */
+function zoomScaleFor(fill: number): number {
+  if (fill <= 0) return 1;
+  if (fill < SECTOR_FILL.zoomInBelow) return fill / SECTOR_FILL.zoomInTo;
+  if (fill > SECTOR_FILL.fitAbove) return fill / SECTOR_FILL.fitAbove;
+  return 1;
 }
 
-/** Region framing the sector inside the map, as fitToCoordinates would. */
-export function focusRegion(bounds: Bounds, size: MapSize, padding: EdgePadding): Region {
-  const latitude = (bounds.north + bounds.south) / 2;
-  const longitudePerLatitude = size.width / size.height / Math.cos((latitude * Math.PI) / 180);
-  const neededLatitude =
-    ((bounds.north - bounds.south) * size.height) / (size.height - padding.top - padding.bottom);
-  const neededLongitude =
-    ((bounds.east - bounds.west) * size.width) / (size.width - padding.left - padding.right);
-  const latitudeDelta = Math.max(neededLatitude, neededLongitude / longitudePerLatitude);
-  const longitudeDelta = latitudeDelta * longitudePerLatitude;
+/** Final framing: the sector centered in the visible part of the map, at the right zoom. */
+export function frameSector(
+  bounds: Bounds,
+  view: Region,
+  size: MapSize,
+  padding: EdgePadding,
+): Region {
+  const scale = zoomScaleFor(sectorFill(bounds, view, size, padding));
+  const latitudeDelta = view.latitudeDelta * scale;
+  const longitudeDelta = view.longitudeDelta * scale;
+
   return {
-    latitude: latitude + (latitudeDelta * (padding.top - padding.bottom)) / (2 * size.height),
+    latitude:
+      (bounds.north + bounds.south) / 2 +
+      (latitudeDelta * (padding.top - padding.bottom)) / (2 * size.height),
     longitude:
       (bounds.east + bounds.west) / 2 +
       (longitudeDelta * (padding.right - padding.left)) / (2 * size.width),
@@ -66,53 +77,82 @@ export function focusRegion(bounds: Bounds, size: MapSize, padding: EdgePadding)
   };
 }
 
-function easeInOut(t: number): number {
-  return (1 - Math.cos(Math.PI * t)) / 2;
+/** Region showing the whole bounds in the visible part of the map. */
+function overviewRegion(bounds: Bounds, view: Region, size: MapSize, padding: EdgePadding): Region {
+  const scale = sectorFill(bounds, view, size, padding);
+  const latitudeDelta = view.latitudeDelta * scale;
+  const longitudeDelta = view.longitudeDelta * scale;
+  return {
+    latitude:
+      (bounds.north + bounds.south) / 2 +
+      (latitudeDelta * (padding.top - padding.bottom)) / (2 * size.height),
+    longitude:
+      (bounds.east + bounds.west) / 2 +
+      (longitudeDelta * (padding.right - padding.left)) / (2 * size.width),
+    latitudeDelta,
+    longitudeDelta,
+  };
+}
+
+/** Starts and stops with no speed and no acceleration, so neither end shows a jolt. */
+function smootherStep(t: number): number {
+  return t * t * t * (t * (6 * t - 15) + 10);
+}
+
+function regionOf({ northEast, southWest }: BoundingBox): Region {
+  return {
+    latitude: (northEast.latitude + southWest.latitude) / 2,
+    longitude: (northEast.longitude + southWest.longitude) / 2,
+    latitudeDelta: northEast.latitude - southWest.latitude,
+    longitudeDelta: northEast.longitude - southWest.longitude,
+  };
 }
 
 /**
- * Moves the camera along one continuous curve, frame by frame. With a zoomOut region, the curve
- * peaks there halfway through, so leaving, travelling and arriving never stop. Returns a cancel.
+ * Moves the camera in a single transition from where the map really is. The clock starts on the
+ * first drawn frame, so the render of a new selection never eats into the animation.
  */
-export function flyToRegion(map: MapView, from: Region, to: Region, zoomOut: Region | null) {
-  const duration = zoomOut ? FLIGHT_MS : RECENTER_MS;
-  const endScale = Math.log(to.latitudeDelta / from.latitudeDelta);
-  const peakScale = zoomOut
-    ? Math.log(
-        Math.max(
-          zoomOut.latitudeDelta / from.latitudeDelta,
-          zoomOut.longitudeDelta / from.longitudeDelta,
-        ),
-      )
-    : 0;
-  const lift = zoomOut ? Math.max(0, peakScale - endScale / 2) : 0;
+function moveCamera(
+  map: MapView,
+  target: (view: Region) => Region,
+  lastRegion: Region,
+  onEnd: () => void,
+) {
   let frame = 0;
   let cancelled = false;
 
-  map
-    .getCamera()
-    .then((start) => {
+  Promise.all([map.getCamera(), map.getMapBoundaries().catch(() => null)])
+    .then(([start, boundaries]) => {
       if (cancelled) return;
-      const startedAt = Date.now();
-      const step = () => {
-        const t = Math.min(1, (Date.now() - startedAt) / duration);
-        const eased = easeInOut(t);
-        const scale = endScale * eased + lift * 4 * eased * (1 - eased);
+      const view = boundaries ? regionOf(boundaries) : lastRegion;
+      const to = target(view);
+      const zoomScale = Math.log(to.latitudeDelta / view.latitudeDelta);
+      let startedAt: number | null = null;
+
+      const step = (time: number) => {
+        startedAt ??= time;
+        const t = Math.min(1, (time - startedAt) / CAMERA_MS);
+        const eased = smootherStep(t);
         map.setCamera({
           center: {
             latitude: start.center.latitude + (to.latitude - start.center.latitude) * eased,
             longitude: start.center.longitude + (to.longitude - start.center.longitude) * eased,
           },
           // Apple Maps reads the altitude, Google Maps the zoom level.
-          ...(start.altitude !== undefined && { altitude: start.altitude * Math.exp(scale) }),
-          ...(start.zoom !== undefined && { zoom: start.zoom - scale / Math.LN2 }),
+          ...(start.altitude !== undefined && {
+            altitude: start.altitude * Math.exp(zoomScale * eased),
+          }),
+          ...(start.zoom !== undefined && {
+            zoom: start.zoom - (zoomScale * eased) / Math.LN2,
+          }),
         });
         if (t < 1) frame = requestAnimationFrame(step);
+        else onEnd();
       };
       frame = requestAnimationFrame(step);
     })
     .catch(() => {
-      if (!cancelled) map.animateToRegion(to, duration);
+      if (!cancelled) map.animateToRegion(target(lastRegion), CAMERA_MS);
     });
 
   return () => {
@@ -121,17 +161,26 @@ export function flyToRegion(map: MapView, from: Region, to: Region, zoomOut: Reg
   };
 }
 
-/** Smallest region showing both the current view and the sector. */
-export function regionContaining(region: Region, bounds: Bounds): Region {
-  const view = viewBounds(region);
-  const north = Math.max(view.north, bounds.north);
-  const south = Math.min(view.south, bounds.south);
-  const east = Math.max(view.east, bounds.east);
-  const west = Math.min(view.west, bounds.west);
-  return {
-    latitude: (north + south) / 2,
-    longitude: (east + west) / 2,
-    latitudeDelta: (north - south) * ZOOM_OUT_MARGIN,
-    longitudeDelta: (east - west) * ZOOM_OUT_MARGIN,
-  };
+/** Moves to the sector, framed by frameSector. Returns a cancel. */
+export function moveToSector(
+  map: MapView,
+  bounds: Bounds,
+  size: MapSize,
+  padding: EdgePadding,
+  lastRegion: Region,
+  onEnd: () => void,
+) {
+  return moveCamera(map, (view) => frameSector(bounds, view, size, padding), lastRegion, onEnd);
+}
+
+/** Moves back to the view of all sectors. Returns a cancel. */
+export function moveToOverview(
+  map: MapView,
+  bounds: Bounds,
+  size: MapSize,
+  padding: EdgePadding,
+  lastRegion: Region,
+  onEnd: () => void,
+) {
+  return moveCamera(map, (view) => overviewRegion(bounds, view, size, padding), lastRegion, onEnd);
 }

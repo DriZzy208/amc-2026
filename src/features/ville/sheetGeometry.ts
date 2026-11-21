@@ -3,6 +3,8 @@ export const MAP_PARALLAX = 0.5;
 
 // Share of the screen given to the map when the panel is at rest.
 const MAP_SHARE = 5 / 9;
+// The panel surface starts behind the last part of the header bar.
+const HEADER_OVERLAP_SHARE = 0.125;
 // Standard iOS tab bar, above the home indicator inset.
 const TAB_BAR_HEIGHT = 49;
 // The touch area of the panel follows the scroll in steps, to limit re-renders.
@@ -14,26 +16,25 @@ type Input = {
   bottomInset: number;
   /** Space between the top safe area and the pinned header. */
   gap: number;
-  barHeight: number;
-  /** How far the header rests over the first row. */
-  barOverlap: number;
+  headerHeight: number;
 };
 
-export function sheetGeometry({ height, topInset, bottomInset, gap, barHeight, barOverlap }: Input) {
-  const mapHeight = Math.round(height * MAP_SHARE);
-  const restingHeaderY = mapHeight - (barHeight - barOverlap);
+export function sheetGeometry({ height, topInset, bottomInset, gap, headerHeight }: Input) {
+  const headerOverlap = Math.round(headerHeight * HEADER_OVERLAP_SHARE);
+  const restingSurfaceY = Math.round(height * MAP_SHARE);
+  const restingHeaderY = restingSurfaceY - (headerHeight - headerOverlap);
   const pinnedHeaderY = topInset + gap;
   const collapseDistance = Math.max(0, restingHeaderY - pinnedHeaderY);
-  const viewportHeight = Math.max(0, height - pinnedHeaderY);
 
   return {
-    mapHeight,
+    headerOverlap,
     restingHeaderY,
     pinnedHeaderY,
     collapseDistance,
-    viewportHeight,
-    // A short list still fills the panel, so the header can always reach its pinned position.
-    bodyMinHeight: Math.max(0, viewportHeight - (barHeight - barOverlap)),
+    // Part of the full-screen map hidden by the panel at rest: the camera frames what is above.
+    coveredBottom: Math.max(0, height - restingHeaderY),
+    // Even a short list can pass behind the pinned header and reach the top of the screen.
+    bodyMinHeight: height,
     bottomClearance: bottomInset + TAB_BAR_HEIGHT,
   };
 }

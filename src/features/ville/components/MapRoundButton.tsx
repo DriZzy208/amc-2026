@@ -1,3 +1,4 @@
+import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
 import { Pressable } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -7,7 +8,6 @@ import { Icon, type IconName } from '@/shared/ui';
 import { CITY } from '../cityColors';
 
 export const MAP_BUTTON_SIZE = 56;
-const BUTTON_BORDER = 3;
 const ICON_SIZE = 24;
 
 type Props = {
@@ -20,29 +20,37 @@ type Props = {
 
 /** Round control floating at the top right of the map, below the status bar. */
 export function MapRoundButton({ icon, label, active = false, expanded, onPress }: Props) {
-  const { spacing, radius } = useTheme();
+  const { spacing } = useTheme();
   const { top } = useSafeAreaInsets();
 
   return (
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ expanded }}
-      onPress={onPress}
+    <GlassView
+      glassEffectStyle="regular"
+      colorScheme="dark"
+      tintColor={active ? CITY.primary : undefined}
+      isInteractive
       style={{
         position: 'absolute',
         top: top + spacing.sm,
         right: spacing.lg,
         width: MAP_BUTTON_SIZE,
         height: MAP_BUTTON_SIZE,
-        alignItems: 'center',
-        justifyContent: 'center',
-        borderRadius: radius.pill,
-        borderWidth: BUTTON_BORDER,
-        borderColor: CITY.text,
-        backgroundColor: active ? CITY.primary : CITY.surface,
+        borderRadius: MAP_BUTTON_SIZE / 2,
+        // Before iOS 26 the glass view is a plain view, so it needs its own surface.
+        backgroundColor: isLiquidGlassAvailable()
+          ? undefined
+          : active
+            ? CITY.primary
+            : CITY.surface,
       }}>
-      <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
-    </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ expanded }}
+        onPress={onPress}
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
+      </Pressable>
+    </GlassView>
   );
 }

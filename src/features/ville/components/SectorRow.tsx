@@ -14,9 +14,11 @@ type Props = {
   sector: Sector;
   selected: boolean;
   onPress: () => void;
+  /** Extra color above the content, for the first row that meets the map. */
+  topExtension?: number;
 };
 
-export function SectorRow({ sector, selected, onPress }: Props) {
+export function SectorRow({ sector, selected, onPress, topExtension = 0 }: Props) {
   const { spacing } = useTheme();
   const tone = riskTone(sector.rainRisk);
   const count = formatCount(unprotectedCount(sector));
@@ -30,7 +32,8 @@ export function SectorRow({ sector, selected, onPress }: Props) {
       accessibilityLabel={`${sector.name}, risque ${risk}, ${count} bâtiments sans protection connue`}
       onPress={onPress}
       style={({ pressed }) => ({
-        height: SECTOR_ROW_HEIGHT,
+        height: SECTOR_ROW_HEIGHT + topExtension,
+        paddingTop: topExtension,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,

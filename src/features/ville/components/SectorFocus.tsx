@@ -34,8 +34,14 @@ function Metric({ label, value }: { label: string; value: string }) {
   );
 }
 
+type Props = {
+  sector: Sector;
+  /** Extra color above the summary, so it meets the map. */
+  topExtension: number;
+};
+
 /** Sector figures shown in the sheet while a sector is in focus. */
-export function SectorFocus({ sector }: { sector: Sector }) {
+export function SectorFocus({ sector, topExtension }: Props) {
   const { spacing } = useTheme();
   const tone = riskTone(sector.rainRisk);
   const percent = Math.round(protectedShare(sector) * 100);
@@ -48,7 +54,8 @@ export function SectorFocus({ sector }: { sector: Sector }) {
           alignItems: 'center',
           gap: spacing.md,
           paddingHorizontal: spacing.lg,
-          paddingVertical: spacing.lg,
+          paddingTop: spacing.lg + topExtension,
+          paddingBottom: spacing.lg,
           backgroundColor: tone.block,
         }}>
         <View style={{ flex: 1 }}>
@@ -70,10 +77,7 @@ export function SectorFocus({ sector }: { sector: Sector }) {
       </View>
       <Metric label="Risque pluie" value={`${sector.rainRisk}/5`} />
       <Metric label="Risque crue" value={MISSING} />
-      <Metric
-        label="Bâtiments à risque"
-        value={formatCount(sector.buildingsAtRisk)}
-      />
+      <Metric label="Bâtiments à risque" value={formatCount(sector.buildingsAtRisk)} />
       <Metric
         label="Bâtiments protégés"
         value={`${formatCount(sector.buildingsProtected)} · ${percent} %`}
