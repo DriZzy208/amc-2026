@@ -15,8 +15,6 @@ import { TintedCard } from './TintedCard';
 
 const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
-const SCORE_SOURCE =
-  'Ce score est une estimation pour le secteur (grille de vulnérabilité 2025 de la Ville).';
 
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing } = useTheme();
@@ -41,18 +39,13 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           </Text>
           <Pressable
             accessibilityRole="button"
-            accessibilityLabel="D’où vient ce score"
+            accessibilityLabel="Ce que veut dire ce score"
             hitSlop={spacing.md}
-            onPress={() => Alert.alert('D’où vient ce score', SCORE_SOURCE)}>
+            onPress={() => Alert.alert(riskLabel(overall), explainRisk(risk).join('\n\n'))}>
             <Icon name="info" size={20} color={ink} />
           </Pressable>
         </View>
         <RiskScale level={overall} />
-        {explainRisk(risk).map((sentence) => (
-          <Text key={sentence} color={ink}>
-            {sentence}
-          </Text>
-        ))}
         <View>
           <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={risk.rain} />
           <RiskRow icon="flood" label="Crue de rivière" ink={ink} level={risk.flood} />
@@ -98,6 +91,13 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           cause="Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse."
         />
       )}
+
+      <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+        <Icon name="info" size={16} color="textMuted" />
+        <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
+          Ce score est une estimation pour le secteur (grille de vulnérabilité 2025 de la Ville).
+        </Text>
+      </View>
     </ScrollView>
   );
 }
