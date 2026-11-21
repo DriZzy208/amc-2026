@@ -1,4 +1,4 @@
-import { ckanSql, mock, RESOURCES, sqlString } from '@/shared/api';
+import { ApiError, ckanSql, mock, RESOURCES, sqlString } from '@/shared/api';
 import { USE_MOCKS } from '@/shared/config/data';
 import { DEMO_BUILDINGS, DEMO_PERMITS, findAddress } from '@/shared/data';
 import {
@@ -34,6 +34,37 @@ function toNumber(value: string | null): number | null {
   return value !== null && value.trim() !== '' && Number.isFinite(n) ? n : null;
 }
 
+const CITY_TIMEOUT_MS = 10_000;
+
+/** Runs a query on the City's API; any failure becomes an error whose message states the cause in French. */
+async function citySql<T>(sql: string): Promise<T[]> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(
+      () => reject(new Error('Les données de la Ville ont mis trop de temps à répondre.')),
+      CITY_TIMEOUT_MS,
+    );
+  });
+  try {
+    return await Promise.race([ckanSql<T>(sql), timeout]);
+  } catch (error) {
+    if (error instanceof ApiError && error.status >= 400) {
+      throw new Error(
+        `Le serveur de données de la Ville a répondu par une erreur (${error.status}).`,
+      );
+    }
+    if (error instanceof ApiError) {
+      throw new Error(`L’API de la Ville a refusé la requête : ${error.message}`);
+    }
+    if (error instanceof TypeError) {
+      throw new Error('Pas de connexion Internet : impossible de joindre les données de la Ville.');
+    }
+    throw error;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 /** Escapes LIKE wildcards found in the data. */
 function likeText(value: string): string {
   return value.replace(/[\\%_]/g, (char) => `\\${char}`);
@@ -56,7 +87,7 @@ function getBuildingMock(key: AddressKey): Promise<Building> {
 async function getBuildingLive(key: AddressKey): Promise<Building> {
   const address = findAddress(key);
   if (!address) return emptyBuilding(key);
-  const rows = await ckanSql<AssessmentRow>(
+  const rows = await citySql<AssessmentRow>(
     `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "ANNEE_CONSTRUCTION", "ETAGE_HORS_SOL", "NOMBRE_LOGEMENT",
        "LIBELLE_UTILISATION", "MATRICULE83"
      FROM "${RESOURCES.assessment}"
@@ -85,7 +116,7 @@ async function getPermitsLive(key: AddressKey): Promise<Permit[]> {
   const address = findAddress(key);
   if (!address) return [];
   const pattern = `${likeText(address.civic)} %${streetPattern(address.street)}`;
-  const rows = await ckanSql<PermitRow>(
+  const rows = await citySql<PermitRow>(
     `SELECT no_demande, emplacement, date_emission, description_type_demande, nature_travaux
      FROM "${RESOURCES.permits}"
      WHERE emplacement ILIKE ${sqlString(pattern)} AND date_emission IS NOT NULL

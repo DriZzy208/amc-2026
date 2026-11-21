@@ -2,17 +2,20 @@ import { FlatList } from 'react-native';
 
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { EmptyState, ErrorState, LoadingState } from '@/shared/ui';
+import { EmptyState, LoadingState } from '@/shared/ui';
 
 import { useHistory } from '../hooks';
 import { HistoryRow } from './HistoryRow';
+import { NotFoundNotice } from './NotFoundNotice';
 
 export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
   const { spacing } = useTheme();
   const { data, isPending, error, refetch } = useHistory(addressKey);
 
   if (isPending) return <LoadingState />;
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
+  if (error) {
+    return <NotFoundNotice title="Aucun permis trouvé" cause={error.message} onRetry={refetch} />;
+  }
 
   return (
     <FlatList
@@ -22,7 +25,7 @@ export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
       ListEmptyComponent={
         <EmptyState
           title="Aucun permis ni travaux"
-          message="Les travaux que vous ajoutez dans votre carnet apparaîtront ici."
+          message="La Ville n’a aucun permis de construction à cette adresse depuis 1990. Les travaux que vous ajoutez dans votre carnet apparaîtront ici."
           icon="time-outline"
         />
       }

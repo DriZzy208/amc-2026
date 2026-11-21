@@ -2,13 +2,15 @@ import { ScrollView } from 'react-native';
 
 import { riskColor, riskLabel, type AddressRecord, type RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Card, ErrorState, LoadingState, Text } from '@/shared/ui';
+import { Card, LoadingState, Text } from '@/shared/ui';
 
 import { useBuilding } from '../hooks';
 import { explainRisk, overallRisk } from '../riskSummary';
 import { InfoRow } from './InfoRow';
+import { NotFoundNotice } from './NotFoundNotice';
 
 const UNKNOWN = 'Inconnu';
+const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
 
 function formatRisk(level: RiskLevel): string {
   return `${level}/5 · ${riskLabel(level)}`;
@@ -17,19 +19,19 @@ function formatRisk(level: RiskLevel): string {
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
-
-  if (isPending) return <LoadingState />;
-  if (error) return <ErrorState error={error} onRetry={refetch} />;
-
   const { risk } = address;
   const overall = overallRisk(risk);
-  const hasRollData = building.matricule !== null || building.yearBuilt !== null;
 
   return (
     <ScrollView contentContainerStyle={{ gap: spacing.md }}>
       <Card>
         <Text variant="subtitle">Bâtiment</Text>
-        {hasRollData ? (
+        {/* The risk below is local, so a failed request only affects this card. */}
+        {isPending ? (
+          <LoadingState />
+        ) : error ? (
+          <NotFoundNotice title={NOT_FOUND_TITLE} cause={error.message} onRetry={refetch} />
+        ) : building && (building.matricule !== null || building.yearBuilt !== null) ? (
           <>
             <InfoRow
               label="Année de construction"
@@ -40,7 +42,10 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             <InfoRow label="Usage" value={building.usage ?? UNKNOWN} />
           </>
         ) : (
-          <Text color="textMuted">Aucune donnée du rôle foncier pour cette adresse.</Text>
+          <NotFoundNotice
+            title={NOT_FOUND_TITLE}
+            cause="Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse."
+          />
         )}
       </Card>
       <Card>
