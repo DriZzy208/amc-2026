@@ -21,6 +21,9 @@ const storage = {
   async setItem(key, value) {
     writeFileSync(join(directory, encodeURIComponent(key)), value);
   },
+  async removeItem(key) {
+    rmSync(join(directory, encodeURIComponent(key)), { force: true });
+  },
 };
 const paths = {
   get document() {
@@ -59,6 +62,7 @@ afterEach(() => rmSync(directory, { recursive: true, force: true }));
 
 test('validates the work date and timestamps the addition separately', async () => {
   const api = await reopenCarnet();
+  await api.setHome(mentana);
   for (const date of ['2026-02-31', '2025-02-29', '2026-13-01', '2026-1-15', '']) {
     await assert.rejects(api.addWork({ ...roof, date }), /Date des travaux invalide/);
   }
@@ -69,7 +73,7 @@ test('validates the work date and timestamps the addition separately', async () 
   assert.ok(Date.parse(saved.createdAt) >= before && Date.parse(saved.createdAt) <= Date.now());
 });
 
-test('retains the home, dated works, photo and checked actions across a restart and a home change', async () => {
+test('preserves a home until confirmed and removes only its data after replacement', async () => {
   let api = await reopenCarnet();
   assert.equal(await api.getHome(), null);
   assert.deepEqual(await api.listWorks(), []);
@@ -90,31 +94,30 @@ test('retains the home, dated works, photo and checked actions across a restart 
   assert.equal(readFileSync(new URL(first.photoUri), 'utf8'), 'roof photo');
   assert.deepEqual(await api.getDoneActions(mentana), ['drain-check']);
 
-  await api.setHome(christopheColomb);
+  await api.setHome(mentana);
+  await assert.rejects(api.setHome(christopheColomb), /maison a changé/);
+  assert.deepEqual(await api.listWorks(mentana), [first, second]);
+  await api.toggleActionDone(christopheColomb, 'barrier');
+  const neighbor = {
+    ...other,
+    id: 'existing-neighbor',
+    createdAt: first.createdAt,
+    key: christopheColomb,
+  };
+  await storage.setItem('carnet:works', JSON.stringify([first, second, neighbor]));
+  await api.setHome(christopheColomb, mentana);
   api = await reopenCarnet();
   assert.equal(await api.getHome(), christopheColomb);
-  assert.deepEqual(await api.listWorks(christopheColomb), []);
-  assert.deepEqual(await api.getDoneActions(christopheColomb), []);
-  const neighbor = await api.addWork({ ...other, key: christopheColomb });
-  await api.toggleActionDone(christopheColomb, 'drain-check');
-
-  await api.setHome(mentana);
-  assert.deepEqual(await api.listWorks(mentana), [first, second]);
-  await api.deleteWork(second.id);
-  await api.toggleActionDone(mentana, 'drain-check');
-
-  api = await reopenCarnet();
-  assert.equal(await api.getHome(), mentana);
-  assert.deepEqual(await api.listWorks(), [first, neighbor]);
+  assert.deepEqual(await api.listWorks(), [neighbor]);
   assert.deepEqual(await api.getDoneActions(mentana), []);
-  assert.deepEqual(await api.getDoneActions(christopheColomb), ['drain-check']);
-  assert.equal(readFileSync(new URL(first.photoUri), 'utf8'), 'roof photo');
-  await api.deleteWork(first.id);
+  assert.deepEqual(await api.getDoneActions(christopheColomb), ['barrier']);
   assert.equal(existsSync(new URL(first.photoUri)), false);
+  await assert.rejects(api.addWork(other), /maison a changé/);
 });
 
 test('keeps concurrent edits in order, including two taps on the same action', async () => {
   const api = await reopenCarnet();
+  await api.setHome(mentana);
   const [first, second] = await Promise.all([api.addWork(other), api.addWork(roof)]);
   assert.deepEqual(await api.listWorks(), [second, first]);
   const [, third] = await Promise.all([api.deleteWork(first.id), api.addWork(other)]);
@@ -128,8 +131,29 @@ test('keeps concurrent edits in order, including two taps on the same action', a
   assert.deepEqual(await api.getDoneActions(mentana), ['barrier']);
 });
 
+test('keeps the original home intact when the replacement cannot be recorded', async (t) => {
+  const api = await reopenCarnet();
+  await api.setHome(mentana);
+  const saved = await api.addWork(roof);
+  await api.toggleActionDone(mentana, 'barrier');
+  t.mock.method(
+    storage,
+    'setItem',
+    async () => {
+      throw new Error('Storage full');
+    },
+    { times: 1 },
+  );
+  await assert.rejects(api.setHome(christopheColomb, mentana), /Storage full/);
+  const reopened = await reopenCarnet();
+  assert.equal(await reopened.getHome(), mentana);
+  assert.deepEqual(await reopened.listWorks(mentana), [saved]);
+  assert.deepEqual(await reopened.getDoneActions(mentana), ['barrier']);
+});
+
 test('rolls back a failed save and accepts the next edit', async (t) => {
   const api = await reopenCarnet();
+  await api.setHome(mentana);
   const picked = new LocalFile(paths.document, 'picker.jpg');
   writeFileSync(new URL(picked.uri), 'original');
   t.mock.method(
@@ -141,7 +165,7 @@ test('rolls back a failed save and accepts the next edit', async (t) => {
     { times: 1 },
   );
   await assert.rejects(api.addWork({ ...roof, photoUri: picked.uri }), /Impossible d’enregistrer/);
-  assert.deepEqual(await readdir(directory), ['picker.jpg']);
+  assert.deepEqual(await readdir(directory), [encodeURIComponent('carnet:home'), 'picker.jpg']);
   assert.deepEqual(await api.listWorks(), []);
 
   const saved = await api.addWork({ ...roof, photoUri: picked.uri });
@@ -152,6 +176,7 @@ test('rolls back a failed save and accepts the next edit', async (t) => {
 
 test('preserves the work and its photo when deletion fails, then allows a retry', async (t) => {
   const api = await reopenCarnet();
+  await api.setHome(mentana);
   const picked = new LocalFile(paths.document, 'picker.jpg');
   writeFileSync(new URL(picked.uri), 'roof photo');
   const saved = await api.addWork({ ...roof, photoUri: picked.uri });
@@ -169,6 +194,29 @@ test('preserves the work and its photo when deletion fails, then allows a retry'
   await api.deleteWork(saved.id);
   assert.deepEqual(await api.listWorks(mentana), []);
   assert.equal(existsSync(new URL(saved.photoUri)), false);
+});
+
+test('recovers an interrupted replacement before serving the next read and preserves the original photo', async (t) => {
+  let api = await reopenCarnet();
+  await api.setHome(mentana);
+  const picked = new LocalFile(paths.document, 'original.jpg');
+  writeFileSync(new URL(picked.uri), 'original');
+  const saved = await api.addWork({ ...roof, photoUri: picked.uri });
+  await api.toggleActionDone(mentana, 'barrier');
+  const remove = t.mock.method(storage, 'removeItem', async () => {
+    throw new Error('Interrupted');
+  });
+  await assert.rejects(api.setHome(christopheColomb, mentana), /Interrupted/);
+  assert.equal(existsSync(new URL(saved.photoUri)), true);
+  remove.mock.restore();
+  api = await reopenCarnet();
+  assert.deepEqual(await api.listWorks(mentana), []);
+  assert.equal(await api.getHome(), christopheColomb);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  assert.equal(await storage.getItem('carnet:replacement'), null);
+  assert.equal(existsSync(new URL(saved.photoUri)), false);
+  assert.equal(picked.exists, true);
+  await assert.rejects(api.setHome('other', mentana), /maison a changé/);
 });
 
 test('reads existing carnet keys and leaves legacy photo files alone on deletion', async () => {
