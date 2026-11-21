@@ -7,10 +7,12 @@ import { homeLabel, useSetHome } from '@/features/carnet';
 import { findAddress } from '@/shared/data';
 import type { AddressKey, AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Button, EmptyState, ErrorState, Input, LoadingState, Screen, Text } from '@/shared/ui';
+import { Button, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 
 import { AddressRow } from '../components/AddressRow';
+import { BrandMark } from '../components/BrandMark';
 import { NearestAddressButton } from '../components/NearestAddressButton';
+import { SearchField } from '../components/SearchField';
 import { MIN_QUERY_LENGTH, useAddressSearch, useSuggestedAddresses } from '../hooks';
 
 function openAddress(address: AddressRecord) {
@@ -29,6 +31,7 @@ export function SearchScreen({
 }: { previous?: AddressKey; initialCandidate?: AddressKey } = {}) {
   const { spacing } = useTheme();
   const [text, setText] = useState('');
+  const [focused, setFocused] = useState(false);
   const [candidate, setCandidate] = useState(() =>
     initialCandidate ? findAddress(initialCandidate) : undefined,
   );
@@ -37,6 +40,8 @@ export function SearchScreen({
   const search = useAddressSearch(text);
   const suggested = useSuggestedAddresses();
   const list = searching ? search : suggested;
+  // Empty and not typing: the brand mark. Focused with no text: the demo addresses as suggestions.
+  const showSuggestions = searching || focused;
 
   function selectAddress(address: AddressRecord) {
     if (!previous) return openAddress(address);
@@ -94,25 +99,31 @@ export function SearchScreen({
     <Screen padded={false}>
       {previous ? <Stack.Screen options={{ title: 'Choisir une nouvelle adresse' }} /> : null}
       <FlatList
-        data={list.data}
+        data={showSuggestions ? list.data : []}
         keyExtractor={(address) => address.key}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1, padding: spacing.lg, gap: spacing.md }}
+        contentContainerStyle={{ flexGrow: 1, padding: spacing.lg, gap: spacing.xs }}
         ListHeaderComponent={
-          <View style={{ gap: spacing.md }}>
+          <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
             <Text variant="title">{previous ? 'Nouvelle maison' : 'Rechercher'}</Text>
-            <Input
+            <SearchField
               value={text}
               onChangeText={setText}
               placeholder="Ex. 3767 rue de Mentana"
               autoCorrect={false}
               returnKeyType="search"
+              onFocus={() => setFocused(true)}
+              onBlur={() => setFocused(false)}
             />
-            <NearestAddressButton selecting={Boolean(previous)} onFound={selectAddress} />
-            <Text variant="subtitle">{searching ? 'Résultats' : 'Adresses à essayer'}</Text>
+            {previous ? <NearestAddressButton selecting onFound={selectAddress} /> : null}
+            {showSuggestions ? (
+              <Text variant="caption" color="textMuted" bold>
+                {searching ? 'Résultats' : 'Suggestions'}
+              </Text>
+            ) : null}
           </View>
         }
-        ListEmptyComponent={<ListState query={list} />}
+        ListEmptyComponent={showSuggestions ? <ListState query={list} /> : <BrandMark />}
         renderItem={({ item }) => <AddressRow address={item} onPress={() => selectAddress(item)} />}
       />
     </Screen>
