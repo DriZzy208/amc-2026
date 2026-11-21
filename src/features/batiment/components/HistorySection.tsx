@@ -21,7 +21,7 @@ export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
     <FlatList
       data={data}
       keyExtractor={(entry) => entry.id}
-      contentContainerStyle={{ gap: spacing.md, flexGrow: 1 }}
+      contentContainerStyle={{ flexGrow: 1, paddingTop: spacing.sm }}
       ListEmptyComponent={
         <EmptyState
           title="Aucun permis ni travaux"
@@ -29,7 +29,9 @@ export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
           icon="history"
         />
       }
-      renderItem={({ item }) => <HistoryRow entry={item} />}
+      renderItem={({ item, index }) => (
+        <HistoryRow entry={item} last={index === (data?.length ?? 0) - 1} />
+      )}
     />
   );
 }
