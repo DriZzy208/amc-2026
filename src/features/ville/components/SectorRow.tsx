@@ -1,19 +1,43 @@
+import { Ionicons } from '@expo/vector-icons';
+import { View } from 'react-native';
+
 import { riskLabel, type Sector } from '@/shared/domain';
+import { useTheme } from '@/shared/theme';
 import { Card, Text } from '@/shared/ui';
 
 import { BOROUGH_NAMES, formatCount, unprotectedCount } from '../sector';
+import { RiskDot } from './RiskDot';
 
-export function SectorRow({ sector, onPress }: { sector: Sector; onPress: () => void }) {
+type Props = {
+  sector: Sector;
+  rank: number;
+  onPress: () => void;
+};
+
+export function SectorRow({ sector, rank, onPress }: Props) {
+  const { colors, spacing, fontSize } = useTheme();
+
   return (
-    <Card onPress={onPress}>
-      <Text bold>{sector.name}</Text>
-      <Text variant="caption" color="textMuted">
-        {BOROUGH_NAMES[sector.borough]}
+    <Card onPress={onPress} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+      <Text variant="subtitle" color="textMuted">
+        {rank}
       </Text>
-      <Text>{formatCount(unprotectedCount(sector))} bâtiments à risque sans protection connue</Text>
-      <Text variant="caption" color="textMuted">
-        Risque pluie : {riskLabel(sector.rainRisk)}
-      </Text>
+      <View style={{ flex: 1, gap: spacing.xs }}>
+        <Text bold>{sector.name}</Text>
+        <Text variant="caption" color="textMuted">
+          {BOROUGH_NAMES[sector.borough]}
+        </Text>
+        <Text>
+          <Text bold>{formatCount(unprotectedCount(sector))}</Text> sans protection connue
+        </Text>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+          <RiskDot level={sector.rainRisk} />
+          <Text variant="caption" color="textMuted">
+            Risque pluie : {riskLabel(sector.rainRisk)}
+          </Text>
+        </View>
+      </View>
+      <Ionicons name="chevron-forward" size={fontSize.subtitle} color={colors.textMuted} />
     </Card>
   );
 }

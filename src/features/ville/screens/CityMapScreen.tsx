@@ -1,9 +1,10 @@
 import { router } from 'expo-router';
-import { FlatList } from 'react-native';
+import { FlatList, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 
+import { CityHeadline } from '../components/CityHeadline';
 import { SectorMap } from '../components/SectorMap';
 import { SectorRow } from '../components/SectorRow';
 import { usePrioritySectors, useSectorShapes } from '../hooks';
@@ -22,15 +23,26 @@ export function CityMapScreen() {
   if (shapes.error) return <ErrorState error={shapes.error} onRetry={shapes.refetch} />;
 
   return (
-    <Screen padded={false}>
+    <Screen padded={false} style={{ gap: 0 }}>
+      {sectors.data.length > 0 ? <CityHeadline sectors={sectors.data} /> : null}
       <SectorMap shapes={shapes.data} sectors={sectors.data} onSelect={openSector} />
       <FlatList
         data={sectors.data}
         keyExtractor={(sector) => sector.id}
+        contentInsetAdjustmentBehavior="automatic"
         contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
-        ListHeaderComponent={<Text variant="subtitle">Secteurs prioritaires</Text>}
+        ListHeaderComponent={
+          <View>
+            <Text variant="subtitle">Secteurs prioritaires</Text>
+            <Text variant="caption" color="textMuted">
+              Où lancer d’abord une campagne de subventions
+            </Text>
+          </View>
+        }
         ListEmptyComponent={<EmptyState title="Aucun secteur" icon="map-outline" />}
-        renderItem={({ item }) => <SectorRow sector={item} onPress={() => openSector(item.id)} />}
+        renderItem={({ item, index }) => (
+          <SectorRow sector={item} rank={index + 1} onPress={() => openSector(item.id)} />
+        )}
       />
     </Screen>
   );

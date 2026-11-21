@@ -20,6 +20,17 @@ export function byPriority(sectors: Sector[]): Sector[] {
   return [...sectors].sort((a, b) => unprotectedCount(b) - unprotectedCount(a));
 }
 
+/** City-wide figures shown above the map. */
+export function cityTotals(sectors: Sector[]) {
+  const atRisk = sectors.reduce((sum, sector) => sum + sector.buildingsAtRisk, 0);
+  const protectedBuildings = sectors.reduce((sum, sector) => sum + sector.buildingsProtected, 0);
+  return {
+    atRisk,
+    unprotected: atRisk - protectedBuildings,
+    protectedShare: atRisk > 0 ? protectedBuildings / atRisk : 1,
+  };
+}
+
 export function formatCount(value: number): string {
   return value.toLocaleString('fr-CA');
 }
