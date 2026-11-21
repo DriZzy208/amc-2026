@@ -22,7 +22,10 @@ export function normalizeStreet(raw: string): string {
 
 /** "3767-3771" + "rue de Mentana" -> "3767|rue de mentana": keeps the first civic of a range, all lowercase. */
 export function toAddressKey(civic: string, street: string): AddressKey {
-  const firstCivic = civic.trim().split(/\s*[-–]\s*/)[0].toLowerCase();
+  const firstCivic = civic
+    .trim()
+    .split(/\s*[-–]\s*/)[0]
+    .toLowerCase();
   return `${firstCivic}|${normalizeStreet(street)}`;
 }
 
