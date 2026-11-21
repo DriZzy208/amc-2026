@@ -14,12 +14,12 @@ export type BrandColors = {
 };
 
 export type BrandFont = {
-  // Font family names; undefined = system font (San Francisco / Roboto).
+  // Font family names, one per weight; undefined = system font (San Francisco / Roboto).
+  // Each name must have its file in shared/brand/fonts.ts, which loads it at startup.
   regular?: string;
   medium?: string;
+  semibold?: string;
   bold?: string;
-  // Files loaded with expo-font at startup, e.g. { 'Inter-Bold': require('@/assets/fonts/Inter-Bold.ttf') }.
-  files?: Record<string, number>;
 };
 
 export type BrandIcons = {

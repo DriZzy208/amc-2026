@@ -54,7 +54,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={colors[fg]} />
       ) : (
-        <Text bold color={fg}>
+        <Text weight="semibold" color={fg}>
           {title}
         </Text>
       )}
