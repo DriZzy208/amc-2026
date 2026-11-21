@@ -45,18 +45,8 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           </Text>
         ))}
         <View>
-          <RiskRow
-            icon="rain"
-            label="Pluies abondantes"
-            ink={ink}
-            value={`${risk.rain}/5 · ${riskLabel(risk.rain)}`}
-          />
-          <RiskRow
-            icon="flood"
-            label="Crue de rivière"
-            ink={ink}
-            value={`${risk.flood}/5 · ${riskLabel(risk.flood)}`}
-          />
+          <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={risk.rain} />
+          <RiskRow icon="flood" label="Crue de rivière" ink={ink} level={risk.flood} />
           <RiskRow
             icon="basin"
             label="Dans une cuvette"
