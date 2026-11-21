@@ -4,21 +4,26 @@ import type { Sector } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
 
-import { cityTotals, formatCount } from '../sector';
+import { formatCount, totalUnprotected } from '../sector';
+import { FIGURE, MEDIUM } from '../textStyles';
 
 export function CityHeadline({ sectors }: { sectors: Sector[] }) {
   const { spacing } = useTheme();
-  const totals = cityTotals(sectors);
 
   return (
-    <View style={{ paddingHorizontal: spacing.lg, paddingVertical: spacing.sm }}>
-      <Text variant="title" color="danger">
-        {formatCount(totals.unprotected)}
+    <View
+      style={{
+        flexDirection: 'row',
+        alignItems: 'baseline',
+        gap: spacing.sm,
+        paddingHorizontal: spacing.lg,
+        paddingVertical: spacing.md,
+      }}>
+      <Text variant="title" style={[MEDIUM, FIGURE]}>
+        {formatCount(totalUnprotected(sectors))}
       </Text>
-      <Text bold>bâtiments à risque sans protection connue</Text>
-      <Text variant="caption" color="textMuted">
-        {Math.round(totals.protectedShare * 100)} % des {formatCount(totals.atRisk)} bâtiments à
-        risque sont protégés · {sectors.length} secteurs
+      <Text color="textMuted" style={{ flex: 1 }}>
+        bâtiments sans protection connue
       </Text>
     </View>
   );

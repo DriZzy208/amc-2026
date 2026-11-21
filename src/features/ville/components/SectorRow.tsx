@@ -1,52 +1,77 @@
-import { Ionicons } from '@expo/vector-icons';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
-import { riskColor, riskLabel, type Sector } from '@/shared/domain';
+import { riskLabel, type Sector } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Card, Text } from '@/shared/ui';
+import { Button, Text } from '@/shared/ui';
 
-import { BOROUGH_NAMES, formatCount, unprotectedCount } from '../sector';
+import { formatCount, protectedShare, unprotectedCount } from '../sector';
+import { FIGURE, MEDIUM } from '../textStyles';
+import { ProtectionMeter } from './ProtectionMeter';
 import { RiskDot } from './RiskDot';
+
+// Fixed, so the list can scroll to the neighbourhood selected on the map.
+export const SECTOR_ROW_HEIGHT = 64;
+const PERCENT_WIDTH = 40;
 
 type Props = {
   sector: Sector;
-  rank: number;
   selected: boolean;
   onPress: () => void;
+  onOpen: () => void;
 };
 
-export function SectorRow({ sector, rank, selected, onPress }: Props) {
-  const { colors, spacing, fontSize } = useTheme();
+export function SectorRow({ sector, selected, onPress, onOpen }: Props) {
+  const { colors, spacing, radius } = useTheme();
+  const share = protectedShare(sector);
+  const count = formatCount(unprotectedCount(sector));
 
   return (
-    <Card
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={{ selected }}
+      accessibilityLabel={`${sector.name}, risque ${riskLabel(sector.rainRisk)}, ${count} bâtiments sans protection connue`}
       onPress={onPress}
-      style={{
+      style={({ pressed }) => ({
+        height: SECTOR_ROW_HEIGHT,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        borderWidth: 2,
-        borderColor: selected ? colors[riskColor(sector.rainRisk)] : 'transparent',
-      }}>
-      <Text variant="subtitle" color="textMuted">
-        {rank}
-      </Text>
-      <View style={{ flex: 1, gap: spacing.xs }}>
-        <Text bold>{sector.name}</Text>
-        <Text variant="caption" color="textMuted">
-          {BOROUGH_NAMES[sector.borough]}
-        </Text>
-        <Text>
-          <Text bold>{formatCount(unprotectedCount(sector))}</Text> sans protection connue
-        </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+        paddingHorizontal: spacing.sm,
+        borderRadius: radius.md,
+        backgroundColor: selected || pressed ? colors.surface : 'transparent',
+      })}>
+      <View style={{ flex: 1, gap: spacing.sm }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
           <RiskDot level={sector.rainRisk} />
-          <Text variant="caption" color="textMuted">
-            Risque pluie : {riskLabel(sector.rainRisk)}
+          <Text numberOfLines={1} style={[MEDIUM, { flex: 1 }]}>
+            {sector.name}
+          </Text>
+          <Text style={[MEDIUM, FIGURE]}>{count}</Text>
+        </View>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+          <View style={{ flex: 1 }}>
+            <ProtectionMeter share={share} />
+          </View>
+          <Text
+            variant="caption"
+            color="textMuted"
+            style={[FIGURE, { width: PERCENT_WIDTH, textAlign: 'right' }]}>
+            {Math.round(share * 100)} %
           </Text>
         </View>
       </View>
-      <Ionicons name="chevron-forward" size={fontSize.subtitle} color={colors.textMuted} />
-    </Card>
+      {selected ? (
+        <Button
+          title="Détail"
+          variant="secondary"
+          onPress={onOpen}
+          style={{
+            alignSelf: 'center',
+            paddingHorizontal: spacing.md,
+            paddingVertical: spacing.sm,
+          }}
+        />
+      ) : null}
+    </Pressable>
   );
 }

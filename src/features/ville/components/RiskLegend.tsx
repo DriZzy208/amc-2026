@@ -1,4 +1,4 @@
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import type { RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
@@ -7,11 +7,10 @@ import { Text } from '@/shared/ui';
 import { RiskDot } from './RiskDot';
 
 // One representative level per color of riskColor().
-const LEGEND: { level: RiskLevel | null; label: string }[] = [
+const LEGEND: { level: RiskLevel; label: string }[] = [
   { level: 4, label: 'Élevé' },
-  { level: 2, label: 'Modéré à moyen' },
+  { level: 2, label: 'Moyen' },
   { level: 1, label: 'Faible' },
-  { level: null, label: 'À venir' },
 ];
 
 /** Floats over the top of the map, where it cannot hide the map's legal notice. */
@@ -25,19 +24,16 @@ export function RiskLegend() {
         position: 'absolute',
         top: spacing.sm,
         left: spacing.sm,
-        right: spacing.sm,
         flexDirection: 'row',
-        flexWrap: 'wrap',
         alignItems: 'center',
         gap: spacing.md,
         paddingHorizontal: spacing.md,
         paddingVertical: spacing.xs,
         borderRadius: radius.md,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.border,
         backgroundColor: colors.surface,
       }}>
-      <Text variant="caption" bold>
-        Pluie
-      </Text>
       {LEGEND.map(({ level, label }) => (
         <View key={label} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
           <RiskDot level={level} />
