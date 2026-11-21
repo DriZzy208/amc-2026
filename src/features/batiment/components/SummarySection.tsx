@@ -1,16 +1,17 @@
 import { ScrollView, View } from 'react-native';
 
-import { riskColor, riskLabel, type AddressRecord } from '@/shared/domain';
+import { riskColor, riskLabel, riskOnColor, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Card, Icon, LoadingState, Text } from '@/shared/ui';
+import { Icon, LoadingState, Text } from '@/shared/ui';
 
 import { useBuilding } from '../hooks';
 import { TABULAR } from '../tabular';
 import { explainRisk, overallRisk } from '../riskSummary';
 import { NotFoundNotice } from './NotFoundNotice';
-import { RiskFactor } from './RiskFactor';
+import { RiskRow } from './RiskRow';
 import { RiskScale } from './RiskScale';
 import { StatTile } from './StatTile';
+import { TintedCard } from './TintedCard';
 
 const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
@@ -24,43 +25,54 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   return (
     <ScrollView contentContainerStyle={{ gap: spacing.lg, paddingBottom: spacing.lg }}>
       {/* The risk comes first: it is what the owner opens the sheet for. */}
-      <Card style={{ gap: spacing.md }}>
-        <Text variant="caption" color="textMuted" bold>
+      <TintedCard
+        color={riskColor(overall)}
+        icon="flood"
+        iconColor={riskOnColor(overall)}
+        style={{ gap: spacing.md }}>
+        <Text color={riskOnColor(overall)} style={{ opacity: 0.85 }}>
           Risque d’inondation
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
-          <Text variant="title" color={riskColor(overall)} style={{ flexShrink: 1 }}>
+          <Text variant="display" color={riskOnColor(overall)} style={{ flexShrink: 1 }}>
             {riskLabel(overall)}
           </Text>
-          <Text variant="subtitle" color="textMuted" style={TABULAR}>
+          <Text
+            variant="subtitle"
+            color={riskOnColor(overall)}
+            style={[TABULAR, { opacity: 0.85 }]}>
             {overall}/5
           </Text>
         </View>
         <RiskScale level={overall} />
         {explainRisk(risk).map((sentence) => (
-          <Text key={sentence}>{sentence}</Text>
+          <Text key={sentence} color={riskOnColor(overall)}>
+            {sentence}
+          </Text>
         ))}
-        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
-          <RiskFactor
-            icon="rain"
-            label="Pluies abondantes"
-            value={`${risk.rain}/5`}
-            color={riskColor(risk.rain)}
-          />
-          <RiskFactor
-            icon="flood"
-            label="Crue de rivière"
-            value={`${risk.flood}/5`}
-            color={riskColor(risk.flood)}
-          />
-          <RiskFactor
-            icon="basin"
-            label="Dans une cuvette"
-            value={risk.basin ? 'Oui' : 'Non'}
-            color={risk.basin ? 'warning' : 'textMuted'}
-          />
-        </View>
-      </Card>
+      </TintedCard>
+
+      <View>
+        <RiskRow
+          icon="rain"
+          label="Pluies abondantes"
+          value={`${risk.rain}/5 · ${riskLabel(risk.rain)}`}
+          color={riskColor(risk.rain)}
+        />
+        <RiskRow
+          icon="flood"
+          label="Crue de rivière"
+          value={`${risk.flood}/5 · ${riskLabel(risk.flood)}`}
+          color={riskColor(risk.flood)}
+        />
+        <RiskRow
+          icon="basin"
+          label="Dans une cuvette"
+          value={risk.basin ? 'Oui' : 'Non'}
+          color={risk.basin ? 'warning' : undefined}
+          last
+        />
+      </View>
 
       {/* Building figures from the assessment roll: a failed request only affects this block. */}
       {isPending ? (

@@ -1,12 +1,10 @@
-import { StyleSheet, View } from 'react-native';
-import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
-
-import { useTheme, type ColorName } from '@/shared/theme';
-import { Icon, Text, type IconName } from '@/shared/ui';
+import type { ColorName } from '@/shared/theme';
+import { Text, type IconName } from '@/shared/ui';
 
 import { TABULAR } from '../tabular';
+import { TintedCard } from './TintedCard';
 
-/** A key figure of the building: a card filled with its color, lighter in the corner, the icon in that corner. */
+/** A key figure of the building on a colored card: label, then the value. */
 export function StatTile({
   label,
   value,
@@ -18,40 +16,18 @@ export function StatTile({
   icon: IconName;
   tint: ColorName;
 }) {
-  const { colors, spacing, radius } = useTheme();
-  const gradientId = `tint-${label}`;
-
   return (
-    <View
-      style={{
-        flexGrow: 1,
-        flexBasis: '40%',
-        minHeight: 120,
-        justifyContent: 'flex-end',
-        gap: spacing.xs,
-        padding: spacing.lg,
-        borderRadius: radius.lg,
-        backgroundColor: colors[tint],
-        overflow: 'hidden',
-      }}>
-      <Svg style={StyleSheet.absoluteFill}>
-        <Defs>
-          <RadialGradient id={gradientId} cx="100%" cy="0%" r="90%">
-            <Stop offset="0" stopColor={colors.background} stopOpacity={0.35} />
-            <Stop offset="1" stopColor={colors.background} stopOpacity={0} />
-          </RadialGradient>
-        </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
-      </Svg>
-      <View style={{ position: 'absolute', top: spacing.lg, right: spacing.lg }}>
-        <Icon name={icon} size={24} color="onPrimary" />
-      </View>
+    <TintedCard
+      color={tint}
+      icon={icon}
+      iconColor="onPrimary"
+      style={{ flexGrow: 1, flexBasis: '40%', minHeight: 120, justifyContent: 'flex-end' }}>
       <Text color="onPrimary" style={{ opacity: 0.85 }}>
         {label}
       </Text>
       <Text variant="subtitle" color="onPrimary" numberOfLines={1} style={TABULAR}>
         {value}
       </Text>
-    </View>
+    </TintedCard>
   );
 }

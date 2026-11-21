@@ -1,13 +1,14 @@
 import { View } from 'react-native';
 
-import { riskColor, type RiskLevel } from '@/shared/domain';
+import { riskOnColor, type RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 
 const LEVELS: RiskLevel[] = [1, 2, 3, 4, 5];
 
-/** Five segments: those up to the level take the color of that level, the rest stay neutral. */
+/** Five segments drawn on the risk color: those up to the level are solid, the rest faint. */
 export function RiskScale({ level }: { level: RiskLevel }) {
   const { colors, spacing, radius } = useTheme();
+  const ink = colors[riskOnColor(level)];
 
   return (
     <View
@@ -21,7 +22,8 @@ export function RiskScale({ level }: { level: RiskLevel }) {
             flex: 1,
             height: spacing.sm,
             borderRadius: radius.pill,
-            backgroundColor: step <= level ? colors[riskColor(level)] : colors.surfaceAlt,
+            backgroundColor: ink,
+            opacity: step <= level ? 1 : 0.25,
           }}
         />
       ))}
