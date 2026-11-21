@@ -1,6 +1,6 @@
 import { ScrollView, View } from 'react-native';
 
-import { riskColor, riskLabel, type AddressRecord } from '@/shared/domain';
+import { riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, LoadingState, Text } from '@/shared/ui';
 
@@ -26,7 +26,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   return (
     <ScrollView contentContainerStyle={{ gap: spacing.lg, paddingBottom: spacing.lg }}>
       {/* The risk comes first: it is what the owner opens the sheet for. */}
-      <TintedCard color={riskColor(overall)} soft style={{ gap: spacing.md }}>
+      <TintedCard color="background" style={{ gap: spacing.md }}>
         <Text color={ink} style={{ opacity: 0.85 }}>
           Risque d’inondation
         </Text>

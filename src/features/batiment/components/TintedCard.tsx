@@ -5,22 +5,17 @@ import Svg, { Defs, RadialGradient, Rect, Stop } from 'react-native-svg';
 import { useTheme, type ColorName } from '@/shared/theme';
 import { Icon, type IconName } from '@/shared/ui';
 
-const SOFT_WASH = 0.18;
-
 /** Card filled with one color, lighter in the top right corner, where an optional icon sits. */
 export function TintedCard({
   color,
   icon,
   iconColor,
-  soft = false,
   style,
   children,
 }: {
   color: ColorName;
   icon?: IconName;
   iconColor?: ColorName;
-  // A pale wash of the color instead of the full color, for text in the regular ink.
-  soft?: boolean;
   style?: ViewStyle;
   children: React.ReactNode;
 }) {
@@ -34,16 +29,11 @@ export function TintedCard({
           gap: spacing.xs,
           padding: spacing.lg,
           borderRadius: radius.lg,
-          backgroundColor: soft ? colors.background : colors[color],
+          backgroundColor: colors[color],
           overflow: 'hidden',
         },
         style,
       ]}>
-      {soft ? (
-        <View
-          style={[StyleSheet.absoluteFill, { backgroundColor: colors[color], opacity: SOFT_WASH }]}
-        />
-      ) : null}
       <Svg style={StyleSheet.absoluteFill}>
         <Defs>
           <RadialGradient id={gradientId} cx="100%" cy="0%" r="90%">

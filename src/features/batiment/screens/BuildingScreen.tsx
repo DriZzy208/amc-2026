@@ -1,6 +1,7 @@
 import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
@@ -16,7 +17,8 @@ import { useAddress } from '../hooks';
 import type { BuildingSection } from '../types';
 
 export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
-  const { colors } = useTheme();
+  const { colors, spacing } = useTheme();
+  const { bottom } = useSafeAreaInsets();
   const [section, setSection] = useState<BuildingSection>('summary');
   const { data: address, isPending, error, refetch } = useAddress(addressKey);
 
@@ -24,13 +26,16 @@ export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <Screen edges={['bottom']}>
+    // Pale brand green behind the whole sheet (like montreal.ca), so the white cards stand out.
+    <Screen
+      edges={[]}
+      style={{ backgroundColor: colors.primarySoft, paddingBottom: spacing.lg + bottom }}>
       {/* Opaque header: on iOS 26 the default native header is translucent and the content slid under it. */}
       <Stack.Screen
         options={{
           title: `${address.civic} ${address.street}`,
           headerTransparent: false,
-          headerStyle: { backgroundColor: colors.background },
+          headerStyle: { backgroundColor: colors.primarySoft },
           headerShadowVisible: false,
         }}
       />
