@@ -6,7 +6,6 @@ import { useTheme } from '@/shared/theme';
 import { Button, Text } from '@/shared/ui';
 
 import { SUBSIDY_DETAILS } from '../subsidyDetails';
-import { InfoRow } from './InfoRow';
 
 /** One subsidy program: who pays, how much per measure, conditions and the official link. */
 export function SubsidySheet({ subsidy }: { subsidy: Subsidy }) {
@@ -20,7 +19,12 @@ export function SubsidySheet({ subsidy }: { subsidy: Subsidy }) {
         {subsidy.provider}
       </Text>
       {details.amounts.map((item) => (
-        <InfoRow key={item.label} label={item.label} value={item.amount} color="success" />
+        <View key={item.label}>
+          <Text color="textMuted">{item.label}</Text>
+          <Text bold color="success">
+            {item.amount}
+          </Text>
+        </View>
       ))}
       {details.conditions.map((condition) => (
         <Text key={condition} variant="caption" color="textMuted">

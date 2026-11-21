@@ -16,9 +16,7 @@ export function InfoRow({
 
   return (
     <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: spacing.md }}>
-      <Text color="textMuted" style={{ flexShrink: 1 }}>
-        {label}
-      </Text>
+      <Text color="textMuted">{label}</Text>
       <Text bold color={color} style={{ flexShrink: 1, textAlign: 'right' }}>
         {value}
       </Text>
