@@ -100,7 +100,7 @@ export const fontSize = {
   display: 36,
 } as const;
 
-/** Tighter tracking on large text (Inter reads better that way). Same keys as fontSize. */
+/** Tighter tracking on large text (Space Grotesk and Inter read better that way). Same keys as fontSize. */
 export const letterSpacing = {
   caption: 0,
   body: 0,

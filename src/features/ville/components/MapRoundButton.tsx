@@ -49,6 +49,7 @@ export function MapRoundButton({ icon, label, active = false, expanded, onPress 
         accessibilityState={{ expanded }}
         onPress={onPress}
         style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        {/* No `active` here: the gear stays an outline, even while its menu is open. */}
         <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
       </Pressable>
     </GlassView>

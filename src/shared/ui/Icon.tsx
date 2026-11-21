@@ -6,6 +6,7 @@ import { palette, useTheme, type ColorName } from '@/shared/theme';
 
 import { MONTREAL_ICONS } from './icons/montreal';
 import type { IconName } from './icons/names';
+import { PHOSPHOR_ICONS } from './icons/phosphor';
 
 type IoniconName = keyof typeof Ionicons.glyphMap;
 
@@ -54,14 +55,22 @@ export type IconProps = {
   color?: ColorName;
   // Forces one palette, for screens drawn in a fixed scheme (the City map is always dark).
   scheme?: 'light' | 'dark';
+  // Selected state (active tab, pressed filter): Phosphor draws the filled glyph. Other sets ignore it.
+  active?: boolean;
 };
 
-/** Brand icon by semantic name: the City's SVG icons, or Ionicons when the set lacks the name. */
-export function Icon({ name, size = 24, color = 'text', scheme }: IconProps) {
+/** Brand icon by semantic name: Phosphor, the City's SVG icons, or Ionicons when the set lacks the name. */
+export function Icon({ name, size = 24, color = 'text', scheme, active = false }: IconProps) {
   const { colors } = useTheme();
   const tint = (scheme ? palette[scheme] : colors)[color];
-  // An override names another glyph of the set: an icon of icons/montreal.ts, or an Ionicons name.
+  // An override names another glyph of the set: a semantic name of icons/phosphor.ts or
+  // icons/montreal.ts, or an Ionicons name.
   const override = brand.icons.overrides?.[name];
+
+  if (brand.icons.set === 'phosphor') {
+    const Glyph = PHOSPHOR_ICONS[(override as IconName) ?? name] ?? PHOSPHOR_ICONS[name];
+    return <Glyph size={size} color={tint} weight={active ? 'fill' : 'regular'} />;
+  }
   const paths =
     brand.icons.set === 'city' ? MONTREAL_ICONS[(override as IconName) ?? name] : undefined;
 

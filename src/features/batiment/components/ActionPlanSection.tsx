@@ -27,7 +27,7 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
     <FlatList
       data={plan.data}
       keyExtractor={(action) => action.id}
-      contentContainerStyle={{ gap: spacing.md, flexGrow: 1 }}
+      contentContainerStyle={{ gap: spacing.md, flexGrow: 1, paddingBottom: spacing.lg }}
       ListEmptyComponent={
         <EmptyState
           title="Aucun geste urgent"
@@ -35,7 +35,7 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
           icon="shield"
         />
       }
-      renderItem={({ item }) => <ActionCard action={item} />}
+      renderItem={({ item, index }) => <ActionCard action={item} position={index + 1} />}
     />
   );
 }
