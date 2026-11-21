@@ -5,6 +5,7 @@ import { useTheme } from '@/shared/theme';
 import { Card, ErrorState, LoadingState, Text } from '@/shared/ui';
 
 import { useBuilding } from '../hooks';
+import { explainRisk, overallRisk } from '../riskSummary';
 import { InfoRow } from './InfoRow';
 
 const UNKNOWN = 'Inconnu';
@@ -21,6 +22,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
   const { risk } = address;
+  const overall = overallRisk(risk);
   const hasRollData = building.matricule !== null || building.yearBuilt !== null;
 
   return (
@@ -43,6 +45,12 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       </Card>
       <Card>
         <Text variant="subtitle">Risque d’inondation</Text>
+        <Text variant="title" color={riskColor(overall)}>
+          {riskLabel(overall)}
+        </Text>
+        {explainRisk(risk).map((sentence) => (
+          <Text key={sentence}>{sentence}</Text>
+        ))}
         <InfoRow
           label="Pluies abondantes"
           value={formatRisk(risk.rain)}
