@@ -45,3 +45,6 @@ yarn-error.*
 # agent scratch (prompts, gemini context/responses)
 .agent/
 .claude/settings.local.json
+
+# Data script downloads
+scripts/data/.cache/
