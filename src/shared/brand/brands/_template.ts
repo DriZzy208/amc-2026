@@ -3,7 +3,7 @@ import type { Brand } from '../types';
 // Template for a new brand (not registered). To add a city:
 // 1. copy this file to brands/<city>.ts and rename the export;
 // 2. fill every TODO;
-// 3. add one line in registry.ts;
+// 3. add one line in registry.ts (import with the .ts extension, like montreal);
 // 4. set EXPO_PUBLIC_BRAND=<city> in .env.local.
 // See docs/BRANDING.md.
 export const template: Brand = {

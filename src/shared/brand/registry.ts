@@ -1,5 +1,6 @@
-import { montreal } from './brands/montreal';
-import type { Brand } from './types';
+// Imports keep the .ts extension: app.config.ts loads this file with Node, which needs it.
+import { montreal } from './brands/montreal.ts';
+import type { Brand } from './types.ts';
 
 // The only list of known brands. Plain TypeScript (no React Native) so app.config.ts can read it.
 export const DEFAULT_BRAND_ID = 'montreal';
