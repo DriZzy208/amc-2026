@@ -36,7 +36,11 @@ export function HistoryRow({ entry }: { entry: HistoryEntry }) {
         </View>
       </View>
       <Text bold>{entry.title}</Text>
-      {entry.detail ? <Text color="textMuted">{entry.detail}</Text> : null}
+      {entry.detail ? (
+        <Text color="textMuted" numberOfLines={3}>
+          {entry.detail}
+        </Text>
+      ) : null}
     </Card>
   );
 }
