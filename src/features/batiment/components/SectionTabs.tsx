@@ -1,7 +1,7 @@
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
-import { Button } from '@/shared/ui';
+import { Text } from '@/shared/ui';
 
 import type { BuildingSection } from '../types';
 
@@ -11,6 +11,7 @@ const SECTIONS: { id: BuildingSection; label: string }[] = [
   { id: 'plan', label: 'Plan d’action' },
 ];
 
+/** Segmented control: quiet, so the content below stays the first thing the eye catches. */
 export function SectionTabs({
   value,
   onChange,
@@ -18,19 +19,38 @@ export function SectionTabs({
   value: BuildingSection;
   onChange: (section: BuildingSection) => void;
 }) {
-  const { spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
+
   return (
-    <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: spacing.sm }}>
-      {SECTIONS.map((section) => (
-        <Button
-          key={section.id}
-          title={section.label}
-          variant={section.id === value ? 'primary' : 'secondary'}
-          accessibilityState={{ selected: section.id === value }}
-          onPress={() => onChange(section.id)}
-          style={{ flexGrow: 1, paddingHorizontal: spacing.sm }}
-        />
-      ))}
+    <View
+      accessibilityRole="tablist"
+      style={{
+        flexDirection: 'row',
+        backgroundColor: colors.surfaceAlt,
+        borderRadius: radius.md,
+        padding: spacing.xs,
+      }}>
+      {SECTIONS.map((section) => {
+        const selected = section.id === value;
+        return (
+          <Pressable
+            key={section.id}
+            accessibilityRole="tab"
+            accessibilityState={{ selected }}
+            onPress={() => onChange(section.id)}
+            style={{
+              flex: 1,
+              alignItems: 'center',
+              paddingVertical: spacing.sm,
+              borderRadius: radius.sm,
+              backgroundColor: selected ? colors.background : 'transparent',
+            }}>
+            <Text bold={selected} color={selected ? 'text' : 'textMuted'}>
+              {section.label}
+            </Text>
+          </Pressable>
+        );
+      })}
     </View>
   );
 }

@@ -1,5 +1,6 @@
 import { Stack } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
@@ -7,6 +8,7 @@ import { ErrorState, LoadingState, Screen } from '@/shared/ui';
 
 import { ActionPlanSection } from '../components/ActionPlanSection';
 import { HistorySection } from '../components/HistorySection';
+import { HomeBadge } from '../components/HomeBadge';
 import { HomeButton } from '../components/HomeButton';
 import { SectionTabs } from '../components/SectionTabs';
 import { SummarySection } from '../components/SummarySection';
@@ -22,7 +24,7 @@ export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <Screen edges={[]}>
+    <Screen edges={['bottom']}>
       {/* Opaque header: on iOS 26 the default native header is translucent and the content slid under it. */}
       <Stack.Screen
         options={{
@@ -32,11 +34,14 @@ export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
           headerShadowVisible: false,
         }}
       />
-      <HomeButton addressKey={addressKey} />
+      <HomeBadge addressKey={addressKey} />
       <SectionTabs value={section} onChange={setSection} />
-      {section === 'summary' && <SummarySection address={address} />}
-      {section === 'history' && <HistorySection addressKey={addressKey} />}
-      {section === 'plan' && <ActionPlanSection addressKey={addressKey} />}
+      <View style={{ flex: 1 }}>
+        {section === 'summary' && <SummarySection address={address} />}
+        {section === 'history' && <HistorySection addressKey={addressKey} />}
+        {section === 'plan' && <ActionPlanSection addressKey={addressKey} />}
+      </View>
+      <HomeButton addressKey={addressKey} />
     </Screen>
   );
 }
