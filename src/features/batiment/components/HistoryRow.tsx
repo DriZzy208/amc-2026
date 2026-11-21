@@ -18,6 +18,8 @@ const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; 
 export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean }) {
   const { colors, spacing, radius } = useTheme();
   const badge = BADGES[entry.source];
+  // The dot carries the source color; only a permit-verified work keeps it on its label.
+  const badgeInk: ColorName = entry.source === 'permit-verified' ? 'success' : 'textMuted';
 
   return (
     <View style={{ flexDirection: 'row', gap: spacing.md }}>
@@ -48,8 +50,8 @@ export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean
           </Text>
         ) : null}
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          <Icon name={badge.icon} size={16} color={badge.color} />
-          <Text variant="caption" bold color={badge.color}>
+          <Icon name={badge.icon} size={16} color={badgeInk} />
+          <Text variant="caption" bold color={badgeInk}>
             {badge.label}
           </Text>
         </View>

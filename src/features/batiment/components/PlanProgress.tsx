@@ -3,6 +3,8 @@ import { View } from 'react-native';
 import { useTheme } from '@/shared/theme';
 import { Card, Icon, Text } from '@/shared/ui';
 
+import { TABULAR } from '../tabular';
+
 /** Progress of the plan; once every gesture is done, it turns into a short congratulation. */
 export function PlanProgress({ done, total }: { done: number; total: number }) {
   const { colors, spacing, radius } = useTheme();
@@ -12,10 +14,10 @@ export function PlanProgress({ done, total }: { done: number; total: number }) {
     return (
       <Card
         style={{ backgroundColor: colors.primarySoft, flexDirection: 'row', alignItems: 'center' }}>
-        <Icon name="verified" size={32} color="primary" />
+        <Icon name="verified" size={20} color="primary" />
         <View style={{ flex: 1, gap: spacing.xs }}>
           <Text bold color="primary">
-            Bravo, tous les gestes sont faits !
+            Tous les gestes sont faits
           </Text>
           <Text variant="caption">
             Votre sous-sol est mieux protégé. Ajoutez vos factures au carnet pour le prouver.
@@ -27,7 +29,7 @@ export function PlanProgress({ done, total }: { done: number; total: number }) {
 
   return (
     <View style={{ gap: spacing.sm }}>
-      <Text variant="caption" color="textMuted" bold>
+      <Text variant="caption" color="textMuted" bold style={TABULAR}>
         {done} sur {total} {total > 1 ? 'gestes faits' : 'geste fait'}
       </Text>
       <View

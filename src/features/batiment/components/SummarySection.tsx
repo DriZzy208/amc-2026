@@ -1,10 +1,11 @@
 import { ScrollView, View } from 'react-native';
 
-import { riskColor, riskLabel, riskOnColor, type AddressRecord } from '@/shared/domain';
+import { riskColor, riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, Icon, LoadingState, Text } from '@/shared/ui';
 
 import { useBuilding } from '../hooks';
+import { TABULAR } from '../tabular';
 import { explainRisk, overallRisk } from '../riskSummary';
 import { NotFoundNotice } from './NotFoundNotice';
 import { RiskFactor } from './RiskFactor';
@@ -15,7 +16,7 @@ const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
 
 export function SummarySection({ address }: { address: AddressRecord }) {
-  const { colors, spacing, radius } = useTheme();
+  const { spacing } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
   const { risk } = address;
   const overall = overallRisk(risk);
@@ -27,21 +28,13 @@ export function SummarySection({ address }: { address: AddressRecord }) {
         <Text variant="caption" color="textMuted" bold>
           Risque d’inondation
         </Text>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
           <Text variant="title" color={riskColor(overall)} style={{ flexShrink: 1 }}>
             {riskLabel(overall)}
           </Text>
-          <View
-            style={{
-              backgroundColor: colors[riskColor(overall)],
-              borderRadius: radius.pill,
-              paddingHorizontal: spacing.md,
-              paddingVertical: spacing.xs,
-            }}>
-            <Text bold color={riskOnColor(overall)}>
-              {overall}/5
-            </Text>
-          </View>
+          <Text variant="subtitle" color="textMuted" style={TABULAR}>
+            {overall}/5
+          </Text>
         </View>
         <RiskScale level={overall} />
         {explainRisk(risk).map((sentence) => (

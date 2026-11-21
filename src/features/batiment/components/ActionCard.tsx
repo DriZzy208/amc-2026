@@ -6,6 +6,7 @@ import type { Action } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, Icon, Text } from '@/shared/ui';
 
+import { TABULAR } from '../tabular';
 import { SubsidySheet } from './SubsidySheet';
 
 /** One gesture of the plan: number, why, cost, aid (folded) and the "done" toggle. */
@@ -34,12 +35,12 @@ export function ActionCard({
             borderRadius: radius.pill,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: done ? colors.primary : colors.primarySoft,
+            backgroundColor: done ? colors.primary : colors.surfaceAlt,
           }}>
           {done ? (
             <Icon name="check" size={20} color="onPrimary" />
           ) : (
-            <Text bold color="primary">
+            <Text bold style={TABULAR}>
               {position}
             </Text>
           )}
@@ -57,7 +58,9 @@ export function ActionCard({
           <Text variant="caption" color="textMuted">
             Coût estimé
           </Text>
-          <Text bold>{action.estimatedCost}</Text>
+          <Text bold style={TABULAR}>
+            {action.estimatedCost}
+          </Text>
         </View>
       </View>
 
@@ -74,7 +77,7 @@ export function ActionCard({
             accessibilityState={{ expanded: aidOpen }}
             onPress={() => setAidOpen((open) => !open)}
             style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Icon name="shield" size={20} color="success" />
+            <Icon name="shield" size={20} color="textMuted" />
             <Text bold style={{ flex: 1 }}>
               {subsidies.length > 1
                 ? `${subsidies.length} programmes d’aide`
@@ -112,6 +115,7 @@ export function ActionCard({
         })}>
         <Icon
           name={done ? 'checkbox-checked' : 'checkbox'}
+          size={20}
           color={done ? 'primary' : 'textMuted'}
         />
         <Text bold color={done ? 'primary' : 'text'}>
