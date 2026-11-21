@@ -10,7 +10,7 @@ export type InputProps = TextInputProps & {
 };
 
 export function Input({ label, error, style, ...rest }: InputProps) {
-  const { colors, spacing, radius, fontSize } = useTheme();
+  const { colors, fonts, spacing, radius, fontSize } = useTheme();
 
   return (
     <View style={{ gap: spacing.xs }}>
@@ -31,6 +31,7 @@ export function Input({ label, error, style, ...rest }: InputProps) {
             paddingHorizontal: spacing.lg,
             paddingVertical: spacing.md,
             fontSize: fontSize.body,
+            fontFamily: fonts.regular,
           },
           style,
         ]}

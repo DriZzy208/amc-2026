@@ -48,3 +48,7 @@ yarn-error.*
 
 # Data script downloads
 scripts/data/.cache/
+
+# Skills Claude Code installés localement (npx skills add)
+.claude/skills/
+skills-lock.json
