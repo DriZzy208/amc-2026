@@ -8,6 +8,7 @@ import { EmptyState, ErrorState, LoadingState } from '@/shared/ui';
 import { useActionPlan } from '../hooks';
 import { ActionCard } from './ActionCard';
 import { NotFoundNotice } from './NotFoundNotice';
+import { PlanProgress } from './PlanProgress';
 
 export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
   const { spacing } = useTheme();
@@ -26,12 +27,17 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
     );
   }
   if (done.error) return <ErrorState error={done.error} onRetry={done.refetch} />;
+  const actions = plan.data ?? [];
+  const doneCount = actions.filter((action) => done.data.includes(action.id)).length;
 
   return (
     <FlatList
-      data={plan.data}
+      data={actions}
       keyExtractor={(action) => action.id}
-      contentContainerStyle={{ gap: spacing.md, flexGrow: 1 }}
+      contentContainerStyle={{ gap: spacing.md, flexGrow: 1, paddingBottom: spacing.lg }}
+      ListHeaderComponent={
+        actions.length > 0 ? <PlanProgress done={doneCount} total={actions.length} /> : undefined
+      }
       ListEmptyComponent={
         <EmptyState
           title="Aucun geste urgent"
@@ -39,9 +45,10 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
           icon="shield"
         />
       }
-      renderItem={({ item }) => (
+      renderItem={({ item, index }) => (
         <ActionCard
           action={item}
+          position={index + 1}
           done={done.data.includes(item.id)}
           onToggleDone={() => toggleDone.mutate({ key: addressKey, actionId: item.id })}
         />
