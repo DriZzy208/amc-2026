@@ -76,11 +76,11 @@ Requêtes en direct (dans `api.ts`) :
 | 13  | Onglet Historique : ligne du temps des permis + travaux déclarés                  | Fiche     | 2 h        | 11, 17    | MVP      |             |
 | 14  | Moteur de règles du plan d'action (risque + permis + année → gestes)              | Fiche     | 2,5 h      | 6         | MVP      |             |
 | 15  | Fiches subventions : RénoPlex, Rénoclimat, montants, liens officiels              | Fiche     | 1 h        | 14        | MVP      |             |
-| 16  | Onglet Plan d'action : cartes geste avec coût, aide et case « fait »              | Fiche     | 2 h        | 14, 15    | MVP      |             |
-| 17  | Stockage local du carnet (adresse « ma maison », travaux, gestes faits)           | Carnet    | 2 h        | 6         | MVP      |             |
+| 16  | Onglet Plan d'action informatif : cartes geste avec coût et aide                 | Fiche     | 2 h        | 14, 15    | MVP      |             |
+| 17  | Stockage local du carnet (maison, travaux, gestes réalisés dérivés des travaux)   | Carnet    | 2 h        | 6         | MVP      |             |
 | 18  | Formulaire « Ajouter des travaux » : type, date, photo                            | Carnet    | 2,5 h      | 17        | MVP      |             |
 | 19  | Badge « déclaré » ou « vérifié par permis » (match type + année)                  | Carnet    | 1,5 h      | 11, 18    | MVP      |             |
-| 20  | Écran Mon carnet : ma maison, mes travaux, score de résilience                    | Carnet    | 2 h        | 17        | MVP      |             |
+| 20  | Écran Mon carnet : ma maison, mes travaux, gestes et progression                  | Carnet    | 2 h        | 17        | MVP      |             |
 | 21  | Carte Ville : polygones colorés par vulnérabilité                                 | Ville     | 3 h        | 3         | MVP      |             |
 | 22  | Détail d'un secteur + liste des secteurs prioritaires                             | Ville     | 2 h        | 21        | MVP      |             |
 | 23  | Build APK (EAS) + clé Google Maps, test sur vrai téléphone                        | Partagé   | 2 h        | 21        | MVP      |             |

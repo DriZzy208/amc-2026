@@ -1,24 +1,11 @@
-import { Pressable } from 'react-native';
-
 import { getSubsidy } from '@/shared/data';
 import type { Action } from '@/shared/domain';
-import { useTheme } from '@/shared/theme';
-import { Card, Icon, Text } from '@/shared/ui';
+import { Card, Text } from '@/shared/ui';
 
 import { InfoRow } from './InfoRow';
 import { SubsidySheet } from './SubsidySheet';
 
-export function ActionCard({
-  action,
-  done,
-  onToggleDone,
-}: {
-  action: Action;
-  done: boolean;
-  onToggleDone: () => void;
-}) {
-  const { spacing } = useTheme();
-
+export function ActionCard({ action }: { action: Action }) {
   return (
     <Card>
       <Text variant="subtitle">{action.title}</Text>
@@ -28,19 +15,6 @@ export function ActionCard({
       {action.subsidies.map(getSubsidy).map((subsidy) => (
         <SubsidySheet key={subsidy.id} subsidy={subsidy} />
       ))}
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        onPress={onToggleDone}
-        style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Icon
-          name={done ? 'checkbox-checked' : 'checkbox'}
-          color={done ? 'success' : 'textMuted'}
-        />
-        <Text bold color={done ? 'success' : undefined}>
-          {done ? 'Fait' : 'Marquer comme fait'}
-        </Text>
-      </Pressable>
     </Card>
   );
 }

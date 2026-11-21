@@ -191,21 +191,28 @@ Clés React Query préfixées par le nom de la feature. Contrats à respecter (s
 - Écran `BuildingScreen` avec 3 sections (onglets internes simples ou `SegmentedControl` natif, pas de lib) :
   Résumé (année, étages, logements, risque en chiffre + mot : « Faible » à « Élevé »), Historique (permis + travaux
   déclarés mélangés par date, badge « Vérifié par permis » ou « Déclaré »), Plan d'action (cartes `Card` avec
-  coût, subventions, lien, case « Fait »). Bouton « C'est ma maison ».
+  coût, subventions et lien, sans case « Fait »). Bouton « C'est ma maison ».
 
 ### `carnet` (onglet « Mon carnet »)
 - Stockage local via AsyncStorage, uniquement dans `carnet/api.ts` (clé de stockage préfixée `carnet:`).
-- `api.ts` : `getHome(): Promise<AddressKey | null>`, `setHome(key)`, `listWorks(key?)`, `addWork(input: Omit<Work, 'id' | 'createdAt'>)`,
-  `deleteWork(id)`, `getDoneActions(key): Promise<ActionId[]>`, `toggleActionDone(key, actionId)`.
+- `api.ts` : `getHome(): Promise<AddressKey | null>`, `setHome(key)`, `listWorks(key?)`, `addWork(input: NewWork)`,
+  `deleteWork(id)`, `getDoneActions(key): Promise<ActionId[]>` (calculé depuis les travaux de la maison active),
+  `hasLegacyDoneActions(key): Promise<boolean>`. Aucune mutation de coche manuelle.
 - `verification.ts` : fonction pure `verifyWork(work: Work, permits: Permit[]): Verification` (vrai si un permis de
   catégorie correspondante existe à ±1 an).
 - `hooks.ts` : `useHome()`, `useSetHome()`, `useWorks(key?)`, `useAddWork()`, `useDeleteWork()`, `useDoneActions(key)`,
-  `useToggleActionDone()`. Les mutations invalident `['carnet']`.
+  `useLegacyDoneActions(key)`. Les mutations invalident `['carnet']`.
 - `index.ts` exporte pour les autres features : `useHome`, `useSetHome`, `useWorks`, `useDoneActions`,
-  `useToggleActionDone`, `verifyWork`, et les écrans.
+  `verifyWork`, `workLabel`, et les écrans.
 - Écrans `CarnetScreen` (ma maison ou état vide « Choisissez votre maison dans Rechercher », liste des travaux,
-  score de résilience simple = gestes faits / gestes proposés) et `AddWorkScreen` (route `/carnet/ajouter?key=…` :
+  suivi des gestes avec progression = gestes réalisés / gestes applicables) et `AddWorkScreen` (route `/carnet/ajouter?key=…&actionId=…` :
   type, date, note, photo avec `expo-image-picker`).
+- Le suivi réutilise `useActionChecklist(key)` exporté par `batiment/index.ts`. Il conserve les gestes déjà
+  réalisés par un travail, contrairement au plan public qui adapte ses recommandations. Les permis restent pris en compte.
+- `CarnetWork` étend localement `Work` avec `actionId?: ActionId`, sans modifier les types partagés figés.
+  Cette précision distingue une inspection du drain ou un diagnostic des travaux génériques. Les correspondances
+  sont vérifiées dans `api.ts`. Les anciens statuts `carnet:done:*` sont ignorés, avec un message explicatif.
+- Ajout et suppression ne sont autorisés que pour la maison active, même depuis une ancienne route.
 
 ### `ville` (onglet « Ville »)
 - `api.ts` : `listSectors(): Promise<Sector[]>`, `getSector(id)`, `getSectorShapes(): Promise<SectorShape[]>` avec

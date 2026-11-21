@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { useWorks } from '@/features/carnet';
 import type { Action, AddressKey } from '@/shared/domain';
 
-import { buildActionPlan } from './actionPlan';
+import { buildActionChecklist, buildActionPlan } from './actionPlan';
 import { getAddress, getBuilding, getPermits } from './api';
 import { buildHistory } from './history';
 import type { HistoryEntry } from './types';
@@ -68,6 +68,14 @@ export function useHistory(key: AddressKey): DerivedResult<HistoryEntry[]> {
 
 /** The building's action plan; `data` stays undefined until every source is loaded. */
 export function useActionPlan(key: AddressKey): DerivedResult<Action[]> {
+  return usePlan(key, false);
+}
+
+export function useActionChecklist(key: AddressKey): DerivedResult<Action[]> {
+  return usePlan(key, true);
+}
+
+function usePlan(key: AddressKey, includeCompleted: boolean): DerivedResult<Action[]> {
   const address = useAddress(key);
   const building = useBuilding(key);
   const permits = usePermits(key);
@@ -75,14 +83,14 @@ export function useActionPlan(key: AddressKey): DerivedResult<Action[]> {
   const data = useMemo(
     () =>
       address.data && building.data && permits.data && works.data
-        ? buildActionPlan({
+        ? (includeCompleted ? buildActionChecklist : buildActionPlan)({
             risk: address.data.risk,
             building: building.data,
             permits: permits.data,
             works: works.data,
           })
         : undefined,
-    [address.data, building.data, permits.data, works.data],
+    [address.data, building.data, permits.data, works.data, includeCompleted],
   );
   return derivedFrom([address, building, permits, works], data);
 }

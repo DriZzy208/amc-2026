@@ -1,12 +1,12 @@
 import { Image } from 'expo-image';
 import { Alert, Pressable, View } from 'react-native';
 
-import type { Work } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, Icon, Text } from '@/shared/ui';
 
 import { useDeleteWork } from '../hooks';
-import { WORK_TYPE_LABELS } from '../labels';
+import type { CarnetWork } from '../types';
+import { workLabel } from '../workOptions';
 
 const THUMBNAIL_SIZE = 64;
 
@@ -14,12 +14,12 @@ const THUMBNAIL_SIZE = 64;
 const formatDate = (date: string) =>
   new Date(date).toLocaleDateString('fr-CA', { dateStyle: 'long', timeZone: 'UTC' });
 
-export function WorkRow({ work }: { work: Work }) {
+export function WorkRow({ work }: { work: CarnetWork }) {
   const { spacing, radius } = useTheme();
   const deleteWork = useDeleteWork();
 
   const confirmDelete = () =>
-    Alert.alert('Supprimer ce travail ?', WORK_TYPE_LABELS[work.type], [
+    Alert.alert('Supprimer ce travail ?', workLabel(work), [
       { text: 'Annuler', style: 'cancel' },
       { text: 'Supprimer', style: 'destructive', onPress: () => deleteWork.mutate(work.id) },
     ]);
@@ -34,7 +34,7 @@ export function WorkRow({ work }: { work: Work }) {
         />
       ) : null}
       <View style={{ flex: 1, gap: spacing.xs }}>
-        <Text bold>{WORK_TYPE_LABELS[work.type]}</Text>
+        <Text bold>{workLabel(work)}</Text>
         <Text variant="caption" color="textMuted">
           {formatDate(work.date)}
         </Text>
