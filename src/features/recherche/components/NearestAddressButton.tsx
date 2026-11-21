@@ -1,6 +1,6 @@
 import { View } from 'react-native';
 
-import { useSetHome } from '@/features/carnet';
+import { beginHomeReplacement, useHome, useSetHome } from '@/features/carnet';
 import type { AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Button, Text } from '@/shared/ui';
@@ -8,16 +8,26 @@ import { Button, Text } from '@/shared/ui';
 import { useNearestAddress } from '../hooks';
 
 /** Open the building only after its address has been saved in the owner's record. */
-export function NearestAddressButton({ onFound }: { onFound: (address: AddressRecord) => void }) {
+export function NearestAddressButton({
+  onFound,
+  selecting = false,
+}: {
+  onFound: (address: AddressRecord) => void;
+  selecting?: boolean;
+}) {
   const { spacing } = useTheme();
   const nearest = useNearestAddress();
+  const home = useHome();
   const setHome = useSetHome();
 
   function locate() {
+    if (home.data && !selecting) return beginHomeReplacement(home.data);
     setHome.reset();
     nearest.mutate(undefined, {
       onSuccess: (address) => {
-        if (address) setHome.mutate(address.key, { onSuccess: () => onFound(address) });
+        if (!address) return;
+        if (selecting) onFound(address);
+        else setHome.mutate(address.key, { onSuccess: () => onFound(address) });
       },
     });
   }
@@ -25,11 +35,15 @@ export function NearestAddressButton({ onFound }: { onFound: (address: AddressRe
   return (
     <View style={{ gap: spacing.xs }}>
       <Button
-        title="Ma maison"
+        title={selecting ? 'Utiliser ma position' : 'Choisir une maison'}
         variant="secondary"
-        loading={nearest.isPending || setHome.isPending}
+        loading={home.isPending || nearest.isPending || setHome.isPending}
+        disabled={Boolean(home.error)}
         onPress={locate}
       />
+      {home.error ? (
+        <Button title="Réessayer de charger ma maison" onPress={() => home.refetch()} />
+      ) : null}
       {setHome.error ? (
         <Text variant="caption" color="danger">
           Impossible d’enregistrer votre maison. Réessayez.
