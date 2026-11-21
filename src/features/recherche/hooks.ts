@@ -1,0 +1,38 @@
+import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import * as Location from 'expo-location';
+
+import { nearestAddress, searchAddresses, suggestedAddresses } from './api';
+
+/** Below this many characters the screen shows suggestions instead of searching. */
+export const MIN_QUERY_LENGTH = 2;
+
+const keys = {
+  search: (query: string) => ['recherche', 'search', query] as const,
+  suggested: ['recherche', 'suggested'] as const,
+};
+
+export function useAddressSearch(query: string) {
+  const trimmed = query.trim();
+  return useQuery({
+    queryKey: keys.search(trimmed),
+    queryFn: () => searchAddresses(trimmed),
+    enabled: trimmed.length >= MIN_QUERY_LENGTH,
+    placeholderData: keepPreviousData,
+  });
+}
+
+export function useSuggestedAddresses() {
+  return useQuery({ queryKey: keys.suggested, queryFn: suggestedAddresses });
+}
+
+/** Asks for the location permission, reads the GPS position and returns the closest address. */
+export function useNearestAddress() {
+  return useMutation({
+    mutationFn: async () => {
+      const { granted } = await Location.requestForegroundPermissionsAsync();
+      if (!granted) throw new Error('Autorisez la localisation pour trouver votre maison.');
+      const { coords } = await Location.getCurrentPositionAsync();
+      return nearestAddress(coords.latitude, coords.longitude);
+    },
+  });
+}

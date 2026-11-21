@@ -1,0 +1,54 @@
+[
+  {
+    "key": "3767|rue de mentana",
+    "civic": "3767",
+    "street": "rue de Mentana",
+    "borough": "plateau-mont-royal",
+    "lat": 45.5262,
+    "lng": -73.5728,
+    "risk": {
+      "rain": 3,
+      "flood": 0,
+      "basin": false
+    }
+  },
+  {
+    "key": "10245|avenue christophe-colomb",
+    "civic": "10245",
+    "street": "avenue Christophe-Colomb",
+    "borough": "ahuntsic-cartierville",
+    "lat": 45.5582,
+    "lng": -73.6553,
+    "risk": {
+      "rain": 4,
+      "flood": 0,
+      "basin": true
+    }
+  },
+  {
+    "key": "6240|rue de lisieux",
+    "civic": "6240",
+    "street": "rue de Lisieux",
+    "borough": "saint-leonard",
+    "lat": 45.587,
+    "lng": -73.596,
+    "risk": {
+      "rain": 1,
+      "flood": 0,
+      "basin": false
+    }
+  },
+  {
+    "key": "1580|boulevard gouin est",
+    "civic": "1580",
+    "street": "boulevard Gouin Est",
+    "borough": "ahuntsic-cartierville",
+    "lat": 45.5664,
+    "lng": -73.6428,
+    "risk": {
+      "rain": 2,
+      "flood": 3,
+      "basin": false
+    }
+  }
+]

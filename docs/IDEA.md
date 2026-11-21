@@ -27,12 +27,16 @@ risque d'inondation, puis un plan d'action concret avec les subventions qui le f
 
 ## Features
 
-| Feature (`src/features/`) | Qui | Onglet?          | Résumé                                                       |
-| ------------------------- | --- | ---------------- | ------------------------------------------------------------ |
-| `recherche`               | ?   | Oui (Rechercher) | Autocomplétion d'adresse, « Ma maison » par GPS, suggestions |
-| `batiment`                | ?   | Non (route)      | Fiche, score de risque, historique, plan d'action            |
-| `carnet`                  | ?   | Oui (Mon carnet) | Ma maison, mes travaux avec photo, score de résilience       |
-| `ville`                   | ?   | Oui (Ville)      | Carte des secteurs, détail, secteurs prioritaires            |
+| Lot       | Qui | Onglet?          | Résumé                                                       | Fichiers                                                                             |
+| --------- | --- | ---------------- | ------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
+| Données   | ?   | Non              | Script Python, JSON embarqués, normalisation d'adresse       | `scripts/data/`, `assets/data/`, `src/shared/data/`, `src/shared/domain/address.ts`  |
+| Recherche | ?   | Oui (Rechercher) | Autocomplétion d'adresse, « Ma maison » par GPS, suggestions | `src/features/recherche/`, `src/app/(tabs)/recherche.tsx`                            |
+| Fiche     | ?   | Non (route)      | Fiche, score de risque, historique, plan d'action            | `src/features/batiment/`, `src/app/batiment/`                                        |
+| Carnet    | ?   | Oui (Mon carnet) | Ma maison, mes travaux avec photo, score de résilience       | `src/features/carnet/`, `src/app/(tabs)/carnet.tsx`, `src/app/carnet/`               |
+| Ville     | ?   | Oui (Ville)      | Carte des secteurs, détail, secteurs prioritaires            | `src/features/ville/`, `src/app/(tabs)/ville.tsx`, `src/app/ville/`                  |
+
+`src/shared/domain/types.ts` est figé : un changement de type passe par une petite PR annoncée à toute l'équipe.
+Une feature importe une autre feature seulement par son `index.ts` (`@/features/carnet`, jamais `@/features/carnet/api`).
 
 ## Données
 

@@ -12,6 +12,8 @@ export type TabConfig = {
 
 export const TABS: TabConfig[] = [
   // tabs:start
-  { route: 'example', label: 'Exemple', sf: 'square.grid.2x2', md: 'grid_view' },
+  { route: 'recherche', label: 'Rechercher', sf: 'magnifyingglass', md: 'search' },
+  { route: 'carnet', label: 'Mon carnet', sf: 'house', md: 'home' },
+  { route: 'ville', label: 'Ville', sf: 'map', md: 'map' },
   // tabs:end
 ];
