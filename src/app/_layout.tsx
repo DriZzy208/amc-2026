@@ -5,7 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { QueryProvider } from '@/shared/api';
-import { brand } from '@/shared/brand';
+import { brand, fontFilesFor } from '@/shared/brand';
 import { useTheme } from '@/shared/theme';
 
 // Keep the splash screen until the brand fonts are loaded (none for the system font).
@@ -13,7 +13,7 @@ SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
   const { dark, colors } = useTheme();
-  const [fontsLoaded, fontError] = useFonts(brand.font.files ?? {});
+  const [fontsLoaded, fontError] = useFonts(fontFilesFor(brand.font));
   const ready = fontsLoaded || fontError !== null;
 
   useEffect(() => {

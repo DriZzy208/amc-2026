@@ -66,11 +66,13 @@ export const palette = {
 export type ColorName = keyof typeof palette.light;
 export type Colors = Record<ColorName, string>;
 
-export type Fonts = { regular?: string; medium?: string; bold?: string };
+export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
+export type Fonts = Partial<Record<FontWeightName, string>>;
 
 export const fonts: Fonts = {
   regular: brand.font.regular,
   medium: brand.font.medium,
+  semibold: brand.font.semibold,
   bold: brand.font.bold,
 };
 
@@ -96,4 +98,13 @@ export const fontSize = {
   subtitle: 20,
   title: 28,
   display: 36,
+} as const;
+
+/** Tighter tracking on large text (Inter reads better that way). Same keys as fontSize. */
+export const letterSpacing = {
+  caption: 0,
+  body: 0,
+  subtitle: -0.2,
+  title: -0.5,
+  display: -0.8,
 } as const;

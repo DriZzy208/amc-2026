@@ -94,3 +94,15 @@ export function buildActionPlan(input: ActionPlanInput): Action[] {
       return { id: rule.id, ...action, subsidies: action.subsidies.filter(isProgramAvailable) };
     });
 }
+
+/** Keep completed personal actions in the record; public permits still shape recommendations. */
+export function buildActionChecklist(input: ActionPlanInput): Action[] {
+  return buildActionPlan({ ...input, works: [] }).map((action) =>
+    action.id === 'backflow-valve'
+      ? {
+          ...action,
+          why: `Avec un risque de pluie de ${input.risk.rain} sur 5, un clapet limite les refoulements.`,
+        }
+      : action,
+  );
+}

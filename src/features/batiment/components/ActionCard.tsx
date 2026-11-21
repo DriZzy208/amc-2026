@@ -9,18 +9,8 @@ import { Card, Icon, Text } from '@/shared/ui';
 import { TABULAR } from '../tabular';
 import { SubsidySheet } from './SubsidySheet';
 
-/** One gesture of the plan: number, why, cost, aid (folded) and the "done" toggle. */
-export function ActionCard({
-  action,
-  position,
-  done,
-  onToggleDone,
-}: {
-  action: Action;
-  position: number;
-  done: boolean;
-  onToggleDone: () => void;
-}) {
+/** One gesture of the plan: number, why, cost and aid (folded). Progress is tracked in the carnet. */
+export function ActionCard({ action, position }: { action: Action; position: number }) {
   const { colors, spacing, radius } = useTheme();
   const [aidOpen, setAidOpen] = useState(false);
   const subsidies = action.subsidies.map(getSubsidy);
@@ -35,15 +25,11 @@ export function ActionCard({
             borderRadius: radius.pill,
             alignItems: 'center',
             justifyContent: 'center',
-            backgroundColor: done ? colors.primary : colors.surfaceAlt,
+            backgroundColor: colors.surfaceAlt,
           }}>
-          {done ? (
-            <Icon name="check" size={20} color="onPrimary" />
-          ) : (
-            <Text bold style={TABULAR}>
-              {position}
-            </Text>
-          )}
+          <Text bold style={TABULAR}>
+            {position}
+          </Text>
         </View>
         <Text variant="subtitle" style={{ flex: 1 }}>
           {action.title}
@@ -96,32 +82,6 @@ export function ActionCard({
           )}
         </View>
       ) : null}
-
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityState={{ checked: done }}
-        onPress={onToggleDone}
-        style={({ pressed }) => ({
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: spacing.sm,
-          paddingVertical: spacing.md,
-          borderRadius: radius.md,
-          borderWidth: 1,
-          borderColor: done ? colors.primarySoft : colors.border,
-          backgroundColor: done ? colors.primarySoft : 'transparent',
-          opacity: pressed ? 0.8 : 1,
-        })}>
-        <Icon
-          name={done ? 'checkbox-checked' : 'checkbox'}
-          size={20}
-          color={done ? 'primary' : 'textMuted'}
-        />
-        <Text bold color={done ? 'primary' : 'text'}>
-          {done ? 'Fait' : 'Marquer comme fait'}
-        </Text>
-      </Pressable>
     </Card>
   );
 }

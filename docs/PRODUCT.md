@@ -42,7 +42,7 @@ Le MVP tient en 6 fonctions. Les bonus ne s'ajoutent que si le MVP marche sur un
 | 7   | Inspection guidée : checklist au sous-sol qui ajuste le score                                              | Propriétaire | Caméra               | Bonus fort |
 | 8   | Alerte pluie : notification quand une forte pluie est prévue, avec les 3 gestes à faire maintenant         | Citoyen      | Notifications        | Bonus      |
 | 9   | Partage du carnet en PDF ou lien pour un acheteur ou un locataire                                          | Propriétaire | Partage              | Bonus      |
-| 10  | Score de résilience qui monte quand on coche des gestes du plan                                            | Propriétaire |                      | Bonus      |
+| 10  | Progression des gestes calculée depuis les travaux enregistrés dans le carnet                              | Propriétaire |                      | Bonus      |
 
 Règles du plan d'action (exemples) :
 
@@ -59,14 +59,26 @@ Règles du plan d'action (exemples) :
 1. Accueil : barre de recherche + bouton « Ma maison » (GPS).
 2. Fiche bâtiment : année, étages, logements, puis le score de risque en grand (couleur + mot : « Élevé »).
 3. Onglet Historique : ligne du temps des permis (ex. 2006 fondation, 2008 fenêtres) et travaux déclarés.
-4. Onglet Plan d'action : 3 à 5 cartes « geste » avec coût estimé, subvention, lien officiel et case « fait ».
+4. Onglet Plan d'action : 3 à 5 cartes informatives avec coût estimé, subvention et lien officiel. Aucune case à cocher, quelle que soit l'adresse.
 
 **Parcours B : propriétaire qui complète son carnet**
 
 1. Sur sa fiche, bouton « C'est ma maison », sans compte : le carnet est stocké sur le téléphone.
 2. « Ajouter des travaux » : type (clapet, drain, toiture…), date, photo, facture optionnelle.
-3. Le travail apparaît dans l'historique avec le badge « déclaré », et le score de résilience monte.
+3. Le travail apparaît dans l'historique avec le badge « déclaré ». Les gestes de cette maison sont affichés directement dans Mon carnet et deviennent réalisés après l'enregistrement d'un travail correspondant.
 4. Bonus : inspection guidée au sous-sol, une question et une photo par étape.
+
+### Suivi des gestes dans le carnet
+
+- Seule la maison actuellement sélectionnée possède un suivi personnel. Consulter une autre adresse ne permet aucune validation.
+- Clapet, batardeau et pompe sont reconnus par le type du travail, y compris les travaux déjà enregistrés.
+- Pour le drain et le diagnostic, sélectionner explicitement « Inspection du drain français » ou « Diagnostic de résilience ». Un ancien travail générique « Drain français » ou « Autre » ne suffit pas, même si sa note contient ces mots.
+- Les gestes réalisés restent dans le suivi. Supprimer le dernier travail correspondant remet le geste à faire. Aucun statut indépendant n'est écrit.
+- Les anciennes coches manuelles sont ignorées et un message l'explique. Les travaux et photos existants sont conservés.
+- La progression compte les gestes réalisés parmi ceux applicables selon les risques, le bâtiment et les permis disponibles. Elle reste stable lors de l'ajout d'un travail, mais peut évoluer si les données municipales changent.
+- Un permis clapet exclut déjà cette recommandation et ne crée pas de travail personnel. Le badge « Vérifié par permis » reste indépendant du suivi.
+- Sans geste applicable, afficher « Aucun geste proposé selon les données disponibles », sans pourcentage. La progression n'est pas une garantie de protection.
+- En cas d'indisponibilité du plan, les travaux locaux restent consultables. Le changement de maison conserve la procédure de confirmation et de suppression des anciennes données.
 
 **Parcours C : Ville qui cible la prévention**
 

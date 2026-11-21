@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict';
+import { Buffer } from 'node:buffer';
 import { existsSync, mkdtempSync, readFileSync, rmSync, unlinkSync, writeFileSync } from 'node:fs';
 import { copyFile, readdir } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { stripTypeScriptTypes } from 'node:module';
 import { extname, join, sep } from 'node:path';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import { pathToFileURL } from 'node:url';
 
 import { toPickerDate, toWorkDate } from './workDate.ts';
+import { completedActions, isActionWork } from './actionProgress.ts';
+import { WORK_OPTIONS, workLabel } from './workOptions.ts';
 
 const mentana = '3767|rue de mentana';
 const christopheColomb = '10245|avenue christophe-colomb';
@@ -104,7 +108,7 @@ test('preserves a home until confirmed and removes only its data after replaceme
   await api.setHome(mentana);
   const first = await api.addWork({ ...roof, photoUri: picked.uri });
   const second = await api.addWork(other);
-  await api.toggleActionDone(mentana, 'drain-check');
+  await storage.setItem(`carnet:done:${mentana}`, '["drain-check"]');
   picked.delete(); // Simulate eviction of the picker's cached file.
 
   api = await reopenCarnet();
@@ -112,12 +116,13 @@ test('preserves a home until confirmed and removes only its data after replaceme
   assert.deepEqual(await api.listWorks(mentana), [first, second]);
   assert.equal(first.note, roof.note);
   assert.equal(readFileSync(new URL(first.photoUri), 'utf8'), 'roof photo');
-  assert.deepEqual(await api.getDoneActions(mentana), ['drain-check']);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  assert.equal(await api.hasLegacyDoneActions(mentana), true);
 
   await api.setHome(mentana);
   await assert.rejects(api.setHome(christopheColomb), /maison a changé/);
   assert.deepEqual(await api.listWorks(mentana), [first, second]);
-  await api.toggleActionDone(christopheColomb, 'barrier');
+  await storage.setItem(`carnet:done:${christopheColomb}`, '["barrier"]');
   const neighbor = {
     ...other,
     id: 'existing-neighbor',
@@ -130,12 +135,12 @@ test('preserves a home until confirmed and removes only its data after replaceme
   assert.equal(await api.getHome(), christopheColomb);
   assert.deepEqual(await api.listWorks(), [neighbor]);
   assert.deepEqual(await api.getDoneActions(mentana), []);
-  assert.deepEqual(await api.getDoneActions(christopheColomb), ['barrier']);
+  assert.deepEqual(await api.getDoneActions(christopheColomb), []);
   assert.equal(existsSync(new URL(first.photoUri)), false);
   await assert.rejects(api.addWork(other), /maison a changé/);
 });
 
-test('keeps concurrent edits in order, including two taps on the same action', async () => {
+test('keeps concurrent work edits in order', async () => {
   const api = await reopenCarnet();
   await api.setHome(mentana);
   const [first, second] = await Promise.all([api.addWork(other), api.addWork(roof)]);
@@ -143,19 +148,14 @@ test('keeps concurrent edits in order, including two taps on the same action', a
   const [, third] = await Promise.all([api.deleteWork(first.id), api.addWork(other)]);
   assert.deepEqual(await api.listWorks(), [second, third]);
 
-  await Promise.all([
-    api.toggleActionDone(mentana, 'drain-check'),
-    api.toggleActionDone(mentana, 'barrier'),
-    api.toggleActionDone(mentana, 'drain-check'),
-  ]);
-  assert.deepEqual(await api.getDoneActions(mentana), ['barrier']);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
 });
 
 test('keeps the original home intact when the replacement cannot be recorded', async (t) => {
   const api = await reopenCarnet();
   await api.setHome(mentana);
   const saved = await api.addWork(roof);
-  await api.toggleActionDone(mentana, 'barrier');
+  await storage.setItem(`carnet:done:${mentana}`, '["barrier"]');
   t.mock.method(
     storage,
     'setItem',
@@ -168,7 +168,7 @@ test('keeps the original home intact when the replacement cannot be recorded', a
   const reopened = await reopenCarnet();
   assert.equal(await reopened.getHome(), mentana);
   assert.deepEqual(await reopened.listWorks(mentana), [saved]);
-  assert.deepEqual(await reopened.getDoneActions(mentana), ['barrier']);
+  assert.deepEqual(await reopened.getDoneActions(mentana), []);
 });
 
 test('rolls back a failed save and accepts the next edit', async (t) => {
@@ -222,7 +222,7 @@ test('recovers an interrupted replacement before serving the next read and prese
   const picked = new LocalFile(paths.document, 'original.jpg');
   writeFileSync(new URL(picked.uri), 'original');
   const saved = await api.addWork({ ...roof, photoUri: picked.uri });
-  await api.toggleActionDone(mentana, 'barrier');
+  await storage.setItem(`carnet:done:${mentana}`, '["barrier"]');
   const remove = t.mock.method(storage, 'removeItem', async () => {
     throw new Error('Interrupted');
   });
@@ -254,7 +254,167 @@ test('reads existing carnet keys and leaves legacy photo files alone on deletion
   const api = await reopenCarnet();
   assert.equal(await api.getHome(), mentana);
   assert.deepEqual(await api.listWorks(mentana), [existing]);
-  assert.deepEqual(await api.getDoneActions(mentana), ['drain-check']);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
   await api.deleteWork(existing.id);
   assert.equal(existingPhoto.exists, true);
+});
+
+test('derives completion from saved works after reopening, and reopens the gesture only after its last work is deleted', async () => {
+  let api = await reopenCarnet();
+  await api.setHome(mentana);
+  const first = await api.addWork({ ...other, type: 'backflow' });
+  const second = await api.addWork({ ...other, type: 'backflow' });
+  api = await reopenCarnet();
+  assert.deepEqual(await api.getDoneActions(mentana), ['backflow-valve']);
+  await api.deleteWork(first.id);
+  assert.deepEqual(await api.getDoneActions(mentana), ['backflow-valve']);
+  await api.deleteWork(second.id);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  assert.equal(await storage.getItem(`carnet:done:${mentana}`), null);
+  assert.equal(api.toggleActionDone, undefined);
+});
+
+test('requires explicit diagnosis and drain inspection and rejects mismatched action metadata', async () => {
+  const api = await reopenCarnet();
+  await api.setHome(mentana);
+  await api.addWork({ ...other, note: 'Diagnostic de résilience' });
+  await api.addWork({ ...other, type: 'drain' });
+  await api.addWork(roof);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  await assert.rejects(api.addWork({ ...roof, actionId: 'backflow-valve' }), /ne correspond pas/);
+  await assert.rejects(api.addWork({ ...other, actionId: 'toString' }), /ne correspond pas/);
+  await api.addWork({ ...other, actionId: 'resilience-diagnosis' });
+  await api.addWork({ ...other, type: 'drain', actionId: 'drain-check' });
+  await api.addWork({ ...other, type: 'barrier' });
+  await api.addWork({ ...other, type: 'sump-pump' });
+  const reopened = await reopenCarnet();
+  assert.deepEqual(await reopened.getDoneActions(mentana), [
+    'barrier',
+    'sump-pump',
+    'drain-check',
+    'resilience-diagnosis',
+  ]);
+});
+
+test('does not complete a gesture when its work cannot be saved', async (t) => {
+  const api = await reopenCarnet();
+  await api.setHome(mentana);
+  const failure = t.mock.method(storage, 'setItem', async () => {
+    throw new Error('Storage full');
+  });
+  await assert.rejects(api.addWork({ ...other, type: 'backflow' }), /Impossible d’enregistrer/);
+  failure.mock.restore();
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  await api.addWork({ ...other, type: 'backflow' });
+  assert.deepEqual(await api.getDoneActions(mentana), ['backflow-valve']);
+});
+
+test('preserves completion when deleting a work or replacing the home fails before commit', async (t) => {
+  const api = await reopenCarnet();
+  await api.setHome(mentana);
+  await api.addWork({ ...other, type: 'backflow' });
+  const [saved] = await api.listWorks(mentana);
+  const failure = t.mock.method(storage, 'setItem', async () => {
+    throw new Error('Write failed');
+  });
+  await assert.rejects(api.deleteWork(saved.id), /Write failed/);
+  await assert.rejects(api.setHome(christopheColomb, mentana), /Write failed/);
+  failure.mock.restore();
+  const reopened = await reopenCarnet();
+  assert.equal(await reopened.getHome(), mentana);
+  assert.deepEqual(await reopened.getDoneActions(mentana), ['backflow-valve']);
+  await reopened.deleteWork(saved.id);
+  assert.deepEqual(await reopened.getDoneActions(mentana), []);
+});
+
+test('does not expose or mutate another home’s completion and discards old progress on replacement', async () => {
+  const api = await reopenCarnet();
+  await api.setHome(mentana);
+  const saved = await api.addWork({ ...other, type: 'backflow' });
+  const neighbor = { ...saved, id: 'neighbor', key: christopheColomb, type: 'barrier' };
+  await storage.setItem('carnet:works', JSON.stringify([saved, neighbor]));
+  assert.deepEqual(await api.getDoneActions(christopheColomb), []);
+  await assert.rejects(api.addWork({ ...other, key: christopheColomb }), /maison a changé/);
+  await assert.rejects(api.deleteWork(neighbor.id), /n’appartient pas/);
+  await api.setHome(christopheColomb, mentana);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  assert.deepEqual(await api.getDoneActions(christopheColomb), ['barrier']);
+  await api.setHome(mentana, christopheColomb);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+});
+
+test('filters progress by address and never matches a generic work by its note', () => {
+  assert.deepEqual(
+    completedActions(mentana, [
+      { ...other, type: 'backflow', key: christopheColomb },
+      { ...other, note: 'Inspection du drain et diagnostic' },
+      { ...other, type: 'drain' },
+    ]),
+    [],
+  );
+});
+
+test('form presets use valid action associations and preserve precise labels in the record and history', () => {
+  for (const option of WORK_OPTIONS) {
+    if (!option.actionId) continue;
+    assert.equal(isActionWork(option.actionId, option.type), true);
+    assert.equal(
+      workLabel({ ...other, type: option.type, actionId: option.actionId }),
+      option.label,
+    );
+    assert.deepEqual(
+      completedActions(mentana, [{ ...other, type: option.type, actionId: option.actionId }]),
+      [option.actionId],
+    );
+  }
+  assert.equal(workLabel(other), 'Autre');
+  assert.equal(workLabel({ ...other, type: 'drain' }), 'Drain français');
+});
+
+test('keeps a completed valve in the personal checklist while the public plan adapts and permits remain distinct', async () => {
+  // Stub only brand availability. Run the actual rule engine without loading React Native modules.
+  const source = readFileSync(
+    new URL('../batiment/actionPlan.ts', import.meta.url),
+    'utf8',
+  ).replace(
+    "import { isProgramAvailable } from '@/shared/data';",
+    'const isProgramAvailable = () => true;',
+  );
+  const code = stripTypeScriptTypes(source);
+  const { buildActionPlan, buildActionChecklist } = await import(
+    `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+  );
+  const input = {
+    risk: { rain: 4, flood: 2, basin: true },
+    building: { yearBuilt: 1900 },
+    permits: [],
+    works: [],
+  };
+  const before = buildActionChecklist(input);
+  const works = [{ ...other, type: 'backflow' }];
+  assert.equal(before.length, 5);
+  assert.equal(
+    buildActionPlan({ ...input, works }).some((action) => action.id === 'backflow-valve'),
+    false,
+  );
+  const after = buildActionChecklist({ ...input, works });
+  assert.deepEqual(after, before);
+  assert.equal(
+    after.filter((action) => completedActions(mentana, works).includes(action.id)).length,
+    1,
+  );
+  const permitInput = { ...input, permits: [{ category: 'backflow' }] };
+  assert.equal(
+    buildActionChecklist(permitInput).some((action) => action.id === 'backflow-valve'),
+    false,
+  );
+  assert.deepEqual(completedActions(mentana, []), []);
+  assert.deepEqual(
+    buildActionChecklist({
+      ...input,
+      risk: { rain: 0, flood: 0, basin: false },
+      building: { yearBuilt: 2000 },
+    }),
+    [],
+  );
 });

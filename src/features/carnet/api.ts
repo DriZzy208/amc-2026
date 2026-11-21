@@ -3,6 +3,9 @@ import { File, Paths } from 'expo-file-system';
 
 import type { ActionId, AddressKey, Work } from '@/shared/domain';
 
+import { completedActions, isActionWork } from './actionProgress.ts';
+import type { CarnetWork, NewWork } from './types';
+
 // The owner's record lives on the phone only (no account). This is the only file that touches AsyncStorage.
 const STORAGE = {
   home: 'carnet:home',
@@ -105,20 +108,22 @@ export function setHome(key: AddressKey, previous: AddressKey | null = null): Pr
 }
 
 /** All declared works, newest first. Filtered by address when `key` is given. */
-export async function listWorks(key?: AddressKey): Promise<Work[]> {
-  const works = await accessCarnet(() => readJson<Work[]>(STORAGE.works, []));
+export async function listWorks(key?: AddressKey): Promise<CarnetWork[]> {
+  const works = await accessCarnet(() => readJson<CarnetWork[]>(STORAGE.works, []));
   return works
     .filter((w) => key === undefined || w.key === key)
     .sort((a, b) => b.date.localeCompare(a.date));
 }
 
-export function addWork(input: Omit<Work, 'id' | 'createdAt'>): Promise<Work> {
+export function addWork(input: NewWork): Promise<CarnetWork> {
   return accessCarnet(async () => {
     if (!isWorkDate(input.date)) throw new Error('Date des travaux invalide.');
+    if (input.actionId !== undefined && !isActionWork(input.actionId, input.type))
+      throw new Error('Ce type de travaux ne correspond pas au geste choisi.');
     if ((await AsyncStorage.getItem(STORAGE.home)) !== input.key)
       throw new Error('La maison a changé. Rouvrez le formulaire depuis votre carnet.');
     const works = await readJson<Work[]>(STORAGE.works, []);
-    const work: Work = { ...input, id: newId(), createdAt: new Date().toISOString() };
+    const work: CarnetWork = { ...input, id: newId(), createdAt: new Date().toISOString() };
     let photoCopy: File | undefined;
     try {
       // Native image pickers return temporary files. The carnet owns a copy in Documents.
@@ -142,6 +147,8 @@ export function deleteWork(id: string): Promise<void> {
     const works = await readJson<Work[]>(STORAGE.works, []);
     const work = works.find((item) => item.id === id);
     if (!work) return;
+    if ((await AsyncStorage.getItem(STORAGE.home)) !== work.key)
+      throw new Error('Ce travail n’appartient pas à votre maison actuelle.');
     await writeJson(
       STORAGE.works,
       works.filter((item) => item.id !== id),
@@ -153,16 +160,16 @@ export function deleteWork(id: string): Promise<void> {
 }
 
 export async function getDoneActions(key: AddressKey): Promise<ActionId[]> {
-  return accessCarnet(() => readJson<ActionId[]>(STORAGE.doneActions(key), []));
+  return accessCarnet(async () => {
+    if ((await AsyncStorage.getItem(STORAGE.home)) !== key) return [];
+    return completedActions(key, await readJson<CarnetWork[]>(STORAGE.works, []));
+  });
 }
 
-export function toggleActionDone(key: AddressKey, actionId: ActionId): Promise<ActionId[]> {
+/** Explain why old manual checkmarks no longer count, without changing works or photos. */
+export function hasLegacyDoneActions(key: AddressKey): Promise<boolean> {
   return accessCarnet(async () => {
-    const done = await readJson<ActionId[]>(STORAGE.doneActions(key), []);
-    const next = done.includes(actionId)
-      ? done.filter((id) => id !== actionId)
-      : [...done, actionId];
-    await writeJson(STORAGE.doneActions(key), next);
-    return next;
+    if ((await AsyncStorage.getItem(STORAGE.home)) !== key) return false;
+    return (await readJson<ActionId[]>(STORAGE.doneActions(key), [])).length > 0;
   });
 }

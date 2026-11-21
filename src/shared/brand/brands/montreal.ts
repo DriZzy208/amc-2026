@@ -1,7 +1,7 @@
 import type { Brand } from '../types';
 
 // Default brand. Colors come from the montreal.ca style sheet. The montreal.ca font is proprietary,
-// so the app keeps the system font. No City logo or coat of arms: the app is not an official City app.
+// so the app uses Inter (open license), which renders the same on iOS and Android. No City logo or coat of arms: the app is not an official City app.
 export const montreal: Brand = {
   id: 'montreal',
   appName: 'Carnet Maison',
@@ -23,7 +23,12 @@ export const montreal: Brand = {
       onPrimary: '#0B0D12',
     },
   },
-  font: {},
+  font: {
+    regular: 'Inter_400Regular',
+    medium: 'Inter_500Medium',
+    semibold: 'Inter_600SemiBold',
+    bold: 'Inter_700Bold',
+  },
   icons: { set: 'city' },
   copy: {
     welcomeTitle: 'Connais ta maison. Protège-la.',
