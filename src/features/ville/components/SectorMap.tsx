@@ -1,10 +1,12 @@
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { View } from 'react-native';
 import MapView, { Polygon, Polyline, type Region } from 'react-native-maps';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { riskColor, type Sector } from '@/shared/domain';
-import { palette, useTheme } from '@/shared/theme';
+import { useTheme } from '@/shared/theme';
 
+import { CITY } from '../cityColors';
 import {
   boundsOf,
   flyToRegion,
@@ -13,11 +15,10 @@ import {
   regionContaining,
   type MapSize,
 } from '../mapCamera';
+import { withAlpha } from '../sector';
 import type { SectorShape } from '../types';
-import { RiskLegend } from './RiskLegend';
+import { PILL_HEIGHT } from './SelectedSectorPill';
 
-// Leaves room for the headline and at least one priority sector on a small iPhone.
-const MAP_HEIGHT = 260;
 const NEUTRAL_BORDER_WIDTH = 0.5;
 const SELECTED_EXTRA_WIDTH = 1;
 const SELECTED_ORDER = 99; // Above every risk level, so the selection is drawn last.
@@ -41,14 +42,14 @@ const MONTREAL_REGION = {
   longitudeDelta: 0.12,
 };
 
-/** Appends a 2-hex-digit alpha to a #RRGGBB theme color, so fills stay translucent over the map. */
-function withAlpha(hex: string, alpha: string): string {
-  return `${hex}${alpha}`;
-}
-
-/** The larger top padding keeps sectors clear of the legend. */
-function mapPadding(spacing: Record<'lg' | 'xl' | 'xxl', number>) {
-  return { top: spacing.xxl * 2, right: spacing.lg, bottom: spacing.xl, left: spacing.lg };
+/** Keeps sectors clear of the status bar, the filter button and the selected-sector pill. */
+function mapPadding(spacing: Record<'lg' | 'xxl', number>, topInset: number) {
+  return {
+    top: topInset + spacing.xxl * 2,
+    right: spacing.lg,
+    bottom: PILL_HEIGHT + spacing.lg,
+    left: spacing.lg,
+  };
 }
 
 type Props = {
@@ -60,11 +61,14 @@ type Props = {
 };
 
 export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
-  const { colors, spacing } = useTheme();
+  const { spacing } = useTheme();
+  const colors = CITY;
+  const { top: topInset } = useSafeAreaInsets();
   const mapRef = useRef<MapView>(null);
   const regionRef = useRef<Region>(MONTREAL_REGION);
   const sizeRef = useRef<MapSize | null>(null);
   const cancelFlightRef = useRef<(() => void) | null>(null);
+  const focusedRef = useRef(false);
   const [border, setBorder] = useState(BORDER_FAR);
   const byId = new Map(sectors.map((s) => [s.id, s]));
 
@@ -76,17 +80,27 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
   useEffect(() => {
     const shape = selection && shapes.find((s) => s.id === selection.id);
     const map = mapRef.current;
+    const wasFocused = focusedRef.current;
+    focusedRef.current = Boolean(shape);
+
+    // Leaving the focus returns to the view of all sectors.
+    if (!shape && wasFocused) {
+      map?.fitToCoordinates(
+        shapes.flatMap((item) => item.rings.flat()),
+        { edgePadding: mapPadding(spacing, topInset), animated: true },
+      );
+    }
     if (!shape || !map || !sizeRef.current) return;
 
     const from = regionRef.current;
     const bounds = boundsOf(shape.rings);
-    const to = focusRegion(bounds, sizeRef.current, mapPadding(spacing));
+    const to = focusRegion(bounds, sizeRef.current, mapPadding(spacing, topInset));
     // Off screen: the flight zooms out just enough to show it on the way.
     const zoomOut = isInView(bounds, from) ? null : regionContaining(from, bounds);
     const cancel = flyToRegion(map, from, to, zoomOut);
     cancelFlightRef.current = cancel;
     return cancel;
-  }, [selection, shapes, spacing]);
+  }, [selection, shapes, spacing, topInset]);
 
   function trackRegion(region: Region) {
     regionRef.current = region;
@@ -97,13 +111,13 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
   function frameSectors() {
     mapRef.current?.fitToCoordinates(
       shapes.flatMap((shape) => shape.rings.flat()),
-      { edgePadding: mapPadding(spacing), animated: false },
+      { edgePadding: mapPadding(spacing, topInset), animated: false },
     );
   }
 
   return (
     <View
-      style={{ height: MAP_HEIGHT }}
+      style={{ flex: 1 }}
       onLayout={(event) => {
         sizeRef.current = event.nativeEvent.layout;
       }}
@@ -113,6 +127,11 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
         ref={mapRef}
         style={{ flex: 1 }}
         initialRegion={MONTREAL_REGION}
+        userInterfaceStyle="dark"
+        // Keeps the Apple Maps logo and legal notice visible above the floating bar.
+        legalLabelInsets={{ top: 0, left: 0, right: 0, bottom: PILL_HEIGHT + spacing.sm }}
+        appleLogoInsets={{ top: 0, left: 0, right: 0, bottom: PILL_HEIGHT + spacing.sm }}
+        showsCompass={false}
         onMapReady={frameSectors}
         onRegionChange={trackRegion}
         onRegionChangeComplete={trackRegion}>
@@ -169,14 +188,14 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
                   coordinates={ring}
                   strokeWidth={0}
                   strokeColor="transparent"
-                  fillColor={withAlpha(color, '30')}
+                  fillColor={withAlpha(color, '40')}
                   tappable
                   onPress={() => onSelect(shape.id)}
                 />
                 {/* A solid white line under a dashed colored one gives the two-tone border. */}
                 <Polyline
                   coordinates={outline}
-                  strokeColor={palette.light.background}
+                  strokeColor={CITY.text}
                   strokeWidth={border.width}
                 />
                 <Polyline
@@ -191,7 +210,6 @@ export function SectorMap({ shapes, sectors, selection, onSelect }: Props) {
           });
         })}
       </MapView>
-      <RiskLegend />
     </View>
   );
 }

@@ -1,4 +1,16 @@
-import type { BoroughId, Sector } from '@/shared/domain';
+import { riskColor, type BoroughId, type Sector } from '@/shared/domain';
+
+/** 'all', or one of the three colors of riskColor(). */
+export type RiskFilter = 'all' | 'danger' | 'warning' | 'success';
+
+export function matchesRiskFilter(sector: Sector, filter: RiskFilter): boolean {
+  return filter === 'all' || riskColor(sector.rainRisk) === filter;
+}
+
+/** Appends a 2-hex-digit alpha to a #RRGGBB theme color. */
+export function withAlpha(hex: string, alpha: string): string {
+  return `${hex}${alpha}`;
+}
 
 export const BOROUGH_NAMES: Record<BoroughId, string> = {
   'ahuntsic-cartierville': 'Ahuntsic-Cartierville',

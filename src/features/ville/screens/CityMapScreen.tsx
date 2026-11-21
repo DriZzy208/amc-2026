@@ -1,99 +1,81 @@
-import { router } from 'expo-router';
-import { useRef, useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
+import { setStatusBarStyle } from 'expo-status-bar';
+import { useCallback, useState } from 'react';
 
-import type { Sector } from '@/shared/domain';
-import { useTheme } from '@/shared/theme';
-import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
+import { EmptyState, ErrorState, LoadingState, Screen } from '@/shared/ui';
 
-import { CityHeadline } from '../components/CityHeadline';
+import { CITY } from '../cityColors';
+import { MapRoundButton } from '../components/MapRoundButton';
+import { RiskFilterButton } from '../components/RiskFilterButton';
+import { SectorFocus } from '../components/SectorFocus';
 import { SectorMap } from '../components/SectorMap';
-import { SECTOR_ROW_HEIGHT, SectorRow } from '../components/SectorRow';
+import { SectorRow } from '../components/SectorRow';
+import { SectorSheet } from '../components/SectorSheet';
+import { SelectedSectorPill } from '../components/SelectedSectorPill';
 import { usePrioritySectors, useSectorShapes } from '../hooks';
-import { MEDIUM } from '../textStyles';
-
-const LIST_HEADER_HEIGHT = 32;
-
-function openSector(id: string) {
-  router.push({ pathname: '/ville/secteur/[id]', params: { id } });
-}
+import { matchesRiskFilter, type RiskFilter } from '../sector';
 
 export function CityMapScreen() {
-  const { spacing } = useTheme();
   const sectors = usePrioritySectors();
   const shapes = useSectorShapes();
-  const listRef = useRef<FlatList<Sector>>(null);
   const [selection, setSelection] = useState<{ id: string } | null>(null);
+  const [filter, setFilter] = useState<RiskFilter>('all');
+
+  // This screen is always dark, whatever the phone's theme: other tabs get the default back.
+  useFocusEffect(
+    useCallback(() => {
+      setStatusBarStyle('light');
+      return () => setStatusBarStyle('auto');
+    }, []),
+  );
 
   if (sectors.isPending || shapes.isPending) return <LoadingState />;
   if (sectors.error) return <ErrorState error={sectors.error} onRetry={sectors.refetch} />;
   if (shapes.error) return <ErrorState error={shapes.error} onRetry={shapes.refetch} />;
 
-  const sectorList = sectors.data;
-  const rowStep = SECTOR_ROW_HEIGHT + spacing.xs;
-
-  function selectOnMap(id: string) {
-    setSelection({ id });
-    const index = sectorList.findIndex((sector) => sector.id === id);
-    if (index >= 0) listRef.current?.scrollToIndex({ index, viewPosition: 0.5 });
-  }
-
-  // Tapping the selected row again clears the selection.
-  function toggleRow(id: string) {
-    setSelection((current) => (current?.id === id ? null : { id }));
-  }
+  const visible = sectors.data.filter((sector) => matchesRiskFilter(sector, filter));
+  const selected = visible.find((sector) => sector.id === selection?.id);
+  const focusSector = (id: string) => setSelection({ id });
 
   return (
-    <Screen padded={false} style={{ gap: 0 }}>
-      {sectorList.length > 0 ? <CityHeadline sectors={sectorList} /> : null}
-      <SectorMap
-        shapes={shapes.data}
-        sectors={sectorList}
-        selection={selection}
-        onSelect={selectOnMap}
-      />
-      <FlatList
-        ref={listRef}
-        data={sectorList}
-        extraData={selection}
-        keyExtractor={(sector) => sector.id}
-        getItemLayout={(_, index) => ({
-          length: SECTOR_ROW_HEIGHT,
-          offset: spacing.md + LIST_HEADER_HEIGHT + rowStep * index,
-          index,
-        })}
-        contentInsetAdjustmentBehavior="automatic"
-        contentContainerStyle={{
-          paddingHorizontal: spacing.sm,
-          paddingVertical: spacing.md,
-          gap: spacing.xs,
-        }}
-        ListHeaderComponent={
-          <View
-            style={{
-              height: LIST_HEADER_HEIGHT,
-              flexDirection: 'row',
-              alignItems: 'center',
-              paddingHorizontal: spacing.sm,
-            }}>
-            <Text variant="subtitle" style={[MEDIUM, { flex: 1 }]}>
-              Priorités
-            </Text>
-            <Text variant="caption" color="textMuted">
-              Sans protection
-            </Text>
-          </View>
-        }
-        ListEmptyComponent={<EmptyState title="Aucun secteur" icon="map-outline" />}
-        renderItem={({ item }) => (
-          <SectorRow
-            sector={item}
-            selected={item.id === selection?.id}
-            onPress={() => toggleRow(item.id)}
-            onOpen={() => openSector(item.id)}
+    <Screen padded={false} edges={[]} style={{ gap: 0, backgroundColor: CITY.background }}>
+      <SectorSheet
+        revealSignal={selection}
+        map={
+          <SectorMap
+            shapes={shapes.data}
+            sectors={visible}
+            selection={selection}
+            onSelect={focusSector}
           />
+        }
+        controls={
+          selected ? (
+            <MapRoundButton
+              icon="close"
+              label="Fermer le secteur"
+              onPress={() => setSelection(null)}
+            />
+          ) : (
+            <RiskFilterButton value={filter} onChange={setFilter} />
+          )
+        }
+        bar={<SelectedSectorPill selected={selected} sectors={visible} />}>
+        {selected ? (
+          <SectorFocus sector={selected} />
+        ) : visible.length > 0 ? (
+          visible.map((sector) => (
+            <SectorRow
+              key={sector.id}
+              sector={sector}
+              selected={false}
+              onPress={() => focusSector(sector.id)}
+            />
+          ))
+        ) : (
+          <EmptyState title="Aucun secteur" icon="map-outline" />
         )}
-      />
+      </SectorSheet>
     </Screen>
   );
 }

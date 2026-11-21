@@ -9,8 +9,8 @@ export type MapSize = { width: number; height: number };
 const FLIGHT_MS = 1200;
 const RECENTER_MS = 700;
 
-// Top of the map hidden by the legend, as a share of its height.
-const LEGEND_SHARE = 0.18;
+// Top of the map hidden by the status bar and filter button, as a share of its height.
+const TOP_OVERLAY_SHARE = 0.18;
 // Extra room around the view and the sector during the zoom-out step.
 const ZOOM_OUT_MARGIN = 1.2;
 
@@ -35,11 +35,11 @@ function viewBounds(region: Region): Bounds {
   };
 }
 
-/** True when the whole sector is on screen and clear of the legend. */
+/** True when the whole sector is on screen and clear of the top overlays. */
 export function isInView(bounds: Bounds, region: Region): boolean {
   const view = viewBounds(region);
   return (
-    bounds.north <= view.north - region.latitudeDelta * LEGEND_SHARE &&
+    bounds.north <= view.north - region.latitudeDelta * TOP_OVERLAY_SHARE &&
     bounds.south >= view.south &&
     bounds.east <= view.east &&
     bounds.west >= view.west

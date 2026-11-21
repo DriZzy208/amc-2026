@@ -2,76 +2,57 @@ import { Pressable, View } from 'react-native';
 
 import { riskLabel, type Sector } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Button, Text } from '@/shared/ui';
+import { Text } from '@/shared/ui';
 
+import { riskTone } from '../cityColors';
 import { formatCount, protectedShare, unprotectedCount } from '../sector';
-import { FIGURE, MEDIUM } from '../textStyles';
-import { ProtectionMeter } from './ProtectionMeter';
-import { RiskDot } from './RiskDot';
+import { FIGURE } from '../textStyles';
 
-// Fixed, so the list can scroll to the neighbourhood selected on the map.
-export const SECTOR_ROW_HEIGHT = 64;
-const PERCENT_WIDTH = 40;
+const SECTOR_ROW_HEIGHT = 80;
 
 type Props = {
   sector: Sector;
   selected: boolean;
   onPress: () => void;
-  onOpen: () => void;
 };
 
-export function SectorRow({ sector, selected, onPress, onOpen }: Props) {
-  const { colors, spacing, radius } = useTheme();
-  const share = protectedShare(sector);
+export function SectorRow({ sector, selected, onPress }: Props) {
+  const { spacing } = useTheme();
+  const tone = riskTone(sector.rainRisk);
   const count = formatCount(unprotectedCount(sector));
+  const percent = Math.round(protectedShare(sector) * 100);
+  const risk = riskLabel(sector.rainRisk);
 
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${sector.name}, risque ${riskLabel(sector.rainRisk)}, ${count} bâtiments sans protection connue`}
+      accessibilityLabel={`${sector.name}, risque ${risk}, ${count} bâtiments sans protection connue`}
       onPress={onPress}
       style={({ pressed }) => ({
         height: SECTOR_ROW_HEIGHT,
         flexDirection: 'row',
         alignItems: 'center',
         gap: spacing.md,
-        paddingHorizontal: spacing.sm,
-        borderRadius: radius.md,
-        backgroundColor: selected || pressed ? colors.surface : 'transparent',
+        paddingHorizontal: spacing.lg,
+        backgroundColor: selected ? tone.blockSelected : pressed ? tone.blockPressed : tone.block,
       })}>
-      <View style={{ flex: 1, gap: spacing.sm }}>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <RiskDot level={sector.rainRisk} />
-          <Text numberOfLines={1} style={[MEDIUM, { flex: 1 }]}>
-            {sector.name}
-          </Text>
-          <Text style={[MEDIUM, FIGURE]}>{count}</Text>
-        </View>
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-          <View style={{ flex: 1 }}>
-            <ProtectionMeter share={share} />
-          </View>
-          <Text
-            variant="caption"
-            color="textMuted"
-            style={[FIGURE, { width: PERCENT_WIDTH, textAlign: 'right' }]}>
-            {Math.round(share * 100)} %
-          </Text>
-        </View>
+      <View style={{ flex: 1 }}>
+        <Text variant="subtitle" numberOfLines={1} style={{ color: tone.ink }}>
+          {sector.name}
+        </Text>
+        <Text variant="caption" numberOfLines={1} style={[FIGURE, { color: tone.ink }]}>
+          {risk} · {percent} % protégés
+        </Text>
       </View>
-      {selected ? (
-        <Button
-          title="Détail"
-          variant="secondary"
-          onPress={onOpen}
-          style={{
-            alignSelf: 'center',
-            paddingHorizontal: spacing.md,
-            paddingVertical: spacing.sm,
-          }}
-        />
-      ) : null}
+      <View style={{ alignItems: 'flex-end' }}>
+        <Text variant="title" style={[FIGURE, { color: tone.ink }]}>
+          {count}
+        </Text>
+        <Text variant="caption" style={{ color: tone.ink }}>
+          à protéger
+        </Text>
+      </View>
     </Pressable>
   );
 }
