@@ -7,8 +7,13 @@ sous licence MIT (Copyright (c) 2020 Dustin Do et contributeurs de Phosphor Icon
 
 ## Polices
 
-Space Grotesk (Florian Karsten) et Inter (Rasmus Andersson), via `@expo-google-fonts`, sous licence
-SIL Open Font License 1.1.
+Space Grotesk (Florian Karsten), Inter (Rasmus Andersson), Montserrat (Julieta Ulanovsky) et
+Lora (Cyreal), via `@expo-google-fonts`, sous licence SIL Open Font License 1.1.
+
+## Icônes Ionicons, Material Community et Feather
+
+Jeux des marques Laval, Longueuil et Québec, via `@expo/vector-icons` (déjà dans l'app) :
+Ionicons (MIT), Material Design Icons communautaires (Apache 2.0) et Feather (MIT).
 
 ## Icônes de la Ville de Montréal
 
