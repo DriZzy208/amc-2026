@@ -23,7 +23,7 @@ const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing, dark } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
-  const { score, levels, lead, leadPending, surfaces } = useBuildingScore(address);
+  const { score, levels, lead, leadPending, surfaces, sites } = useBuildingScore(address);
   const floodCriterion = score?.criteria.find((criterion) => criterion.id === 'flood');
   const { risk } = address;
   const overall = overallRisk(risk);
@@ -44,6 +44,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
         lead={lead}
         leadPending={leadPending}
         surfaces={surfaces}
+        sites={sites}
       />
       <TintedCard color="primary" hexagon={false} style={{ gap: spacing.md }}>
         <WaterLevel level={overall} color="surface" />

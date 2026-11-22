@@ -21,14 +21,23 @@ function keysHash(keys: string[]): number {
   return value;
 }
 
+let addressesHash: number | null = null;
+
+/** Whether a generated data file was built from the current addresses.json. */
+export function matchesAddresses(file: { count: number; keysHash: number }): boolean {
+  if (file.count !== ADDRESSES.length) return false;
+  addressesHash ??= keysHash(ADDRESSES.map((address) => address.key));
+  return addressesHash === file.keysHash;
+}
+
 let positions: Map<AddressKey, number> | null = null;
 
 /** Built on first use. Stays empty if the file no longer matches addresses.json. */
 function hazardPositions(): Map<AddressKey, number> {
   if (positions) return positions;
-  const keys = ADDRESSES.map((address) => address.key);
-  const matches = keys.length === hazards.count && keysHash(keys) === hazards.keysHash;
-  positions = matches ? new Map(keys.map((key, index) => [key, index])) : new Map();
+  positions = matchesAddresses(hazards)
+    ? new Map(ADDRESSES.map((address, index) => [address.key, index]))
+    : new Map();
   return positions;
 }
 

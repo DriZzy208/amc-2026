@@ -11,6 +11,7 @@ import { computeBuildingScore } from './buildingScore';
 import { extraHazards } from './climateHazards';
 import { buildHistory } from './history';
 import { overallRisk } from './riskSummary';
+import { siteFlags } from './siteFlags';
 import type { HistoryEntry } from './types';
 
 const keys = {
@@ -66,6 +67,7 @@ export function useBuildingScore(address: AddressRecord) {
   const surfaces = useSurfaces(address.key);
   const { risk } = address;
   const { storm, drought } = useMemo(() => extraHazards(address.key), [address.key]);
+  const sites = useMemo(() => siteFlags(address.key), [address.key]);
   const heat = risk.heat ?? null;
   // The data script writes 0 when no grid cell was found, and the grid's own rain levels start at 1.
   const flood = risk.rain === 0 ? null : overallRisk(risk);
@@ -79,6 +81,7 @@ export function useBuildingScore(address: AddressRecord) {
     lead: lead.data,
     leadPending: lead.isPending,
     surfaces: surfaces.data,
+    sites,
   };
 }
 

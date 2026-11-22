@@ -7,16 +7,27 @@ import { Card, Text } from '@/shared/ui';
 import type { BuildingScore, CriterionId } from '../buildingScore';
 import type { LeadResult } from '../leadStatus';
 import { formatIsoDate } from '../formatDate';
+import type { QuarryFlag, SiteFlags } from '../siteFlags';
 import { TABULAR } from '../tabular';
 import type { BuildingSurfaces } from '../types';
 
 const NOT_EVALUATED = 'Non évalué';
-const TO_VERIFY = [
-  'Îlots de chaleur et canopée',
-  'Terrains contaminés',
-  'Anciennes carrières et dépôts',
-];
 const NEIGHBOURHOOD = ['Introductions par effraction', 'Collisions'];
+
+// Worded with care: the City's positions are approximate, and an absence from a list proves nothing.
+const QUARRY_TEXT: Record<QuarryFlag, { value: string; detail: string }> = {
+  inside: { value: 'À vérifier', detail: 'Secteur possiblement touché, contour approximatif' },
+  near: { value: 'Site proche', detail: 'À moins de 100 m, position approximative' },
+  none: { value: 'Aucun site proche', detail: 'Aucun site répertorié à moins de 100 m' },
+};
+const notEvaluatedText = { value: NOT_EVALUATED, detail: undefined };
+
+function contaminatedText(listed: boolean | null) {
+  if (listed === null) return notEvaluatedText;
+  return listed
+    ? { value: 'Inscrit', detail: 'Sur la liste officielle, à cette adresse' }
+    : { value: 'Aucune inscription', detail: 'Ne confirme pas l’absence de contamination' };
+}
 
 const LEAD_VALUES: Record<LeadResult['status'], string> = {
   lead: 'Plomb détecté',
@@ -70,14 +81,18 @@ export function ScoreCriteriaCard({
   lead,
   leadPending,
   surfaces,
+  sites,
 }: {
   score: BuildingScore | null;
   levels: Record<'heat' | 'storm' | 'drought', RiskLevel | null>;
   lead: LeadResult | undefined;
   leadPending: boolean;
   surfaces: BuildingSurfaces | undefined;
+  sites: SiteFlags;
 }) {
   const { spacing } = useTheme();
+  const quarry = sites.quarry ? QUARRY_TEXT[sites.quarry] : notEvaluatedText;
+  const contaminated = contaminatedText(sites.contaminated);
 
   const contribution = (id: CriterionId) => {
     const criterion = score?.criteria.find((item) => item.id === id);
@@ -122,9 +137,9 @@ export function ScoreCriteriaCard({
         </Group>
       ) : null}
       <Group title="À vérifier, hors score">
-        {TO_VERIFY.map((label) => (
-          <Row key={label} label={label} value={NOT_EVALUATED} />
-        ))}
+        <Row label="Terrains contaminés" {...contaminated} />
+        <Row label="Anciennes carrières et dépôts" {...quarry} />
+        <Row label="Îlots de chaleur et canopée" value={NOT_EVALUATED} />
       </Group>
       <Group title="Contexte du quartier, hors score">
         {NEIGHBOURHOOD.map((label) => (
