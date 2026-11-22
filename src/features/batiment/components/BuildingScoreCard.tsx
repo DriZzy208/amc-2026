@@ -26,7 +26,14 @@ function explanation(score: BuildingScore | null) {
 }
 
 /** The headline of the sheet, straight on the page: overall score on a gauge, the explanation behind a help button. */
-export function BuildingScoreCard({ score }: { score: BuildingScore | null }) {
+export function BuildingScoreCard({
+  score,
+  ready = true,
+}: {
+  score: BuildingScore | null;
+  /** False while the sheet's data is still loading: the gauge waits to fill once. */
+  ready?: boolean;
+}) {
   const { spacing } = useTheme();
 
   return (
@@ -54,6 +61,7 @@ export function BuildingScoreCard({ score }: { score: BuildingScore | null }) {
             high={Math.round(score.high)}
             label={levelText(score)}
             ink="text"
+            ready={ready}
           />
         </>
       ) : (

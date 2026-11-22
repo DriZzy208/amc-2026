@@ -1,11 +1,12 @@
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { View } from 'react-native';
 
-import { useAddress } from '@/features/batiment';
+import { buildingType, useAddress, useBuilding } from '@/features/batiment';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Button, EmptyState, ErrorState, Icon, LoadingState, Screen, Text } from '@/shared/ui';
+import { Button, EmptyState, ErrorState, LoadingState, Screen } from '@/shared/ui';
 
+import { buildingKind, FicheScene } from '../components/FicheScene';
 import { ResilienceCard } from '../components/ResilienceCard';
 import { useHome } from '../hooks';
 
@@ -32,8 +33,11 @@ export function CarnetScreen() {
 }
 
 function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
-  const { colors, spacing, radius } = useTheme();
+  const { spacing } = useTheme();
   const address = useAddress(addressKey);
+  // The drawing waits for nothing: an unknown type draws an apartment building.
+  const building = useBuilding(addressKey).data;
+  const kind = buildingKind(building ? buildingType(building.usage, building.units) : null);
 
   if (address.isPending) return <LoadingState />;
   if (address.error) return <ErrorState error={address.error} onRetry={address.refetch} />;
@@ -43,43 +47,11 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
   return (
     <Screen scroll>
       <View style={{ gap: spacing.md }}>
-        <Text variant="title">
-          {address.data.civic} {address.data.street}
-        </Text>
-        <Pressable
-          accessibilityRole="button"
-          accessibilityLabel="Voir ma fiche"
-          onPress={() => router.push({ pathname: '/batiment/[key]', params })}
-          style={({ pressed }) => ({
-            flexDirection: 'row',
-            alignItems: 'center',
-            alignSelf: 'stretch',
-            gap: spacing.md,
-            padding: spacing.lg,
-            marginBottom: spacing.sm,
-            borderRadius: radius.lg,
-            borderWidth: StyleSheet.hairlineWidth * 2,
-            borderColor: colors.primary,
-            backgroundColor: colors.primarySoft,
-            opacity: pressed ? 0.85 : 1,
-            transform: [{ scale: pressed ? 0.99 : 1 }],
-          })}>
-          <View
-            style={{
-              width: spacing.xxl + spacing.lg,
-              height: spacing.xxl + spacing.lg,
-              borderRadius: radius.md,
-              backgroundColor: colors.background,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}>
-            <Icon name="home" color="primary" size={spacing.xl} />
-          </View>
-          <Text variant="subtitle" style={{ flex: 1 }}>
-            Voir ma fiche
-          </Text>
-          <Icon name="chevron-right" color="primary" size={spacing.xl} />
-        </Pressable>
+        <FicheScene
+          title={`${address.data.civic} ${address.data.street}`}
+          kind={kind}
+          onEnter={() => router.push({ pathname: '/batiment/[key]', params })}
+        />
         <ResilienceCard addressKey={addressKey} />
       </View>
     </Screen>
