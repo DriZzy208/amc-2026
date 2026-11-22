@@ -3,6 +3,9 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+
+import { useTheme } from '@/shared/theme';
 import { ErrorState, LoadingState, Screen } from '@/shared/ui';
 
 import { CITY } from '../cityColors';
@@ -28,12 +31,17 @@ import { CAMERA_MS } from '../mapCamera';
 const LOCK_SAFETY_MS = 200;
 
 export function CityMapScreen() {
+  const { spacing } = useTheme();
+  const insets = useSafeAreaInsets();
   const sectors = useSectors();
   const shapes = useSectorShapes();
   const stats = useSectorStats();
   const helpSeen = useHelpSeen();
   const markHelpSeen = useMarkHelpSeen();
   const [helpOpen, setHelpOpen] = useState(false);
+  // A new key on each tap mounts a fresh sheet: a sheet swiped away natively can leave React
+  // believing it is still open, and setting `visible` to true again would then show nothing.
+  const [helpKey, setHelpKey] = useState(0);
   const [focused, setFocused] = useState(false);
   const [selection, setSelection] = useState<{ id: string } | null>(null);
   const [criterion, setCriterion] = useState<Criterion>('flood');
@@ -108,10 +116,15 @@ export function CityMapScreen() {
           />
         )}
         controls={
+          // Not just under the status bar: on iOS 27 devices that strip takes the touches.
           <MapRoundButton
             icon="help"
             label="Comprendre cette carte"
-            onPress={() => setHelpOpen(true)}
+            placement={{ top: insets.top + spacing.xxl, right: spacing.lg }}
+            onPress={() => {
+              setHelpKey((key) => key + 1);
+              setHelpOpen(true);
+            }}
           />
         }
         bar={
@@ -146,7 +159,7 @@ export function CityMapScreen() {
           )
         }
       </SectorSheet>
-      <HelpSheet visible={showHelp} onClose={closeHelp} />
+      {showHelp ? <HelpSheet key={helpKey} visible onClose={closeHelp} /> : null}
       {/* Above the map, the panel and the buttons while the camera moves. */}
       {locked ? (
         <View
