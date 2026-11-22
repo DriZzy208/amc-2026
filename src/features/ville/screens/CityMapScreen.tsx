@@ -6,26 +6,36 @@ import { StyleSheet, View } from 'react-native';
 import { ErrorState, LoadingState, Screen } from '@/shared/ui';
 
 import { CITY } from '../cityColors';
+import { HelpSheet } from '../components/HelpSheet';
 import { MapRoundButton } from '../components/MapRoundButton';
 import { NoSectors } from '../components/NoSectors';
-import { RiskFilterButton } from '../components/RiskFilterButton';
 import { SectorFocus } from '../components/SectorFocus';
 import { SectorMap } from '../components/SectorMap';
 import { SectorRow } from '../components/SectorRow';
 import { SectorSheet } from '../components/SectorSheet';
 import { SelectedSectorPill } from '../components/SelectedSectorPill';
-import { usePrioritySectors, useSectorShapes } from '../hooks';
+import { shownSectors, type Criterion } from '../criteria';
+import {
+  useHelpSeen,
+  useMarkHelpSeen,
+  useSectors,
+  useSectorShapes,
+  useSectorStats,
+} from '../hooks';
 import { CAMERA_MS } from '../mapCamera';
-import { matchesRiskFilter, type RiskFilter } from '../sector';
 
 // Releases the screen even if the map never reports the end of its move.
 const LOCK_SAFETY_MS = 200;
 
 export function CityMapScreen() {
-  const sectors = usePrioritySectors();
+  const sectors = useSectors();
   const shapes = useSectorShapes();
+  const stats = useSectorStats();
+  const helpSeen = useHelpSeen();
+  const markHelpSeen = useMarkHelpSeen();
+  const [helpOpen, setHelpOpen] = useState(false);
   const [selection, setSelection] = useState<{ id: string } | null>(null);
-  const [filter, setFilter] = useState<RiskFilter>('all');
+  const [criterion, setCriterion] = useState<Criterion>('flood');
   const [locked, setLocked] = useState(false);
   const lockedRef = useRef(false);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -45,11 +55,19 @@ export function CityMapScreen() {
     }, []),
   );
 
-  if (sectors.isPending || shapes.isPending) return <LoadingState />;
+  if (sectors.isPending || shapes.isPending || stats.isPending) return <LoadingState />;
   if (sectors.error) return <ErrorState error={sectors.error} onRetry={sectors.refetch} />;
   if (shapes.error) return <ErrorState error={shapes.error} onRetry={shapes.refetch} />;
+  if (stats.error) return <ErrorState error={stats.error} onRetry={stats.refetch} />;
 
-  const visible = sectors.data.filter((sector) => matchesRiskFilter(sector, filter));
+  const visible = shownSectors(sectors.data, stats.data, criterion, 'all');
+  // First visit: the explanation opens by itself, once.
+  const showHelp = helpOpen || helpSeen.data === false;
+
+  function closeHelp() {
+    setHelpOpen(false);
+    if (helpSeen.data === false) markHelpSeen.mutate();
+  }
   const selected = visible.find((sector) => sector.id === selection?.id);
 
   function unlock() {
@@ -84,20 +102,29 @@ export function CityMapScreen() {
           />
         )}
         controls={
-          selected ? (
-            <MapRoundButton
-              icon="close"
-              label="Fermer le secteur"
-              onPress={() => animateTo(null)}
-            />
-          ) : (
-            <RiskFilterButton value={filter} onChange={setFilter} />
-          )
+          <MapRoundButton
+            icon="help"
+            label="Comprendre cette carte"
+            onPress={() => setHelpOpen(true)}
+          />
         }
-        bar={<SelectedSectorPill selected={selected} sectors={visible} />}>
+        bar={
+          <SelectedSectorPill
+            selected={selected}
+            criterion={criterion}
+            onCriterionChange={setCriterion}
+            onClose={() => animateTo(null)}
+          />
+        }>
         {(firstBlockInset) =>
           selected ? (
-            <SectorFocus sector={selected} topExtension={firstBlockInset} />
+            <SectorFocus
+              sector={selected}
+              criterion={criterion}
+              rank={visible.indexOf(selected) + 1}
+              total={visible.length}
+              topExtension={firstBlockInset}
+            />
           ) : visible.length > 0 ? (
             visible.map((sector, index) => (
               <SectorRow
@@ -113,6 +140,7 @@ export function CityMapScreen() {
           )
         }
       </SectorSheet>
+      <HelpSheet visible={showHelp} onClose={closeHelp} />
       {/* Above the map, the panel and the buttons while the camera moves. */}
       {locked ? (
         <View

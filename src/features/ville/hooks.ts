@@ -1,12 +1,21 @@
-import { useQuery } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import { getSector, getSectorShapes, listSectors } from './api';
+import {
+  getSector,
+  getSectorShapes,
+  getSectorStats,
+  hasSeenHelp,
+  listSectors,
+  markHelpSeen,
+} from './api';
 import { byPriority } from './sector';
 
 const keys = {
   sectors: ['ville', 'sectors'] as const,
   sector: (id: string) => ['ville', 'sectors', id] as const,
   shapes: ['ville', 'shapes'] as const,
+  stats: ['ville', 'stats'] as const,
+  helpSeen: ['ville', 'helpSeen'] as const,
 };
 
 export function useSectors() {
@@ -24,4 +33,20 @@ export function useSector(id: string) {
 
 export function useSectorShapes() {
   return useQuery({ queryKey: keys.shapes, queryFn: getSectorShapes });
+}
+
+export function useSectorStats() {
+  return useQuery({ queryKey: keys.stats, queryFn: getSectorStats, staleTime: Infinity });
+}
+
+export function useHelpSeen() {
+  return useQuery({ queryKey: keys.helpSeen, queryFn: hasSeenHelp, staleTime: Infinity });
+}
+
+export function useMarkHelpSeen() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: markHelpSeen,
+    onSuccess: () => queryClient.setQueryData(keys.helpSeen, true),
+  });
 }

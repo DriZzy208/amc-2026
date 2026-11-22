@@ -4,6 +4,7 @@ import { CalendarBlankIcon as CalendarBlank } from 'phosphor-react-native/src/ic
 import { CameraIcon as Camera } from 'phosphor-react-native/src/icons/Camera';
 import { CaretLeftIcon as CaretLeft } from 'phosphor-react-native/src/icons/CaretLeft';
 import { CaretRightIcon as CaretRight } from 'phosphor-react-native/src/icons/CaretRight';
+import { QuestionMarkIcon as QuestionMark } from 'phosphor-react-native/src/icons/QuestionMark';
 import { CheckIcon as Check } from 'phosphor-react-native/src/icons/Check';
 import { CheckSquareIcon as CheckSquare } from 'phosphor-react-native/src/icons/CheckSquare';
 import { ClockCounterClockwiseIcon as ClockCounterClockwise } from 'phosphor-react-native/src/icons/ClockCounterClockwise';
@@ -58,6 +59,7 @@ export const PHOSPHOR_ICONS: Record<IconName, PhosphorIcon> = {
   verified: SealCheck,
   warning: Warning,
   info: Info,
+  help: QuestionMark,
   'chevron-right': CaretRight,
   'chevron-left': CaretLeft,
   close: X,
