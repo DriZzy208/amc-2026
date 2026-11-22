@@ -34,6 +34,7 @@ from scipy.signal import oaconvolve
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_site_flags as site_flags  # noqa: E402
+from build_citywide import LINKED  # noqa: E402
 from build_data import to_address_key  # noqa: E402
 from build_hazards import ADDRESSES, MAX_CELL_DISTANCE_M  # noqa: E402
 from build_local_context import (  # noqa: E402
@@ -68,6 +69,7 @@ def load_records() -> tuple[list[dict], list[str]]:
     """Every address of the shards, in shard order, with the same key as src/shared/data/citywide.ts."""
     index = json.loads((CITYWIDE / "index.json").read_text(encoding="utf-8"))
     ambiguous = set(index["ambiguous"])
+    linked_ambiguous = set(index.get("linkedAmbiguous", []))
     records = []
     borough_ids = [b["id"] for b in index["boroughs"]]
     for borough in borough_ids:
@@ -78,7 +80,7 @@ def load_records() -> tuple[list[dict], list[str]]:
             bare = to_address_key(civic, street)
             records.append(
                 {
-                    "key": f"{bare}|{borough}" if bare in ambiguous else bare,
+                    "key": f"{bare}|{borough}" if bare in (linked_ambiguous if borough in LINKED else ambiguous) else bare,
                     "civic": civic,
                     "street": street,
                     "borough": borough,
@@ -134,8 +136,8 @@ def canopy_percent(points: gpd.GeoDataFrame, path: Path) -> np.ndarray:
 
 def city_quartiers(path: Path) -> gpd.GeoDataFrame:
     frame = gpd.read_file(path)
-    frame = frame[frame["nom_arr"].notna()].copy()
-    frame["borough"] = frame["nom_arr"].map(slug)
+    frame = frame.copy()
+    frame["borough"] = frame["nom_arr"].fillna(frame["nom_mun"]).map(slug)
     frame["name"] = frame["nom_qr"]
     return frame[["name", "borough", "geometry"]].to_crs(GRID_CRS).reset_index(drop=True)
 
@@ -183,9 +185,14 @@ def quartier_stats(records: list[dict], points, assigned: pd.Series, quartiers, 
 def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--downloads", type=Path, default=Path.home() / "Downloads")
-    downloads = parser.parse_args().downloads.expanduser()
+    parser.add_argument("--rebuild", action="store_true", help="also rewrite existing context files")
+    args = parser.parse_args()
+    downloads = args.downloads.expanduser()
 
     records, borough_ids = load_records()
+    # The canopy grid depends on the area processed: existing files are kept unless asked otherwise.
+    targets = [b for b in borough_ids if args.rebuild or not (OUT / f"{b}.json").exists()]
+    records = [r for r in records if r["borough"] in targets]
     points = address_points(records)
     print(f"{len(records)} adresses", flush=True)
 
@@ -222,7 +229,7 @@ def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
     assigned_values = assigned.to_numpy()
     start = 0
-    for borough in borough_ids:
+    for borough in targets:
         end = start
         while end < len(records) and records[end]["borough"] == borough:
             end += 1
@@ -236,6 +243,9 @@ def main() -> None:
             marks.append(chr(ord("a") + local[int(value)]))
         flags = []
         for record in records[start:end]:
+            if borough in LINKED:
+                flags.append("?")  # The City's two lists do not cover the linked cities.
+                continue
             quarry = 2 if record["key"] in inside_set else 1 if record["key"] in near_set else 0
             flags.append(str(quarry + (3 if record["key"] in listed else 0)))
         body = {

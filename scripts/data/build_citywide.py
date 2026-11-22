@@ -1,4 +1,4 @@
-"""Builds compact address files for the 16 boroughs that addresses.json does not cover.
+"""Builds compact address files for the 16 boroughs and 14 linked cities outside addresses.json.
 
 addresses.json stays untouched: hazards, siteFlags and localContext depend on its exact order.
 The sources are files downloaded by hand from donnees.montreal.ca (CC-BY, Ville de Montréal):
@@ -32,6 +32,11 @@ SHARDS_TS = ROOT / "src" / "shared" / "data" / "citywideShards.ts"
 # Official names whose id differs from a plain slug, to keep the ids of addresses.json.
 ID_OVERRIDES = {"Le Plateau-Mont-Royal": "plateau-mont-royal"}
 COVERED = {"ahuntsic-cartierville", "plateau-mont-royal", "saint-leonard"}
+# Independent cities of the island: the City of Montréal's permits and programs do not apply there.
+LINKED = {
+    "baie-d-urfe", "beaconsfield", "cote-saint-luc", "dollard-des-ormeaux", "dorval", "hampstead", "kirkland",
+    "mont-royal", "montreal-est", "montreal-ouest", "pointe-claire", "sainte-anne-de-bellevue", "senneville", "westmount",
+}  # fmt: skip
 NO_HEAT = 6  # value of the heat digit when the grid has no heat level
 
 
@@ -42,9 +47,10 @@ def slug(name: str) -> str:
 
 def load_points(downloads: Path) -> tuple[gpd.GeoDataFrame, dict[str, str]]:
     quartiers = gpd.read_file(downloads / "quartierreferencehabitation.geojson")
-    quartiers = quartiers[quartiers["nom_arr"].notna()].copy()
-    quartiers["borough"] = quartiers["nom_arr"].map(slug)
-    names = dict(zip(quartiers["borough"], quartiers["nom_arr"]))
+    quartiers = quartiers.copy()
+    quartiers["area"] = quartiers["nom_arr"].fillna(quartiers["nom_mun"])
+    quartiers["borough"] = quartiers["area"].map(slug)
+    names = dict(zip(quartiers["borough"], quartiers["area"]))
     frame = pd.read_csv(downloads / "adresses.csv", dtype=str, keep_default_na=False, encoding="utf-8-sig")
     lat, lng = pd.to_numeric(frame["LATITUDE"], errors="coerce"), pd.to_numeric(frame["LONGITUDE"], errors="coerce")
     valid = lat.notna() & lng.notna()
@@ -105,8 +111,12 @@ def main() -> None:
     downloads = parser.parse_args().downloads.expanduser()
 
     points, names = load_points(downloads)
-    per_key = points.groupby("key")["borough"].nunique()
+    is_linked = points["borough"].isin(LINKED)
+    # Keys of Montréal stay as they are. A linked city's key shared with anywhere else gets its city appended.
+    per_key = points[~is_linked].groupby("key")["borough"].nunique()
     ambiguous = sorted(per_key[per_key > 1].index)
+    everywhere = points.groupby("key")["borough"].nunique()
+    linked_ambiguous = sorted(set(everywhere[everywhere > 1].index) & set(points.loc[is_linked, "key"]))
     new = join_risk(points[~points["borough"].isin(COVERED)].copy(), downloads)
 
     # Ranges of addresses.json, by position: that file keeps its exact content and order.
@@ -124,7 +134,8 @@ def main() -> None:
     streets: dict[str, list[int]] = {}
     for street, borough in sorted(set(zip(new["street"], new["borough"]))):
         streets.setdefault(street, []).append(position[borough])
-    index = {"boroughs": boroughs, "streets": [[s, *b] for s, b in streets.items()], "ambiguous": ambiguous}
+    index = {"boroughs": boroughs, "streets": [[s, *b] for s, b in streets.items()], "ambiguous": ambiguous,
+             "linkedAmbiguous": linked_ambiguous}
     (OUT / "index.json").write_text(json.dumps(index, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 
     lines = [
@@ -137,7 +148,7 @@ def main() -> None:
     SHARDS_TS.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
     size = sum(p.stat().st_size for p in OUT.glob("*.json"))
-    print(json.dumps({"new_addresses": len(new), "boroughs": len(boroughs), "ambiguous_keys": len(ambiguous),
+    print(json.dumps({"new_addresses": len(new), "boroughs": len(boroughs), "ambiguous_keys": len(ambiguous), "linked_ambiguous_keys": len(linked_ambiguous),
                       "streets": len(streets), "total_mb": round(size / 1e6, 2),
                       "index_mb": round((OUT / "index.json").stat().st_size / 1e6, 2),
                       "ids": [b["id"] for b in boroughs]}, ensure_ascii=False))

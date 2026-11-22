@@ -1,4 +1,4 @@
-"""Builds assets/data/citywide/sectors.json: the 63 quartiers that sectors.json does not cover.
+"""Builds assets/data/citywide/sectors.json: the 63 quartiers and 14 linked cities outside sectors.json.
 
 Same rules as build_data.py and src/features/ville/sectorStats.ts, computed ahead of time so the
 Ville tab never has to load every address. sectors.json and quartiers.json stay untouched. Makes no
@@ -23,6 +23,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import build_quartiers  # noqa: E402
+from build_citywide import LINKED  # noqa: E402
 from build_data import AT_RISK, parse_permit_location, to_address_key  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -168,12 +169,14 @@ def main() -> None:
 
     source_path = downloads / "quartierreferencehabitation.geojson"
     source = json.loads(source_path.read_text(encoding="utf-8"))
-    features = [f for f in source["features"] if f["properties"].get("nom_arr")]
+    features = source["features"]
+    for feature in features:
+        feature["properties"]["nom_arr"] = feature["properties"].get("nom_arr") or feature["properties"]["nom_mun"]
     build_quartiers.BOROUGHS.update({f["properties"]["nom_arr"]: slug(f["properties"]["nom_arr"]) for f in features})
     quartiers = sorted((build_quartiers.to_quartier(f) for f in features), key=lambda q: q["id"])
 
     polygons = gpd.read_file(source_path)
-    polygons = polygons[polygons["nom_arr"].notna()].copy()
+    polygons = polygons.copy()
     polygons["sector"] = "qr-" + polygons["no_qr"].astype(str)
     polygons = polygons[["sector", "geometry"]].to_crs("EPSG:4326")
 
@@ -195,7 +198,8 @@ def main() -> None:
             "borough": quartier["borough"],
             "rainRisk": int(inside["rain"].mode().iloc[0]) if len(inside) else 0,
             "buildingsAtRisk": int((inside["rain"] >= AT_RISK).sum()),
-            "buildingsProtected": int(protected.get(quartier["id"], 0)),
+            # The permits dataset stops at the City's limits: the app shows "non disponible" for linked cities.
+            "buildingsProtected": 0 if quartier["borough"] in LINKED else int(protected.get(quartier["id"], 0)),
             "pastFloodCalls": int(calls.get(quartier["id"], 0)),
             "rings": quartier["rings"],
             "stats": stats[quartier["id"]],
