@@ -11,8 +11,8 @@ const RISE_MS = 1200;
 const RISE_DELAY_MS = 450;
 // Two waves out of step, drifting at different speeds, give the water some depth.
 const LAYERS = [
-  { phase: 0, opacity: 0.18, driftMs: 9000 },
-  { phase: Math.PI, opacity: 0.28, driftMs: 6000 },
+  { phase: 0, opacity: 0.08, driftMs: 9000 },
+  { phase: Math.PI, opacity: 0.12, driftMs: 6000 },
 ];
 
 /**

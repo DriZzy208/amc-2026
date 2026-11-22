@@ -47,12 +47,19 @@ function roundedHexagon(cx: number, cy: number, r: number): string {
   );
 }
 
-/** Card filled with one color, lighter in the top right corner, with a hexagon and an optional icon there. */
+/**
+ * Card with a white hexagon and an optional icon in the top right corner.
+ * Solid: the color, lit with white from that corner. Soft: a white card the color spreads into from that corner.
+ */
 export function TintedCard({
   color,
   icon,
   iconColor,
   hexagon = true,
+  soft = false,
+  wash = false,
+  tint,
+  lightFrom = 'right',
   style,
   children,
 }: {
@@ -60,12 +67,19 @@ export function TintedCard({
   icon?: IconName;
   iconColor?: ColorName;
   hexagon?: boolean;
+  soft?: boolean;
+  /** Light or color spreading from the top right corner. */
+  wash?: boolean;
+  /** Light card: white tinted with the color at this opacity, instead of the full color. */
+  tint?: number;
+  /** Top corner the light or color comes from. */
+  lightFrom?: 'left' | 'right';
   style?: ViewStyle;
   children: React.ReactNode;
 }) {
   const { colors, spacing, radius } = useTheme();
-  const gradientId = useId();
   const shadowId = useId();
+  const washId = useId();
   const [width, setWidth] = useState(0);
 
   return (
@@ -75,17 +89,24 @@ export function TintedCard({
         {
           gap: spacing.xs,
           padding: spacing.lg,
-          borderRadius: radius.lg,
-          backgroundColor: colors[color],
+          borderRadius: radius.md,
+          backgroundColor: soft || tint !== undefined ? colors.surface : colors[color],
+          borderWidth: soft ? StyleSheet.hairlineWidth : 0,
+          borderColor: colors.border,
           overflow: 'hidden',
         },
         style,
       ]}>
       <Svg style={StyleSheet.absoluteFill}>
         <Defs>
-          <RadialGradient id={gradientId} cx="100%" cy="0%" r="90%">
-            <Stop offset="0" stopColor={colors.background} stopOpacity={0.35} />
-            <Stop offset="1" stopColor={colors.background} stopOpacity={0} />
+          <RadialGradient
+            id={washId}
+            cx={lightFrom === 'left' ? '15%' : '85%'}
+            cy="0%"
+            rx="75%"
+            ry="90%">
+            <Stop offset="0" stopColor={soft ? colors[color] : colors.surface} stopOpacity={0.35} />
+            <Stop offset="1" stopColor={soft ? colors[color] : colors.surface} stopOpacity={0} />
           </RadialGradient>
           {/* Soft drop shadow under the hexagon. */}
           <Filter id={shadowId} x="-50%" y="-50%" width="200%" height="200%">
@@ -99,12 +120,15 @@ export function TintedCard({
             </FeMerge>
           </Filter>
         </Defs>
-        <Rect width="100%" height="100%" fill={`url(#${gradientId})`} />
+        {tint !== undefined ? (
+          <Rect width="100%" height="100%" fill={colors[color]} fillOpacity={tint} />
+        ) : null}
+        {wash ? <Rect width="100%" height="100%" fill={`url(#${washId})`} /> : null}
         {hexagon && width > 0 ? (
           <Path
             d={roundedHexagon(width - HEX_INSET, HEX_INSET, HEX_RADIUS)}
-            fill={colors.background}
-            fillOpacity={0.7}
+            fill={soft ? colors.surface : colors.background}
+            fillOpacity={soft ? 1 : 0.7}
             filter={`url(#${shadowId})`}
           />
         ) : null}
