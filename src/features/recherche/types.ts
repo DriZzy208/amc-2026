@@ -1,7 +1,2 @@
-import type { BoroughId } from '@/shared/domain';
-
-export const BOROUGH_NAMES: Record<BoroughId, string> = {
-  'ahuntsic-cartierville': 'Ahuntsic-Cartierville',
-  'plateau-mont-royal': 'Plateau-Mont-Royal',
-  'saint-leonard': 'Saint-Léonard',
-};
+// Borough names live in the shared domain, so the search and the City tab never drift apart.
+export { BOROUGH_NAMES } from '@/shared/domain';

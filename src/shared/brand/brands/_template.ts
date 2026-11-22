@@ -8,7 +8,7 @@ import type { Brand } from '../types';
 // See docs/BRANDING.md.
 export const template: Brand = {
   id: 'TODO', // same as the file name and the registry key, e.g. 'laval'
-  appName: 'Carnet Maison', // TODO: name under the icon on the phone
+  appName: 'InfoImmo', // TODO: name under the icon on the phone
   cityName: 'TODO', // e.g. 'Laval'
   tagline: 'TODO', // one short sentence
   colors: {
@@ -28,12 +28,13 @@ export const template: Brand = {
       onPrimary: '#000000',
     },
   },
-  // TODO: {} keeps the system font. Space Grotesk and Inter are already bundled:
+  // TODO: {} keeps the system font. Space Grotesk, Inter, Montserrat and Lora are already bundled:
   // { regular: 'SpaceGrotesk_400Regular', medium: 'SpaceGrotesk_500Medium', semibold: 'SpaceGrotesk_600SemiBold', bold: 'SpaceGrotesk_700Bold' }
   // { regular: 'Inter_400Regular', medium: 'Inter_500Medium', semibold: 'Inter_600SemiBold', bold: 'Inter_700Bold' }
   // Another font: add its files in shared/brand/fonts.ts first.
   font: {},
-  icons: { set: 'phosphor' }, // TODO: 'phosphor', 'ionicons', or 'city' (the City of Montréal's icons)
+  // TODO: 'phosphor', 'ionicons', 'material', 'feather', or 'city' (the City of Montréal's icons)
+  icons: { set: 'phosphor' },
   copy: {
     welcomeTitle: 'TODO', // 2 sentences max
     welcomeBody: 'TODO', // 2 sentences max

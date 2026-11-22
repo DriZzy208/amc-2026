@@ -8,23 +8,19 @@ import {
   listSectors,
   markHelpSeen,
 } from './api';
-import { byPriority } from './sector';
 
 const keys = {
   sectors: ['ville', 'sectors'] as const,
   sector: (id: string) => ['ville', 'sectors', id] as const,
   shapes: ['ville', 'shapes'] as const,
-  stats: ['ville', 'stats'] as const,
+  // Bump the version when SectorStats changes shape: the stats are cached for good, and an old
+  // cached shape would hide every sector until the app restarts.
+  stats: ['ville', 'stats', 2] as const,
   helpSeen: ['ville', 'helpSeen'] as const,
 };
 
 export function useSectors() {
   return useQuery({ queryKey: keys.sectors, queryFn: listSectors });
-}
-
-/** Same cache entry as useSectors, sorted by unprotected buildings (most first). */
-export function usePrioritySectors() {
-  return useQuery({ queryKey: keys.sectors, queryFn: listSectors, select: byPriority });
 }
 
 export function useSector(id: string) {

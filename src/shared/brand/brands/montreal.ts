@@ -6,7 +6,7 @@ import type { Brand } from '../types';
 // No City logo or coat of arms: the app is not an official City app.
 export const montreal: Brand = {
   id: 'montreal',
-  appName: 'Carnet Maison',
+  appName: 'InfoImmo',
   cityName: 'Montréal',
   tagline: 'Connais ta maison. Protège-la.',
   colors: {

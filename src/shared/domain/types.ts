@@ -1,16 +1,43 @@
 // Domain types shared by every feature.
 // Frozen after the architecture merge: a change here goes through a small PR announced to the whole team.
 
+import type { LinkedCityId } from './linkedCities';
+
 export type BoroughId = 'ahuntsic-cartierville' | 'plateau-mont-royal' | 'saint-leonard';
 
-/** Stable join key across all datasets: "<civic>|<normalized street>", e.g. "3767|rue de mentana". */
+/** Every borough or linked city an address or a sector can be in. */
+export type CityBoroughId =
+  | BoroughId
+  | 'anjou'
+  | 'cote-des-neiges-notre-dame-de-grace'
+  | 'l-ile-bizard-sainte-genevieve'
+  | 'lachine'
+  | 'lasalle'
+  | 'le-sud-ouest'
+  | 'mercier-hochelaga-maisonneuve'
+  | 'montreal-nord'
+  | 'outremont'
+  | 'pierrefonds-roxboro'
+  | 'riviere-des-prairies-pointe-aux-trembles'
+  | 'rosemont-la-petite-patrie'
+  | 'saint-laurent'
+  | 'verdun'
+  | 'ville-marie'
+  | 'villeray-saint-michel-parc-extension'
+  | LinkedCityId;
+
+/**
+ * Stable join key across all datasets: "<civic>|<normalized street>", e.g. "3767|rue de mentana".
+ * Outside the 3 original boroughs, a key shared by several boroughs ends with "|<borough>".
+ */
 export type AddressKey = string;
 
 export type Address = {
   key: AddressKey;
   civic: string; // "3767" (first civic of a range)
+  civicEnd?: string; // "3771", last civic when the building has a range
   street: string; // display form: "rue de Mentana"
-  borough: BoroughId;
+  borough: CityBoroughId;
   lat: number;
   lng: number;
 };
@@ -87,7 +114,7 @@ export type Action = {
 export type Sector = {
   id: string;
   name: string;
-  borough: BoroughId;
+  borough: CityBoroughId;
   rainRisk: RiskLevel; // dominant level
   buildingsAtRisk: number;
   buildingsProtected: number; // permit or declared backflow valve

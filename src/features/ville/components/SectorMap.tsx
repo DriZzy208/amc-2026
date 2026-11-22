@@ -27,12 +27,12 @@ function borderForZoom(longitudeDelta: number) {
   return BORDER_NEAR;
 }
 
-// Centered on the three boroughs covered by the data.
+// The whole island; frameSectors() then fits it between the status bar and the panel.
 const MONTREAL_REGION = {
-  latitude: 45.56,
-  longitude: -73.62,
-  latitudeDelta: 0.12,
-  longitudeDelta: 0.12,
+  latitude: 45.555,
+  longitude: -73.725,
+  latitudeDelta: 0.32,
+  longitudeDelta: 0.52,
 };
 
 /** Frames sectors between the status bar, the filter button and the panel at rest. */

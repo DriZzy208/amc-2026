@@ -29,6 +29,10 @@ function waterPath(width: number, height: number, top: number, phase: number): s
   return `${points.join(' ')} L ${2 * width} ${height} L 0 ${height} Z`;
 }
 
+// Share of the card the water fills at each level. 5/5 stays below the top so the waves stay in
+// sight; 4/5 sits close to it, so Élevé already looks high.
+const FILL: Record<RiskLevel, number> = { 0: 0, 1: 0.18, 2: 0.36, 3: 0.54, 4: 0.76, 5: 0.85 };
+
 /** One wave layer drifting sideways forever. */
 function Wave({
   width,
@@ -82,13 +86,13 @@ function Wave({
 
 /**
  * Semi-transparent water behind the risk card's content: it rises on mount to the share of the card
- * that matches the level (none at 0, the full card at 5), then its waves keep drifting.
+ * that matches the level (none at 0, most of the card at 5), then its waves keep drifting.
  */
 export function WaterLevel({ level, color }: { level: RiskLevel; color: ColorName }) {
   const { colors } = useTheme();
   const [size, setSize] = useState({ width: 0, height: 0 });
   const [rise] = useState(() => new Animated.Value(0));
-  const waterHeight = (size.height * level) / 5;
+  const waterHeight = size.height * FILL[level];
 
   // Start only once the card is measured: before that the water has no height to rise to.
   const measured = size.height > 0;

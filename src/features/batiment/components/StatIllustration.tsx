@@ -5,7 +5,7 @@ import type { ActionId } from '@/shared/domain';
 import { useTheme, type ColorName } from '@/shared/theme';
 
 /** Shaded isometric drawings for the building's key figures, in white on the card's color. */
-export type StatIllustrationName = 'crane' | 'building' | 'house' | 'paper';
+export type StatIllustrationName = 'crane' | 'building' | 'house' | 'paper' | 'land' | 'footprint';
 type IllustrationName = StatIllustrationName | ActionId;
 
 type Point = [number, number, number];
@@ -259,6 +259,65 @@ function pipe(x0: number, x1: number, y: number, z: number, radius: number): Sha
   ];
 }
 
+function land(): Shape[] {
+  // A plot of ground with a corner stake at each end of the front edges.
+  const stake = (x: number, y: number) => box(x - 0.08, x + 0.08, y - 0.08, y + 0.08, 0.2, 0.9);
+  return [
+    shadow(-0.1, 3.3, -0.1, 3.3),
+    ...box(0, 3, 0, 3, 0, 0.2),
+    onLeft(3, 0.2, 2.8, 0.06, 0.12),
+    onRight(3, 0.2, 2.8, 0.06, 0.12),
+    ...stake(0.15, 0.15),
+    ...stake(2.85, 0.15),
+    ...stake(0.15, 2.85),
+    ...stake(2.85, 2.85),
+  ];
+}
+
+function footprint(): Shape[] {
+  // A floor plan: slab, the two back walls and one inner wall, low so the rooms show.
+  const wall = 0.12;
+  const height = 0.8;
+  return [
+    shadow(-0.1, 3.1, -0.1, 3.1),
+    ...box(0, 2.8, 0, 2.8, 0, 0.15),
+    ...box(0, 2.8, 0, wall, 0.15, height),
+    ...box(0, wall, wall, 2.8, 0.15, height),
+    ...box(1.5, 1.5 + wall, wall, 1.7, 0.15, height),
+    ...box(wall, 1.1, 1.6, 1.6 + wall, 0.15, height),
+  ];
+}
+
+/** Projected bounding box of a drawing, with a little padding. */
+function bounds(shapes: Shape[]) {
+  const all = shapes.flatMap((shape) => ('line' in shape ? shape.line : shape.points)).map(project);
+  const xs = all.map(([x]) => x);
+  const ys = all.map(([, y]) => y);
+  const pad = 0.2;
+  const minX = Math.min(...xs) - pad;
+  const minY = Math.min(...ys) - pad;
+  return { minX, minY, width: Math.max(...xs) + pad - minX, height: Math.max(...ys) + pad - minY };
+}
+
+// The drawings never change: build each one and its bounds once, not on every render of a tile.
+const BUILT = new Map<IllustrationName, { shapes: Shape[]; box: ReturnType<typeof bounds> }>();
+
+function drawing(name: IllustrationName) {
+  let built = BUILT.get(name);
+  if (!built) {
+    const shapes = DRAWINGS[name]();
+    built = { shapes, box: bounds(shapes) };
+    BUILT.set(name, built);
+  }
+  return built;
+}
+
+/** Width the drawing actually takes in its size x size box (it is fitted to the bottom right). */
+export function drawnWidth(name: StatIllustrationName, size: number): number {
+  const { width, height } = drawing(name).box;
+  return size * Math.min(1, width / height);
+}
+
 function backflowValve(): Shape[] {
   return [
     shadow(-0.1, 4.4, 0.1, 1.9),
@@ -330,6 +389,8 @@ const DRAWINGS: Record<IllustrationName, () => Shape[]> = {
   building,
   house,
   paper,
+  land,
+  footprint,
   'backflow-valve': backflowValve,
   'sump-pump': sumpPump,
   barrier,
@@ -351,15 +412,11 @@ export function StatIllustration({
   // The stat tiles use light ink on their saturated backgrounds in both schemes.
   const ink = color ? colors[color] : dark ? colors.text : colors.onPrimary;
   const dim = dark ? 0.9 : 1;
-  const shapes = DRAWINGS[name]();
-
-  const all = shapes.flatMap((shape) => ('line' in shape ? shape.line : shape.points)).map(project);
-  const xs = all.map(([x]) => x);
-  const ys = all.map(([, y]) => y);
-  const pad = 0.2;
-  const minX = Math.min(...xs) - pad;
-  const minY = Math.min(...ys) - pad;
-  const viewBox = `${minX} ${minY} ${Math.max(...xs) + pad - minX} ${Math.max(...ys) + pad - minY}`;
+  const {
+    shapes,
+    box: { minX, minY, width, height },
+  } = drawing(name);
+  const viewBox = `${minX} ${minY} ${width} ${height}`;
 
   // Each face gets a light-to-shade gradient so the white reads as a lit volume.
   const tones: Record<Exclude<Tone, 'detail' | 'shadow'>, [number, number]> = {

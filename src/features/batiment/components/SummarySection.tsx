@@ -1,53 +1,145 @@
+import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { riskLabel, type AddressRecord } from '@/shared/domain';
+import { isAmbiguousAddress } from '@/shared/data';
+import { isLinkedCity, riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, LoadingState, Text } from '@/shared/ui';
 
+import { area, leadText } from '../criteriaText';
+import { buildingType } from '../buildingType';
 import { useBuilding, useBuildingScore } from '../hooks';
+import { explainRisk, overallRisk, rainLevel } from '../riskSummary';
 import { TABULAR } from '../tabular';
-import { explainRisk, overallRisk } from '../riskSummary';
 import { BuildingScoreCard } from './BuildingScoreCard';
+import { FactsCard } from './FactsCard';
 import { HOME_BUTTON_CLEARANCE } from './HomeButton';
 import { NotFoundNotice } from './NotFoundNotice';
 import { RiskRow } from './RiskRow';
 import { RiskScale } from './RiskScale';
-import { ScoreCriteriaCard } from './ScoreCriteriaCard';
 import { StatTile } from './StatTile';
+import { Sun } from './Sun';
 import { TintedCard } from './TintedCard';
 import { WaterLevel } from './WaterLevel';
+import { WindGust } from './WindGust';
 
 const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
+const UNAVAILABLE_TITLE = 'Données non disponibles';
+// How far into the screen the climate card must come before its animation plays.
+const REVEAL_MARGIN = 120;
 
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing, dark } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
-  const { score, levels, lead, leadPending, surfaces, sites, context } = useBuildingScore(address);
-  const floodCriterion = score?.criteria.find((criterion) => criterion.id === 'flood');
+  const { score, levels, lead, leadPending, surfaces, context, settled } =
+    useBuildingScore(address);
   const { risk } = address;
   const overall = overallRisk(risk);
   // White on the card in both schemes: in dark mode onPrimary turns dark.
   const ink = dark ? 'text' : 'onPrimary';
   // A bit less bright than pure white on the dark card.
   const dim = dark ? 0.9 : 1;
+  // These addresses cannot be tied to one row of the City's lists: never read that as "nothing found".
+  const ambiguous = isAmbiguousAddress(address.key);
+  const linked = isLinkedCity(address.borough);
+  const leadChecked = !ambiguous && !linked;
+  const leadFact = leadText(leadChecked ? lead : undefined, leadChecked && leadPending);
+  const canopy =
+    context.canopyPercent === null ? undefined : `Canopée ${context.canopyPercent} % à 100 m`;
+
+  // The climate card's sun and wind play once, when the card first scrolls into view. Each handler
+  // checks with its own fresh value, so the order of the layout and scroll events does not matter.
+  const view = useRef({ scrollY: 0, viewport: 0, climateTop: null as number | null });
+  const [climateSeen, setClimateSeen] = useState(false);
+  const update = (change: Partial<typeof view.current>) => {
+    if (climateSeen) return;
+    const next = { ...view.current, ...change };
+    view.current = next;
+    if (
+      next.climateTop !== null &&
+      next.viewport > 0 &&
+      next.scrollY + next.viewport > next.climateTop + REVEAL_MARGIN
+    ) {
+      setClimateSeen(true);
+    }
+  };
 
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
+      scrollEventThrottle={100}
+      onLayout={(event) => update({ viewport: event.nativeEvent.layout.height })}
+      onScroll={(event) => update({ scrollY: event.nativeEvent.contentOffset.y })}
       contentContainerStyle={{ gap: spacing.lg, paddingBottom: HOME_BUTTON_CLEARANCE }}>
-      {/* Reading order: overall score, other criteria, then the flood score in detail. */}
-      <BuildingScoreCard score={score} />
-      <ScoreCriteriaCard
-        score={score}
-        levels={levels}
-        lead={lead}
-        leadPending={leadPending}
-        surfaces={surfaces}
-        sites={sites}
-        context={context}
-      />
-      <TintedCard color="primary" hexagon={false} style={{ gap: spacing.md }}>
+      {/* Reading order: overall score, the building's figures, the criteria (flood first, the heaviest) and the other risks. */}
+      {/* The gauge fills once every request is back, so it never restarts when the score changes. */}
+      <BuildingScoreCard score={score} ready={settled && !isPending} />
+
+      {/* Building figures from the assessment roll: a failed request only affects this block. */}
+      {isPending ? (
+        <LoadingState />
+      ) : error ? (
+        <NotFoundNotice title={NOT_FOUND_TITLE} cause={error.message} onRetry={refetch} />
+      ) : building && (building.matricule !== null || building.yearBuilt !== null) ? (
+        <View style={{ gap: spacing.md }}>
+          <View style={{ flexDirection: 'row', gap: spacing.md }}>
+            <StatTile
+              label="Construit en"
+              value={building.yearBuilt?.toString() ?? UNKNOWN}
+              illustration="crane"
+              tint="primary"
+            />
+            <StatTile
+              label="Étages"
+              value={building.floors?.toString() ?? UNKNOWN}
+              illustration="building"
+              tint="primary"
+            />
+          </View>
+          <View style={{ flexDirection: 'row', gap: spacing.md }}>
+            <StatTile
+              label="Logements"
+              value={building.units?.toString() ?? UNKNOWN}
+              illustration="house"
+              tint="primary"
+            />
+            <StatTile
+              label="Type"
+              value={buildingType(building.usage, building.units) ?? UNKNOWN}
+              illustration="paper"
+              tint="primary"
+            />
+          </View>
+          <View style={{ flexDirection: 'row', gap: spacing.md }}>
+            <StatTile
+              label="Terrain (m²)"
+              value={area(surfaces?.land)}
+              illustration="land"
+              tint="primaryDark"
+            />
+            <StatTile
+              label="Bâtiment (m²)"
+              value={area(surfaces?.building)}
+              illustration="footprint"
+              tint="primaryDark"
+            />
+          </View>
+        </View>
+      ) : (
+        <NotFoundNotice
+          title={ambiguous || linked ? UNAVAILABLE_TITLE : NOT_FOUND_TITLE}
+          cause={
+            ambiguous
+              ? 'Ce numéro et cette rue existent dans plusieurs arrondissements : le rôle foncier ne permet pas de relier ce bâtiment avec certitude.'
+              : linked
+                ? 'Aucune unité du rôle foncier n’a pu être reliée avec certitude à cette adresse.'
+                : 'Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse.'
+          }
+        />
+      )}
+
+      <TintedCard color="primaryDark" hexagon={false} style={{ gap: spacing.md }}>
         <WaterLevel level={overall} color="surface" />
         <Text color={ink} style={{ opacity: 0.85 * dim }}>
           Risque d’inondation
@@ -67,7 +159,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           </Text>
         ))}
         <View style={{ opacity: dim }}>
-          <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={risk.rain} />
+          <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={rainLevel(risk.rain)} />
           <RiskRow icon="flood" label="Crue de rivière" ink={ink} level={risk.flood} />
           <RiskRow
             icon="basin"
@@ -76,58 +168,33 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             ink={ink}
           />
         </View>
-        {floodCriterion?.points != null ? (
-          <Text variant="caption" color={ink} style={[TABULAR, { opacity: 0.85 * dim }]}>
-            Contribution au score global : {floodCriterion.points} points sur{' '}
-            {floodCriterion.weight}
-          </Text>
-        ) : null}
       </TintedCard>
 
-      {/* Building figures from the assessment roll: a failed request only affects this block. */}
-      {isPending ? (
-        <LoadingState />
-      ) : error ? (
-        <NotFoundNotice title={NOT_FOUND_TITLE} cause={error.message} onRetry={refetch} />
-      ) : building && (building.matricule !== null || building.yearBuilt !== null) ? (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.md }}>
-          <StatTile
-            label="Construit en"
-            value={building.yearBuilt?.toString() ?? UNKNOWN}
-            illustration="crane"
-            tint="primary"
-          />
-          <StatTile
-            label="Étages"
-            value={building.floors?.toString() ?? UNKNOWN}
-            illustration="building"
-            tint="primary"
-          />
-          <StatTile
-            label="Logements"
-            value={building.units?.toString() ?? UNKNOWN}
-            illustration="house"
-            tint="primary"
-          />
-          <StatTile
-            label="Usage"
-            value={building.usage ?? UNKNOWN}
-            illustration="paper"
-            tint="primary"
-          />
-        </View>
-      ) : (
-        <NotFoundNotice
-          title={NOT_FOUND_TITLE}
-          cause="Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse."
+      <View onLayout={(event) => update({ climateTop: event.nativeEvent.layout.y })}>
+        <FactsCard
+          tone="light"
+          accessory={
+            <>
+              <Sun play={climateSeen} />
+              <WindGust play={climateSeen} />
+            </>
+          }
+          title="Autres risques"
+          caption="Influencent le score global"
+          facts={[
+            { icon: 'heat', label: 'Vagues de chaleur', level: levels.heat, detail: canopy },
+            { icon: 'storm', label: 'Tempêtes', level: levels.storm },
+            { icon: 'drought', label: 'Sécheresse', level: levels.drought },
+            { icon: 'pipe', label: 'Entrée d’eau', ...leadFact },
+          ]}
         />
-      )}
+      </View>
 
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Icon name="info" size={16} color="textMuted" />
         <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
-          Estimation basée sur la grille de vulnérabilité 2025 de la Ville. Ce n’est pas une
-          inspection.
+          Estimation basée sur les données ouvertes de la Ville : grille de vulnérabilité 2025, rôle
+          foncier et canopée 2019. Ce n’est pas une inspection.
         </Text>
       </View>
     </ScrollView>

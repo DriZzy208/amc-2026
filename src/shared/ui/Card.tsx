@@ -19,6 +19,7 @@ export function Card({ onPress, style, children, ...rest }: CardProps) {
     return (
       <Pressable
         accessibilityRole="button"
+        {...rest}
         onPress={onPress}
         style={({ pressed }) => [cardStyle, { opacity: pressed ? 0.85 : 1 }, style]}>
         {children}

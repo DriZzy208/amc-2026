@@ -4,6 +4,8 @@
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
+    "@expo-google-fonts/lora": "^0.4.2",
+    "@expo-google-fonts/montserrat": "^0.4.2",
     "@expo-google-fonts/space-grotesk": "^0.4.1",
     "@expo/ui": "~58.0.29",
     "@expo/vector-icons": "^15.0.2",
@@ -54,6 +56,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test:carnet": "node --experimental-strip-types --experimental-test-module-mocks --test src/features/carnet/api.test.mjs",
+    "test:data": "node scripts/data/validate_data.cjs",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "check": "npm run typecheck && npm run lint"

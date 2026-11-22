@@ -11,8 +11,8 @@ export function HowToSteps() {
 
   const steps: { icon: IconName; text: string }[] = [
     { icon: 'search', text: `Cherche une adresse à ${brand.cityName}.` },
-    { icon: 'flood', text: 'Vois le risque d’inondation du bâtiment.' },
-    { icon: 'checkbox-checked', text: 'Ajoute ta maison au carnet pour suivre tes travaux.' },
+    { icon: 'document', text: 'Obtiens le rapport complet du bâtiment.' },
+    { icon: 'checkbox-checked', text: 'Ajoute ton bâtiment au carnet pour suivre tes travaux.' },
   ];
 
   return (

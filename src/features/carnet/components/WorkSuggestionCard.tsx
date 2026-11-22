@@ -45,86 +45,78 @@ export function WorkSuggestionCard({
   }));
 
   return (
-    <Card
-      style={{
-        flexDirection: 'row',
-        alignItems: 'center',
-        gap: spacing.md,
-        padding: spacing.md,
-        borderWidth: StyleSheet.hairlineWidth * 2,
-        borderColor: completed ? colors.primary : colors.border,
-      }}>
-      <WorkActionIcon actionId={action.id} />
-      <View style={{ flex: 1 }}>
-        <Text weight="semibold" color={completed ? 'textMuted' : 'text'}>
-          {action.title}
-        </Text>
-        <Pressable
-          accessibilityRole="link"
-          accessibilityLabel={`En savoir plus : ${action.title}`}
-          onPress={() =>
-            router.push({
-              pathname: '/batiment/[key]',
-              params: { key: addressKey, actionId: action.id },
-            })
-          }
-          style={({ pressed }) => ({
-            alignSelf: 'flex-start',
-            flexDirection: 'row',
-            alignItems: 'center',
-            gap: spacing.xs,
-            minHeight: spacing.xl * 2,
-            opacity: pressed ? 0.7 : 1,
-          })}>
+    <Pressable
+      accessibilityRole="link"
+      accessibilityLabel={`En savoir plus : ${action.title}`}
+      onPress={() =>
+        router.push({
+          pathname: '/batiment/[key]',
+          params: { key: addressKey, actionId: action.id },
+        })
+      }
+      style={({ pressed }) => ({ opacity: pressed ? 0.85 : 1 })}>
+      <Card
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: spacing.md,
+          padding: spacing.md,
+          borderWidth: StyleSheet.hairlineWidth * 2,
+          borderColor: completed ? colors.workProgress : colors.border,
+        }}>
+        <WorkActionIcon actionId={action.id} />
+        <View style={{ flex: 1 }}>
+          <Text weight="semibold" color={completed ? 'textMuted' : 'text'}>
+            {action.title}
+          </Text>
           <Text variant="caption" color="primary" style={{ textDecorationLine: 'underline' }}>
             En savoir plus
           </Text>
-          <Icon name="arrow-right" color="primary" size={spacing.lg} />
-        </Pressable>
-      </View>
-      <Pressable
-        accessibilityRole="checkbox"
-        accessibilityLabel={action.title}
-        accessibilityHint={
-          completed
-            ? 'Retire les travaux associés à ce geste'
-            : 'Ajoute le travail correspondant à la date du jour'
-        }
-        accessibilityState={{ checked: completed, disabled }}
-        disabled={disabled}
-        onPress={onToggle}
-        style={({ pressed }) => ({
-          width: spacing.xl * 2,
-          height: spacing.xl * 2,
-          alignItems: 'center',
-          justifyContent: 'center',
-          opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
-        })}>
-        <View
-          style={{
-            width: spacing.xl,
-            height: spacing.xl,
-            borderRadius: radius.pill,
-            borderWidth: StyleSheet.hairlineWidth * 2,
-            borderColor: colors.primary,
+        </View>
+        <Pressable
+          accessibilityRole="checkbox"
+          accessibilityLabel={action.title}
+          accessibilityHint={
+            completed
+              ? 'Retire les travaux associés à ce geste'
+              : 'Ajoute le travail correspondant à la date du jour'
+          }
+          accessibilityState={{ checked: completed, disabled }}
+          disabled={disabled}
+          onPress={onToggle}
+          style={({ pressed }) => ({
+            width: spacing.xl * 2,
+            height: spacing.xl * 2,
             alignItems: 'center',
             justifyContent: 'center',
-          }}>
-          <Animated.View
-            style={[
-              StyleSheet.absoluteFill,
-              {
-                borderRadius: radius.pill,
-                backgroundColor: colors.primary,
-                alignItems: 'center',
-                justifyContent: 'center',
-              },
-              checkStyle,
-            ]}>
-            <Icon name="check" color="onPrimary" size={spacing.lg} />
-          </Animated.View>
-        </View>
-      </Pressable>
-    </Card>
+            opacity: disabled ? 0.5 : pressed ? 0.7 : 1,
+          })}>
+          <View
+            style={{
+              width: spacing.xl,
+              height: spacing.xl,
+              borderRadius: radius.pill,
+              borderWidth: StyleSheet.hairlineWidth * 2,
+              borderColor: completed ? colors.workProgress : colors.primary,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Animated.View
+              style={[
+                StyleSheet.absoluteFill,
+                {
+                  borderRadius: radius.pill,
+                  backgroundColor: colors.workProgress,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                },
+                checkStyle,
+              ]}>
+              <Icon name="check" color="riskInkLight" size={spacing.lg} />
+            </Animated.View>
+          </View>
+        </Pressable>
+      </Card>
+    </Pressable>
   );
 }

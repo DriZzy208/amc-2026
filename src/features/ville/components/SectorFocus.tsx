@@ -1,5 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
+import { scoreLevel } from '@/features/batiment';
 import { riskLabel, type RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
@@ -7,7 +8,7 @@ import { Text } from '@/shared/ui';
 import { CITY, riskTone } from '../cityColors';
 import { criterionLabel, type Criterion, type ShownSector } from '../criteria';
 import { MEASURES } from '../measures';
-import { BOROUGH_NAMES, formatCount, protectedShare } from '../sector';
+import { BOROUGH_NAMES, formatCount, hasPermitData, protectedShare } from '../sector';
 import { FIGURE } from '../textStyles';
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -84,7 +85,9 @@ export function SectorFocus({ sector, criterion, rank, total, topExtension }: Pr
         }}>
         <View style={{ flex: 1 }}>
           <Text variant="subtitle" style={{ color: tone.ink }}>
-            {criterionLabel(criterion)} · {riskLabel(sector.level)}
+            {criterion === 'score' && sector.score !== undefined
+              ? `${criterionLabel(criterion)} ${sector.score} · ${riskLabel(sector.level)}`
+              : `${criterionLabel(criterion)} · ${riskLabel(sector.level)}`}
           </Text>
           <Text variant="caption" numberOfLines={1} style={{ color: tone.ink }}>
             {BOROUGH_NAMES[sector.borough]} · priorité {rank} sur {total}
@@ -113,14 +116,28 @@ export function SectorFocus({ sector, criterion, rank, total, topExtension }: Pr
         <Metric key={m.id} label={m.label} value={formatCount(sector.targetsByMeasure[m.id])} />
       ))}
 
-      <SectionTitle>Risques</SectionTitle>
-      <Metric label="Pluies abondantes" value={level(sector.rainRisk)} />
-      <Metric label="Chaleur" value={level(sector.heat)} />
+      <SectionTitle>Risques, médiane des adresses</SectionTitle>
+      <Metric
+        label="Score global"
+        value={
+          sector.score === undefined
+            ? '—'
+            : `${sector.score}/100 · ${riskLabel(scoreLevel(sector.score))}`
+        }
+      />
+      <Metric label="Inondation" value={level(sector.levels.flood)} />
+      <Metric label="Chaleur" value={level(sector.levels.heat)} />
+      <Metric label="Tempêtes" value={level(sector.levels.storm)} />
+      <Metric label="Sécheresse" value={level(sector.levels.drought)} />
 
       <SectionTitle>Déjà protégés</SectionTitle>
       <Metric
         label="Clapets connus par permis"
-        value={`${formatCount(sector.buildingsProtected)} · ${percent} %`}
+        value={
+          hasPermitData(sector)
+            ? `${formatCount(sector.buildingsProtected)} · ${percent} %`
+            : 'Non disponible'
+        }
       />
     </View>
   );

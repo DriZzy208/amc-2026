@@ -10,7 +10,7 @@ import Animated, {
 import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/shared/theme';
-import { Card, Text } from '@/shared/ui';
+import { Text } from '@/shared/ui';
 
 /** A decorative construction pattern; progress remains available to screen readers. */
 export function WorkProgressCard({ completed, total }: { completed: number; total: number }) {
@@ -45,21 +45,10 @@ export function WorkProgressCard({ completed, total }: { completed: number; tota
   }));
 
   return (
-    <Card
-      style={{
-        backgroundColor: dark ? colors.primaryDark : colors.accent,
-        alignItems: 'stretch',
-        padding: spacing.xl,
-        gap: spacing.lg,
-      }}>
-      <View style={{ gap: spacing.xs }}>
-        <Text variant="subtitle" numberOfLines={1} adjustsFontSizeToFit>
-          Travaux accomplis
-        </Text>
-        <Text variant="caption" weight="regular">
-          {completed} / {total} travaux accomplis
-        </Text>
-      </View>
+    <View style={{ gap: spacing.md }}>
+      <Text variant="subtitle" numberOfLines={1} adjustsFontSizeToFit>
+        {completed}/{total} travaux accomplis
+      </Text>
       <View
         accessible
         onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
@@ -98,6 +87,6 @@ export function WorkProgressCard({ completed, total }: { completed: number; tota
           )}
         </Animated.View>
       </View>
-    </Card>
+    </View>
   );
 }

@@ -1,5 +1,5 @@
 import raw from '@/assets/data/hazards.json';
-import { ADDRESSES } from '@/shared/data';
+import { ADDRESSES, cityContextAt } from '@/shared/data';
 import type { AddressKey, RiskLevel } from '@/shared/domain';
 
 // Storm and drought levels from the City's 2025 grid (scripts/data/build_hazards.py). Kept apart
@@ -45,6 +45,13 @@ function levelAt(levels: string, position: number | undefined): RiskLevel | null
 }
 
 export function extraHazards(key: AddressKey): ExtraHazards {
+  if (addressPosition(key) === undefined) {
+    const city = cityContextAt(key);
+    return {
+      storm: city ? levelAt(city.file.storm, city.position) : null,
+      drought: city ? levelAt(city.file.drought, city.position) : null,
+    };
+  }
   const position = matchesAddresses(hazards) ? addressPosition(key) : undefined;
   return { storm: levelAt(hazards.storm, position), drought: levelAt(hazards.drought, position) };
 }

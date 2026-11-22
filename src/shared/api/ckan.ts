@@ -15,11 +15,12 @@ export const RESOURCES = {
 type CkanResponse<T> =
   { success: true; result: { records: T[] } } | { success: false; error?: { message?: string } };
 
-export async function ckanSql<T>(sql: string): Promise<T[]> {
+export async function ckanSql<T>(sql: string, signal?: AbortSignal): Promise<T[]> {
   const res = await fetch(CKAN_SQL_URL, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ sql }),
+    signal,
   });
   if (!res.ok) {
     throw new ApiError(`${res.status} ${res.statusText}`, res.status);

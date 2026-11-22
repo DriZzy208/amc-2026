@@ -54,17 +54,16 @@ function zoomScaleFor(fill: number): number {
   return 1;
 }
 
-/** Final framing: the sector centered in the visible part of the map, at the right zoom. */
-export function frameSector(
+/** The bounds centered in the visible part of the map, with the current span multiplied by `scale`. */
+function centeredRegion(
   bounds: Bounds,
   view: Region,
   size: MapSize,
   padding: EdgePadding,
+  scale: number,
 ): Region {
-  const scale = zoomScaleFor(sectorFill(bounds, view, size, padding));
   const latitudeDelta = view.latitudeDelta * scale;
   const longitudeDelta = view.longitudeDelta * scale;
-
   return {
     latitude:
       (bounds.north + bounds.south) / 2 +
@@ -77,21 +76,20 @@ export function frameSector(
   };
 }
 
+/** Final framing: the sector centered in the visible part of the map, at the right zoom. */
+export function frameSector(
+  bounds: Bounds,
+  view: Region,
+  size: MapSize,
+  padding: EdgePadding,
+): Region {
+  const scale = zoomScaleFor(sectorFill(bounds, view, size, padding));
+  return centeredRegion(bounds, view, size, padding, scale);
+}
+
 /** Region showing the whole bounds in the visible part of the map. */
 function overviewRegion(bounds: Bounds, view: Region, size: MapSize, padding: EdgePadding): Region {
-  const scale = sectorFill(bounds, view, size, padding);
-  const latitudeDelta = view.latitudeDelta * scale;
-  const longitudeDelta = view.longitudeDelta * scale;
-  return {
-    latitude:
-      (bounds.north + bounds.south) / 2 +
-      (latitudeDelta * (padding.top - padding.bottom)) / (2 * size.height),
-    longitude:
-      (bounds.east + bounds.west) / 2 +
-      (longitudeDelta * (padding.right - padding.left)) / (2 * size.width),
-    latitudeDelta,
-    longitudeDelta,
-  };
+  return centeredRegion(bounds, view, size, padding, sectorFill(bounds, view, size, padding));
 }
 
 /** Starts and stops with no speed and no acceleration, so neither end shows a jolt. */
