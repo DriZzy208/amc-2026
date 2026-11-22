@@ -6,7 +6,7 @@ import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';
 
 /** One subsidy program: name and official link. */
-export function SubsidySheet({ subsidy }: { subsidy: Subsidy }) {
+export function SubsidySheet({ subsidy, enabled }: { subsidy: Subsidy; enabled: boolean }) {
   const { spacing } = useTheme();
 
   return (
@@ -16,6 +16,8 @@ export function SubsidySheet({ subsidy }: { subsidy: Subsidy }) {
       </Text>
       <Pressable
         accessibilityRole="link"
+        disabled={!enabled}
+        tabIndex={enabled ? 0 : -1}
         onPress={() => WebBrowser.openBrowserAsync(subsidy.url)}
         style={({ pressed }) => ({
           alignSelf: 'flex-start',
