@@ -443,13 +443,12 @@ test('form presets use valid action associations and preserve precise labels in 
 
 test('keeps a completed valve in the personal checklist while the public plan adapts and permits remain distinct', async () => {
   // Stub only brand availability. Run the actual rule engine without loading React Native modules.
-  const source = readFileSync(
-    new URL('../batiment/actionPlan.ts', import.meta.url),
-    'utf8',
-  ).replace(
-    "import { isProgramAvailable } from '@/shared/data';",
-    'const isProgramAvailable = () => true;',
-  );
+  const source = readFileSync(new URL('../batiment/actionPlan.ts', import.meta.url), 'utf8')
+    .replace(
+      "import { isProgramAvailable } from '@/shared/data';",
+      'const isProgramAvailable = () => true;',
+    )
+    .replace("import { rainLevel } from './riskSummary';", 'const rainLevel = (rain) => rain;');
   const code = stripTypeScriptTypes(source);
   const { buildActionPlan, buildActionChecklist } = await import(
     `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`

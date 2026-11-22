@@ -9,6 +9,8 @@ import type {
   Work,
 } from '@/shared/domain';
 
+import { rainLevel } from './riskSummary';
+
 // Personalized action plan: the core business rules of the app (see docs/PRODUCT.md).
 // Each rule is a condition on the building and the action it suggests.
 // RULES is ordered by importance; the plan keeps that order and at most MAX_ACTIONS gestures.
@@ -41,7 +43,7 @@ const RULES: Rule[] = [
     applies: (input) => input.risk.rain >= 3 && !hasKnownBackflowValve(input),
     build: ({ risk }) => ({
       title: 'Installer un clapet antiretour',
-      why: `Votre secteur a un risque de pluie de ${risk.rain} sur 5 et aucun clapet n’est connu.`,
+      why: `Votre secteur a un risque de pluie de ${rainLevel(risk.rain)} sur 5 et aucun clapet n’est connu.`,
       estimatedCost: '800 à 1 500 $',
       subsidies: ['renoclimat-simple', 'renoplex'],
       workType: 'backflow',
@@ -74,7 +76,7 @@ const RULES: Rule[] = [
     applies: ({ risk }) => risk.rain >= 4,
     build: ({ risk }) => ({
       title: 'Installer une pompe submersible avec batterie',
-      why: `Avec un risque de pluie de ${risk.rain} sur 5, une pompe évacue l’eau avant qu’elle n’envahisse le sous-sol.`,
+      why: `Avec un risque de pluie de ${rainLevel(risk.rain)} sur 5, une pompe évacue l’eau avant qu’elle n’envahisse le sous-sol.`,
       estimatedCost: '1 000 à 2 500 $',
       subsidies: ['renoclimat-simple'],
       workType: 'sump-pump',
@@ -111,7 +113,7 @@ export function buildActionChecklist(input: ActionPlanInput): Action[] {
     action.id === 'backflow-valve'
       ? {
           ...action,
-          why: `Avec un risque de pluie de ${input.risk.rain} sur 5, un clapet limite les refoulements.`,
+          why: `Avec un risque de pluie de ${rainLevel(input.risk.rain)} sur 5, un clapet limite les refoulements.`,
         }
       : action,
   );
