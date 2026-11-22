@@ -33,3 +33,13 @@ revenir l'app aux fixtures.
 
 Les téléchargements et les réponses de l'API SQL sont gardés dans `.cache/` : supprimer un fichier le refait. Garder
 le venv hors du dépôt (ESLint lit tout le dossier).
+
+## Vérifier les données
+
+```bash
+npm run test:data
+```
+
+Passe toutes les adresses de l'île dans le vrai code de l'app (score, contexte, plan d'action, subventions,
+secteurs, chaque marque de `src/shared/brand/registry.ts`) et sort avec 1 si une règle échoue. Les
+avertissements (`!`) ne bloquent pas. À relancer après chaque script de ce dossier.
