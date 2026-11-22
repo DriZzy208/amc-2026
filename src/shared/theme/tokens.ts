@@ -63,7 +63,7 @@ function paletteFor(scheme: 'light' | 'dark', active: Brand) {
     ...neutrals[scheme],
     ...riskScale[scheme],
     ...active.colors[scheme],
-    workProgress: riskScale[scheme].risk4,
+    workProgress: riskScale.dark.risk4,
   };
 }
 

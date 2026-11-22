@@ -14,7 +14,7 @@ import { Text } from '@/shared/ui';
 
 /** A decorative construction pattern; progress remains available to screen readers. */
 export function WorkProgressCard({ completed, total }: { completed: number; total: number }) {
-  const { colors, spacing, radius } = useTheme();
+  const { colors, dark, spacing, radius } = useTheme();
   const [trackWidth, setTrackWidth] = useState(0);
   const barHeight = spacing.xl;
   const stripePitch = spacing.lg;
@@ -82,7 +82,7 @@ export function WorkProgressCard({ completed, total }: { completed: number; tota
               height={barHeight}
               style={StyleSheet.absoluteFill}
               accessible={false}>
-              <Path d={stripes} fill={colors.text} fillOpacity={0.2} />
+              <Path d={stripes} fill={dark ? colors.text : colors.background} fillOpacity={0.2} />
             </Svg>
           )}
         </Animated.View>

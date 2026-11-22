@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useCallback, useEffect, useRef, type ComponentRef } from 'react';
 import { ScrollView, View } from 'react-native';
 
 import type { AddressKey } from '@/shared/domain';
-import { useTheme } from '@/shared/theme';
 import { EmptyState, LoadingState } from '@/shared/ui';
 
 import { useActionPlan } from '../hooks';
-import { ActionCard } from './ActionCard';
+import { ActionRow } from './ActionRow';
 import { HOME_BUTTON_CLEARANCE } from './HomeButton';
 import { NotFoundNotice } from './NotFoundNotice';
 
@@ -17,18 +16,18 @@ export function ActionPlanSection({
   addressKey: AddressKey;
   actionId?: string;
 }) {
-  const { spacing } = useTheme();
   // A linked gesture must remain readable even after its corresponding work is completed.
   const plan = useActionPlan(addressKey, Boolean(actionId));
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
-  const [target, setTarget] = useState<{ id: string; y: number } | null>(null);
+  const offsets = useRef(new Map<string, number>());
   const reached = useRef<string | null>(null);
   const scrollToTarget = useCallback(() => {
-    if (target && target.id === actionId && reached.current !== actionId && scroll.current) {
-      scroll.current.scrollTo({ y: target.y, animated: true });
+    const y = actionId && offsets.current.get(actionId);
+    if (actionId && typeof y === 'number' && reached.current !== actionId && scroll.current) {
+      scroll.current.scrollTo({ y, animated: true });
       reached.current = actionId;
     }
-  }, [target, actionId]);
+  }, [actionId]);
   useEffect(() => {
     const frame = requestAnimationFrame(scrollToTarget);
     return () => cancelAnimationFrame(frame);
@@ -51,25 +50,29 @@ export function ActionPlanSection({
       onContentSizeChange={scrollToTarget}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
-        gap: spacing.md,
         flexGrow: 1,
         paddingBottom: HOME_BUTTON_CLEARANCE,
       }}>
       {plan.data?.length === 0 ? (
         <EmptyState
-          title="Aucun geste urgent"
-          message="Le risque connu pour cette adresse ne demande pas de travaux prioritaires."
+          title="Aucun travail recommandé"
+          message="Les données disponibles ne suggèrent aucun travail pour cette adresse."
           icon="shield"
         />
       ) : null}
-      {/* The rule engine bounds the plan to five cards. */}
-      {plan.data?.map((action, index) => (
+      {plan.data?.map((action, index, actions) => (
         <View
           key={action.id}
           onLayout={(event) => {
-            if (action.id === actionId) setTarget({ id: action.id, y: event.nativeEvent.layout.y });
+            offsets.current.set(action.id, event.nativeEvent.layout.y);
+            if (action.id === actionId) scrollToTarget();
           }}>
-          <ActionCard action={action} position={index + 1} />
+          <ActionRow
+            action={action}
+            first={index === 0}
+            last={index === actions.length - 1}
+            highlighted={action.id === actionId}
+          />
         </View>
       ))}
     </ScrollView>
