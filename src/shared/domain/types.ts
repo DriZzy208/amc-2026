@@ -3,7 +3,7 @@
 
 export type BoroughId = 'ahuntsic-cartierville' | 'plateau-mont-royal' | 'saint-leonard';
 
-/** Every borough an address can be in. Sectors (Ville tab) stay on BoroughId. */
+/** Every borough an address or a sector can be in. */
 export type CityBoroughId =
   | BoroughId
   | 'anjou'
@@ -111,7 +111,7 @@ export type Action = {
 export type Sector = {
   id: string;
   name: string;
-  borough: BoroughId;
+  borough: CityBoroughId;
   rainRisk: RiskLevel; // dominant level
   buildingsAtRisk: number;
   buildingsProtected: number; // permit or declared backflow valve
