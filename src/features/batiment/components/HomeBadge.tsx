@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
-import { useHome } from '@/features/carnet';
+// Carnet modules, not its index: the index also exports screens that import batiment (require cycle).
+import { useHome } from '@/features/carnet/hooks';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';

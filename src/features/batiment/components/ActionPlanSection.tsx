@@ -6,6 +6,7 @@ import { EmptyState, LoadingState } from '@/shared/ui';
 
 import { useActionPlan } from '../hooks';
 import { ActionCard } from './ActionCard';
+import { HOME_BUTTON_CLEARANCE } from './HomeButton';
 import { NotFoundNotice } from './NotFoundNotice';
 
 export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
@@ -25,9 +26,10 @@ export function ActionPlanSection({ addressKey }: { addressKey: AddressKey }) {
 
   return (
     <FlatList
+      showsVerticalScrollIndicator={false}
       data={plan.data}
       keyExtractor={(action) => action.id}
-      contentContainerStyle={{ gap: spacing.md, flexGrow: 1, paddingBottom: spacing.lg }}
+      contentContainerStyle={{ gap: spacing.md, flexGrow: 1, paddingBottom: HOME_BUTTON_CLEARANCE }}
       ListEmptyComponent={
         <EmptyState
           title="Aucun geste urgent"

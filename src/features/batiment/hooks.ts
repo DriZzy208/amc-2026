@@ -1,7 +1,8 @@
 import { useQuery, type UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
-import { useWorks } from '@/features/carnet';
+// Carnet modules, not its index: the index also exports screens that import batiment (require cycle).
+import { useWorks } from '@/features/carnet/hooks';
 import type { Action, AddressKey } from '@/shared/domain';
 
 import { buildActionChecklist, buildActionPlan } from './actionPlan';

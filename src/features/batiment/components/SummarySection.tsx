@@ -7,6 +7,7 @@ import { Icon, LoadingState, Text } from '@/shared/ui';
 import { useBuilding } from '../hooks';
 import { TABULAR } from '../tabular';
 import { explainRisk, overallRisk } from '../riskSummary';
+import { HOME_BUTTON_CLEARANCE } from './HomeButton';
 import { NotFoundNotice } from './NotFoundNotice';
 import { RiskRow } from './RiskRow';
 import { RiskScale } from './RiskScale';
@@ -25,10 +26,12 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   const ink = 'onPrimary';
 
   return (
-    <ScrollView contentContainerStyle={{ gap: spacing.lg, paddingBottom: spacing.lg }}>
+    <ScrollView
+      showsVerticalScrollIndicator={false}
+      contentContainerStyle={{ gap: spacing.lg, paddingBottom: HOME_BUTTON_CLEARANCE }}>
       {/* The risk comes first: it is what the owner opens the sheet for. */}
-      <TintedCard color="primaryDark" hexagon={false} style={{ gap: spacing.md }}>
-        <WaterLevel level={overall} color="accent" />
+      <TintedCard color="primary" hexagon={false} style={{ gap: spacing.md }}>
+        <WaterLevel level={overall} color="surface" />
         <Text color={ink} style={{ opacity: 0.85 }}>
           Risque d’inondation
         </Text>
@@ -68,22 +71,27 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           <StatTile
             label="Construit en"
             value={building.yearBuilt?.toString() ?? UNKNOWN}
-            icon="calendar"
+            illustration="crane"
             tint="primary"
           />
           <StatTile
             label="Étages"
             value={building.floors?.toString() ?? UNKNOWN}
-            icon="house"
+            illustration="building"
             tint="primary"
           />
           <StatTile
             label="Logements"
             value={building.units?.toString() ?? UNKNOWN}
-            icon="home"
+            illustration="house"
             tint="primary"
           />
-          <StatTile label="Usage" value={building.usage ?? UNKNOWN} icon="document" tint="accent" />
+          <StatTile
+            label="Usage"
+            value={building.usage ?? UNKNOWN}
+            illustration="paper"
+            tint="primary"
+          />
         </View>
       ) : (
         <NotFoundNotice
