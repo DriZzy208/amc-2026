@@ -1,9 +1,9 @@
 import { brand } from '@/shared/brand';
 import { isLinkedCity, type CityBoroughId, type Subsidy, type SubsidyId } from '@/shared/domain';
 
-// Real programs, checked on 2026-11-21 (see docs/PRODUCT.md).
+// Real programs, checked on 2026-11-22 (see docs/PRODUCT.md).
 const RENOPLEX_URL =
-  'https://montreal.ca/communiques-de-presse/loger-la-ville-de-montreal-bonifie-son-programme-renoplex-pour-aider-les-proprietaires-adapter-leur';
+  'https://montreal.ca/programmes/renoplex-subventions-la-renovation-des-immeubles-de-1-5-logements';
 const RENOCLIMAT_URL =
   'https://www.quebec.ca/habitation-territoire/chauffage-consommation-energie/aide-financiere-renovation-ecoenergetique/renoclimat/nouveautes-adaptation-inondations';
 
