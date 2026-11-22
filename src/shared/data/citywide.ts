@@ -158,6 +158,11 @@ export function cityContextAt(key: AddressKey): { file: CityContextFile; positio
   return { file: CITYWIDE_CONTEXT[address.borough]() as CityContextFile, position };
 }
 
+/** Every address of the extra files. For the data scripts: too heavy to call in the app. */
+export function loadAllCityAddresses(): AddressRecord[] {
+  return index.boroughs.flatMap(({ id }) => loadShard(id).records);
+}
+
 /** True when the same number and street exist in several boroughs, so a text match is not enough. */
 export function isAmbiguousAddress(key: AddressKey): boolean {
   // A linked city's rows are told apart by their municipality code.

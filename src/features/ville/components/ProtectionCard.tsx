@@ -1,4 +1,4 @@
-import { riskColor, type Sector } from '@/shared/domain';
+import { riskColor, type RiskLevel, type Sector } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, Text } from '@/shared/ui';
 
@@ -8,14 +8,18 @@ import { ProtectionMeter } from './ProtectionMeter';
 
 const METER_HEIGHT = 4;
 
-export function ProtectionCard({ sector }: { sector: Sector }) {
+/** Unprotected buildings, in the color of the sector's flood level when known. */
+export function ProtectionCard({ sector, level }: { sector: Sector; level?: RiskLevel }) {
   const { spacing } = useTheme();
   const share = protectedShare(sector);
   const known = hasPermitData(sector);
 
   return (
     <Card style={{ gap: spacing.md }}>
-      <Text variant="display" color={riskColor(sector.rainRisk)} style={[MEDIUM, FIGURE]}>
+      <Text
+        variant="display"
+        color={level === undefined ? 'text' : riskColor(level)}
+        style={[MEDIUM, FIGURE]}>
         {formatCount(known ? unprotectedCount(sector) : sector.buildingsAtRisk)}
       </Text>
       <Text color="textMuted">

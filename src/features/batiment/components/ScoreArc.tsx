@@ -42,12 +42,15 @@ export function ScoreArc({
   high,
   label,
   ink,
+  ready = true,
 }: {
   low: number;
   high: number;
   /** Risk word shown inside the arc, above the number. */
   label: string;
   ink: ColorName;
+  /** Until true the arc stays empty, so it fills once, with the final score. */
+  ready?: boolean;
 }) {
   const { colors, spacing } = useTheme();
   const [progress] = useState(() => new Animated.Value(0));
@@ -55,6 +58,11 @@ export function ScoreArc({
   const [shown, setShown] = useState(0);
 
   useEffect(() => {
+    if (!ready) {
+      progress.setValue(0);
+      done.setValue(0);
+      return;
+    }
     let cancelled = false;
     const id = progress.addListener(({ value }) => setShown(value));
     const count = Animated.sequence([
@@ -83,7 +91,7 @@ export function ScoreArc({
       count.stop();
       progress.removeListener(id);
     };
-  }, [low, high, progress, done]);
+  }, [low, high, ready, progress, done]);
 
   const lowNow = Math.round(low * shown);
   const highNow = Math.round(high * shown);

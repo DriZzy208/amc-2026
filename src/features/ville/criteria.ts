@@ -1,17 +1,21 @@
+import { scoreLevel } from '@/features/batiment';
 import type { RiskLevel, Sector } from '@/shared/domain';
 
 import type { Measure } from './measures';
-import type { SectorStats } from './sectorStats';
+import type { Hazard, SectorStats } from './sectorStats';
 
-/** Criteria of the global score. Only those with sector data can color the map. */
-export type Criterion = 'flood' | 'heat' | 'storm' | 'lead' | 'drought';
+/**
+ * What colors the map: the overall score, or one of its criteria. Lead is not offered: it has no
+ * sector data (one request per address).
+ */
+export type Criterion = 'score' | Hazard;
 
 export const CRITERIA: { id: Criterion; label: string; available: boolean }[] = [
+  { id: 'score', label: 'Score global', available: true },
   { id: 'flood', label: 'Inondation', available: true },
   { id: 'heat', label: 'Chaleur', available: true },
-  { id: 'storm', label: 'Tempêtes', available: false },
-  { id: 'lead', label: 'Plomb', available: false },
-  { id: 'drought', label: 'Sécheresse', available: false },
+  { id: 'storm', label: 'Tempêtes', available: true },
+  { id: 'drought', label: 'Sécheresse', available: true },
 ];
 
 export function criterionLabel(id: Criterion): string {
@@ -20,7 +24,10 @@ export function criterionLabel(id: Criterion): string {
 
 /** A sector with what the map and the list show for the chosen criterion and measure. */
 export type ShownSector = Sector & {
-  heat?: RiskLevel;
+  /** Median level of each hazard, same model as the building sheet. */
+  levels: Partial<Record<Hazard, RiskLevel>>;
+  /** Median overall score out of 100, without lead. */
+  score?: number;
   /** Level of the chosen criterion: colors the map and the rows. */
   level: RiskLevel;
   addresses: number;
@@ -51,8 +58,14 @@ export function shownSectors(
   return sectors
     .flatMap((sector) => {
       const sectorStats = stats.get(sector.id);
-      const heat = sectorStats?.heat;
-      const level = criterion === 'heat' ? heat : sector.rainRisk;
+      const levels = sectorStats?.levels ?? {};
+      const score = sectorStats?.score;
+      const level =
+        criterion === 'score'
+          ? score === undefined
+            ? undefined
+            : scoreLevel(score)
+          : levels[criterion];
       if (level === undefined) return [];
       const addresses = sectorStats?.addresses ?? 0;
       const targetsByMeasure = withoutKnownValves(
@@ -62,7 +75,8 @@ export function shownSectors(
       return [
         {
           ...sector,
-          heat,
+          levels,
+          score,
           level,
           addresses,
           targets: targetsByMeasure[measure],
