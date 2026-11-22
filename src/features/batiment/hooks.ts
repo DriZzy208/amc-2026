@@ -3,17 +3,22 @@ import { useMemo } from 'react';
 
 // Carnet modules, not its index: the index also exports screens that import batiment (require cycle).
 import { useWorks } from '@/features/carnet/hooks';
-import type { Action, AddressKey } from '@/shared/domain';
+import type { Action, AddressKey, AddressRecord } from '@/shared/domain';
 
 import { buildActionChecklist, buildActionPlan } from './actionPlan';
-import { getAddress, getBuilding, getPermits } from './api';
+import { getAddress, getBuilding, getLeadResult, getPermits, getSurfaces } from './api';
+import { computeBuildingScore } from './buildingScore';
+import { extraHazards } from './climateHazards';
 import { buildHistory } from './history';
+import { overallRisk } from './riskSummary';
 import type { HistoryEntry } from './types';
 
 const keys = {
   address: (key: AddressKey) => ['batiment', 'address', key] as const,
   building: (key: AddressKey) => ['batiment', 'building', key] as const,
   permits: (key: AddressKey) => ['batiment', 'permits', key] as const,
+  surfaces: (key: AddressKey) => ['batiment', 'surfaces', key] as const,
+  lead: (key: AddressKey) => ['batiment', 'lead', key] as const,
 };
 
 // The City's permits and assessment roll are updated weekly.
@@ -37,6 +42,44 @@ export function usePermits(key: AddressKey) {
     queryFn: () => getPermits(key),
     staleTime: CITY_DATA_STALE_TIME,
   });
+}
+
+export function useSurfaces(key: AddressKey) {
+  return useQuery({
+    queryKey: keys.surfaces(key),
+    queryFn: () => getSurfaces(key),
+    staleTime: CITY_DATA_STALE_TIME,
+  });
+}
+
+export function useLeadResult(key: AddressKey) {
+  return useQuery({
+    queryKey: keys.lead(key),
+    queryFn: () => getLeadResult(key),
+    staleTime: CITY_DATA_STALE_TIME,
+  });
+}
+
+/** Overall score of the building. Stays usable while the lead result loads or if it fails. */
+export function useBuildingScore(address: AddressRecord) {
+  const lead = useLeadResult(address.key);
+  const surfaces = useSurfaces(address.key);
+  const { risk } = address;
+  const { storm, drought } = useMemo(() => extraHazards(address.key), [address.key]);
+  const heat = risk.heat ?? null;
+  // The data script writes 0 when no grid cell was found, and the grid's own rain levels start at 1.
+  const flood = risk.rain === 0 ? null : overallRisk(risk);
+  const score = useMemo(
+    () => computeBuildingScore({ flood, heat, storm, drought, lead: lead.data?.status ?? null }),
+    [flood, heat, storm, drought, lead.data?.status],
+  );
+  return {
+    score,
+    levels: { heat, storm, drought },
+    lead: lead.data,
+    leadPending: lead.isPending,
+    surfaces: surfaces.data,
+  };
 }
 
 type DerivedResult<T> = {
