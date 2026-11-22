@@ -21,6 +21,7 @@ export type Risk = {
   rain: RiskLevel; // heavy rain
   flood: RiskLevel; // river flood (0 when not applicable)
   basin: boolean; // inside a runoff retention basin ("cuvette")
+  heat?: RiskLevel; // heat wave vulnerability (Chal_c5), when the grid has it
 };
 
 export type AddressRecord = Address & { risk: Risk }; // one row of the embedded addresses.json
