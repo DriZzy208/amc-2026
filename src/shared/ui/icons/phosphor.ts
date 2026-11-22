@@ -12,6 +12,7 @@ import { CloudSlashIcon as CloudSlash } from 'phosphor-react-native/src/icons/Cl
 import { CurrencyDollarIcon as CurrencyDollar } from 'phosphor-react-native/src/icons/CurrencyDollar';
 import { DropIcon as Drop } from 'phosphor-react-native/src/icons/Drop';
 import { FileTextIcon as FileText } from 'phosphor-react-native/src/icons/FileText';
+import { GearIcon as Gear } from 'phosphor-react-native/src/icons/Gear';
 import { HouseIcon as House } from 'phosphor-react-native/src/icons/House';
 import { HouseLineIcon as HouseLine } from 'phosphor-react-native/src/icons/HouseLine';
 import { InfoIcon as Info } from 'phosphor-react-native/src/icons/Info';
@@ -70,6 +71,7 @@ export const PHOSPHOR_ICONS: Record<IconName, PhosphorIcon> = {
   error: WarningCircle,
   delete: Trash,
   filter: SlidersHorizontal,
+  settings: Gear,
   checkbox: Square,
   'checkbox-checked': CheckSquare,
   offline: CloudSlash,

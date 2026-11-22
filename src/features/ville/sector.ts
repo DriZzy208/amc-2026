@@ -1,10 +1,12 @@
 import { riskBand, type BoroughId, type Sector } from '@/shared/domain';
 
-/** 'all', or one of the three bands of riskBand(). */
-export type RiskFilter = 'all' | 'danger' | 'warning' | 'success';
+/** 'all', one of the three bands of riskBand(), or 'none' for sectors at risk level 0. */
+export type RiskFilter = 'all' | 'danger' | 'warning' | 'success' | 'none';
 
 export function matchesRiskFilter(sector: Sector, filter: RiskFilter): boolean {
-  return filter === 'all' || riskBand(sector.rainRisk) === filter;
+  if (filter === 'all') return true;
+  if (filter === 'none') return sector.rainRisk === 0;
+  return sector.rainRisk > 0 && riskBand(sector.rainRisk) === filter;
 }
 
 /** Appends a 2-hex-digit alpha to a #RRGGBB theme color. */
