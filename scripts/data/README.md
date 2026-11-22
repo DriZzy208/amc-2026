@@ -27,4 +27,9 @@ python scripts/data/build_data.py
 | `assets/data/addresses.json` | `AddressRecord[]` (`src/shared/domain/types.ts`)               | `src/shared/data/addresses.ts`  |
 | `assets/data/sectors.json`   | `SectorRecord[]` = `Sector` + `polygon` (`src/shared/data/types.ts`) | `src/shared/data/sectors.ts` |
 
-Les JSON actuels contiennent les 4 adresses et 6 secteurs de démo. Un tableau vide fait revenir l'app aux fixtures.
+Les JSON contiennent les vraies données : 49 151 adresses des 3 arrondissements (environ 9 Mo) et 14 secteurs, un
+par quartier de référence (`qr-xx`, mêmes ids que `src/features/ville/data/quartiers.json`). Un tableau vide fait
+revenir l'app aux fixtures.
+
+Les téléchargements et les réponses de l'API SQL sont gardés dans `.cache/` : supprimer un fichier le refait. Garder
+le venv hors du dépôt (ESLint lit tout le dossier).
