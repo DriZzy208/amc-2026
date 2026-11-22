@@ -2,10 +2,13 @@ import type { AddressKey, AddressRecord, Building, Permit } from '@/shared/domai
 
 import type { SectorRecord } from './types';
 
-// DEMO FIXTURE, replaced by real data.
-// Four demo addresses chosen to contrast: permit-rich Plateau plex, high-risk Ahuntsic duplex,
-// recent low-risk Saint-Léonard house, riverside Ahuntsic house in a flood zone.
-// 3767 rue de Mentana is real (6 permits 2006-2016); the other three are invented.
+// Demo addresses: 4 real addresses from assets/data/addresses.json, chosen for contrasting risks.
+// Risk from the City's 2025 grid, buildings from the assessment roll (scripts/data/build_data.py run, Nov. 2026).
+//   3767 rue de Mentana       Plateau plex from 1900, heavy rain risk 5
+//   10472 boulevard Saint-Laurent  Ahuntsic house in a retention basin
+//   5835 rue Thierry          Saint-Léonard house, low risk (rain 1)
+//   1410 boulevard Gouin Est  Ahuntsic riverside house, river flood risk 5
+// The buildings and permits below are only used in mock mode (EXPO_PUBLIC_USE_MOCKS not false).
 
 export const DEMO_ADDRESSES: AddressRecord[] = [
   {
@@ -13,36 +16,36 @@ export const DEMO_ADDRESSES: AddressRecord[] = [
     civic: '3767',
     street: 'rue de Mentana',
     borough: 'plateau-mont-royal',
-    lat: 45.5262,
-    lng: -73.5728,
-    risk: { rain: 3, flood: 0, basin: false },
+    lat: 45.52223,
+    lng: -73.56934,
+    risk: { rain: 5, flood: 0, basin: false, heat: 4 },
   },
   {
-    key: '10245|avenue christophe-colomb',
-    civic: '10245',
-    street: 'avenue Christophe-Colomb',
+    key: '10472|boulevard saint-laurent',
+    civic: '10472',
+    street: 'boulevard Saint-Laurent',
     borough: 'ahuntsic-cartierville',
-    lat: 45.5582,
-    lng: -73.6553,
-    risk: { rain: 4, flood: 0, basin: true },
+    lat: 45.54904,
+    lng: -73.66758,
+    risk: { rain: 4, flood: 0, basin: true, heat: 3 },
   },
   {
-    key: '6240|rue de lisieux',
-    civic: '6240',
-    street: 'rue de Lisieux',
+    key: '5835|rue thierry',
+    civic: '5835',
+    street: 'rue Thierry',
     borough: 'saint-leonard',
-    lat: 45.587,
-    lng: -73.596,
-    risk: { rain: 1, flood: 0, basin: false },
+    lat: 45.59203,
+    lng: -73.59506,
+    risk: { rain: 1, flood: 0, basin: false, heat: 4 },
   },
   {
-    key: '1580|boulevard gouin est',
-    civic: '1580',
+    key: '1410|boulevard gouin est',
+    civic: '1410',
     street: 'boulevard Gouin Est',
     borough: 'ahuntsic-cartierville',
-    lat: 45.5664,
-    lng: -73.6428,
-    risk: { rain: 2, flood: 3, basin: false },
+    lat: 45.56354,
+    lng: -73.66454,
+    risk: { rain: 3, flood: 5, basin: false, heat: 2 },
   },
 ];
 
@@ -53,31 +56,31 @@ export const DEMO_BUILDINGS: Record<AddressKey, Building> = {
     floors: 2,
     units: 3,
     usage: 'Logement',
-    matricule: '9940-38-4512-6-000-0000',
+    matricule: '9942-34-8384-3-000-0000',
   },
-  '10245|avenue christophe-colomb': {
-    key: '10245|avenue christophe-colomb',
-    yearBuilt: 1925,
-    floors: 2,
-    units: 2,
-    usage: 'Logement',
-    matricule: '0047-12-8834-1-000-0000',
-  },
-  '6240|rue de lisieux': {
-    key: '6240|rue de lisieux',
-    yearBuilt: 2015,
+  '10472|boulevard saint-laurent': {
+    key: '10472|boulevard saint-laurent',
+    yearBuilt: 1950,
     floors: 2,
     units: 1,
     usage: 'Logement',
-    matricule: '0346-71-2209-4-000-0000',
+    matricule: '9145-74-1267-3-000-0000',
   },
-  '1580|boulevard gouin est': {
-    key: '1580|boulevard gouin est',
-    yearBuilt: 1956,
+  '5835|rue thierry': {
+    key: '5835|rue thierry',
+    yearBuilt: 1963,
     floors: 1,
     units: 1,
     usage: 'Logement',
-    matricule: '0150-55-6012-8-000-0000',
+    matricule: '9750-32-8141-8-000-0000',
+  },
+  '1410|boulevard gouin est': {
+    key: '1410|boulevard gouin est',
+    yearBuilt: 1955,
+    floors: 2,
+    units: 1,
+    usage: 'Logement',
+    matricule: '9147-90-4885-1-000-0000',
   },
 };
 
@@ -126,52 +129,20 @@ export const DEMO_PERMITS: Record<AddressKey, Permit[]> = {
       category: 'other',
     },
   ],
-  '10245|avenue christophe-colomb': [
+  '5835|rue thierry': [
     {
-      id: '10245-1998',
-      date: '1998-08-14',
-      type: 'Transformation',
-      description: 'Réfection de la toiture',
-      category: 'roof',
-    },
-    {
-      id: '10245-2011',
-      date: '2011-05-30',
-      type: 'Transformation',
-      description: 'Remplacement de l’escalier extérieur',
-      category: 'other',
-    },
-  ],
-  '6240|rue de lisieux': [
-    {
-      id: '6240-2015',
-      date: '2015-03-26',
-      type: 'Construction',
-      description: 'Construction d’une habitation unifamiliale isolée',
+      id: '2900110245',
+      date: '2007-10-02',
+      type: 'Agrandissement',
+      description: 'Agrandissement du bâtiment en cour avant et en cour arrière, avec sous-sol.',
       category: 'other',
     },
     {
-      id: '6240-2019',
-      date: '2019-06-12',
-      type: 'Construction',
-      description: 'Construction d’un cabanon',
+      id: '3003213774',
+      date: '2022-12-06',
+      type: 'Aménagement de terrain',
+      description: 'Travaux de rénovation en cour avant (entrée, mur de soutènement, allée de garage)',
       category: 'other',
-    },
-  ],
-  '1580|boulevard gouin est': [
-    {
-      id: '1580-2017',
-      date: '2017-09-05',
-      type: 'Transformation',
-      description: 'Installation d’un clapet antiretour sur le branchement d’égout',
-      category: 'backflow',
-    },
-    {
-      id: '1580-2019',
-      date: '2019-04-23',
-      type: 'Transformation',
-      description: 'Réparation de fissures de fondation',
-      category: 'foundation',
     },
   ],
 };
