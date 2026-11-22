@@ -9,6 +9,7 @@ import {
   getHome,
   hasLegacyDoneActions,
   listWorks,
+  removeHome,
   setHome,
   setActionCompleted,
 } from './api';
@@ -41,6 +42,19 @@ export function useSetHome() {
         client.removeQueries({ queryKey: keys.all, type: 'inactive' });
       }
       client.setQueryData(keys.home, typeof choice === 'string' ? choice : choice.key);
+    },
+    onSettled: invalidate,
+  });
+}
+
+export function useRemoveHome() {
+  const client = useQueryClient();
+  const invalidate = useInvalidateCarnet();
+  return useMutation({
+    mutationFn: (previous: AddressKey) => removeHome(previous),
+    onSuccess: () => {
+      client.removeQueries({ queryKey: keys.all, type: 'inactive' });
+      client.setQueryData(keys.home, null);
     },
     onSettled: invalidate,
   });
