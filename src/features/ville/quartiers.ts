@@ -13,16 +13,7 @@ export type Quartier = {
 
 export const QUARTIERS = raw as Quartier[];
 
-// Temporary link to the demo sectors. Remove it once sectors.json uses the quartier ids (qr-31...).
-const DEMO_SECTOR_IDS: Record<string, string> = {
-  'qr-31': 'plateau-est',
-  'qr-34': 'plateau-ouest',
-  'qr-05': 'ahuntsic-est',
-  'qr-06': 'ahuntsic-riviere',
-  'qr-63': 'saint-leonard-nord',
-  'qr-62': 'saint-leonard-sud',
-};
-
+/** sectors.json uses the quartier ids (qr-31...), so a quartier and its sector share one id. */
 export function sectorIdOf(quartier: Quartier): string {
-  return DEMO_SECTOR_IDS[quartier.id] ?? quartier.id;
+  return quartier.id;
 }
