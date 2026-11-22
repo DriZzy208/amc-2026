@@ -1,5 +1,5 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { router, Stack } from 'expo-router';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, LayoutAnimation, View } from 'react-native';
 
@@ -13,31 +13,53 @@ import { BrandMark } from '../components/BrandMark';
 import { HowToSteps } from '../components/HowToSteps';
 import { NearestAddressButton } from '../components/NearestAddressButton';
 import { SearchField } from '../components/SearchField';
-import { MIN_QUERY_LENGTH, useAddressSearch, useSuggestedAddresses } from '../hooks';
+import {
+  MIN_QUERY_LENGTH,
+  useAddToHistory,
+  useAddressSearch,
+  useRemoveFromHistory,
+  useSearchHistory,
+} from '../hooks';
 
 function openAddress(address: AddressRecord) {
   router.push({ pathname: '/batiment/[key]', params: { key: address.key } });
 }
 
-function ListState({ query }: { query: UseQueryResult<AddressRecord[]> }) {
+function ListState({
+  query,
+  history,
+}: {
+  query: UseQueryResult<AddressRecord[]>;
+  history: boolean;
+}) {
   if (query.isPending) return <LoadingState />;
   if (query.error) return <ErrorState error={query.error} onRetry={query.refetch} />;
+  if (history) {
+    return (
+      <Text color="textMuted" style={{ textAlign: 'center' }}>
+        Aucune recherche récente
+      </Text>
+    );
+  }
   return <EmptyState title="Aucune adresse trouvée" icon="search" />;
 }
 
 export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
   const { spacing } = useTheme();
+  const { focus } = useLocalSearchParams<{ focus?: string }>();
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
   const setHome = useSetHome();
   const searching = text.trim().length >= MIN_QUERY_LENGTH;
   const search = useAddressSearch(text);
-  const suggested = useSuggestedAddresses();
-  const list = searching ? search : suggested;
-  // Focused or typing: suggestions/results under the field. Otherwise (main screen): logo, field and
+  const history = useSearchHistory();
+  const addToHistory = useAddToHistory();
+  const removeFromHistory = useRemoveFromHistory();
+  const list = searching ? search : history;
+  // Focused or typing: history/results under the field. Otherwise (main screen): logo, field and
   // short instructions centered on the screen.
-  const showSuggestions = searching || focused;
-  const idle = !previous && !showSuggestions;
+  const showList = searching || focused;
+  const idle = !previous && !showList;
 
   // Animates the field sliding up from the center (and back down) when the idle layout changes.
   function changeFocus(next: boolean) {
@@ -49,6 +71,7 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
 
   function selectAddress(address: AddressRecord) {
     if (setHome.isPending) return;
+    addToHistory.mutate(address);
     if (!previous) return openAddress(address);
     if (address.key === previous) return router.dismissTo('/carnet');
     setHome.reset();
@@ -64,7 +87,7 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
     <Screen padded={false}>
       {previous ? <Stack.Screen options={{ title: 'Choisir une nouvelle adresse' }} /> : null}
       <FlatList
-        data={showSuggestions ? list.data : []}
+        data={showList ? list.data : []}
         keyExtractor={(address) => address.key}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
@@ -89,6 +112,7 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
               returnKeyType="search"
               onFocus={() => changeFocus(true)}
               onBlur={() => changeFocus(false)}
+              focusSignal={focus}
             />
             {idle ? <HowToSteps /> : null}
             {previous ? <NearestAddressButton selecting onFound={selectAddress} /> : null}
@@ -98,15 +122,21 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
                 {setHome.error.message}
               </Text>
             ) : null}
-            {showSuggestions ? (
+            {showList ? (
               <Text variant="caption" color="textMuted" bold>
-                {searching ? 'Résultats' : 'Suggestions'}
+                {searching ? 'Résultats' : 'Recherches récentes'}
               </Text>
             ) : null}
           </View>
         }
-        ListEmptyComponent={showSuggestions ? <ListState query={list} /> : undefined}
-        renderItem={({ item }) => <AddressRow address={item} onPress={() => selectAddress(item)} />}
+        ListEmptyComponent={showList ? <ListState query={list} history={!searching} /> : undefined}
+        renderItem={({ item }) => (
+          <AddressRow
+            address={item}
+            onPress={() => selectAddress(item)}
+            onRemove={searching ? undefined : () => removeFromHistory.mutate(item.key)}
+          />
+        )}
       />
     </Screen>
   );

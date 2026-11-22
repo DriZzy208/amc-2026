@@ -18,7 +18,9 @@ export function HowToSteps() {
   return (
     <View style={{ gap: spacing.md, paddingHorizontal: spacing.sm }}>
       {steps.map((step) => (
-        <View key={step.icon} style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
+        <View
+          key={step.icon}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.md }}>
           <Icon name={step.icon} size={20} color="primary" />
           <Text color="textMuted" style={{ flex: 1 }}>
             {step.text}

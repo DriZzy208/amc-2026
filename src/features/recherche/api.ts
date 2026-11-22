@@ -1,8 +1,9 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
 import { mock } from '@/shared/api';
 import {
   ADDRESSES,
   applyCivicRanges,
-  DEMO_ADDRESSES,
   nearestCityAddress,
   searchCityAddresses,
 } from '@/shared/data';
@@ -77,6 +78,33 @@ export function nearestAddress(lat: number, lng: number): Promise<AddressRecord 
   return mock(distance(city) < distance(nearest) ? city : nearest);
 }
 
-export function suggestedAddresses(): Promise<AddressRecord[]> {
-  return mock(DEMO_ADDRESSES);
+// Recent searches stay on the phone, most recent first.
+const HISTORY_KEY = 'recherche:history';
+const HISTORY_SIZE = 8;
+
+export async function searchHistory(): Promise<AddressRecord[]> {
+  const raw = await AsyncStorage.getItem(HISTORY_KEY);
+  if (!raw) return [];
+  try {
+    const parsed: unknown = JSON.parse(raw);
+    return Array.isArray(parsed) ? (parsed as AddressRecord[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+async function writeHistory(history: AddressRecord[]): Promise<void> {
+  await AsyncStorage.setItem(HISTORY_KEY, JSON.stringify(history));
+}
+
+/** Puts the address at the top of the history, without duplicates. */
+export async function addToHistory(address: AddressRecord): Promise<void> {
+  const history = await searchHistory();
+  const rest = history.filter((item) => item.key !== address.key);
+  await writeHistory([address, ...rest].slice(0, HISTORY_SIZE));
+}
+
+export async function removeFromHistory(key: AddressRecord['key']): Promise<void> {
+  const history = await searchHistory();
+  await writeHistory(history.filter((item) => item.key !== key));
 }
