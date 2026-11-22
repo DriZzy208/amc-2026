@@ -277,9 +277,22 @@ function bounds(shapes: Shape[]) {
   return { minX, minY, width: Math.max(...xs) + pad - minX, height: Math.max(...ys) + pad - minY };
 }
 
+// The drawings never change: build each one and its bounds once, not on every render of a tile.
+const BUILT = new Map<StatIllustrationName, { shapes: Shape[]; box: ReturnType<typeof bounds> }>();
+
+function drawing(name: StatIllustrationName) {
+  let built = BUILT.get(name);
+  if (!built) {
+    const shapes = DRAWINGS[name]();
+    built = { shapes, box: bounds(shapes) };
+    BUILT.set(name, built);
+  }
+  return built;
+}
+
 /** Width the drawing actually takes in its size x size box (it is fitted to the bottom right). */
 export function drawnWidth(name: StatIllustrationName, size: number): number {
-  const { width, height } = bounds(DRAWINGS[name]());
+  const { width, height } = drawing(name).box;
   return size * Math.min(1, width / height);
 }
 
@@ -289,8 +302,10 @@ export function StatIllustration({ name, size }: { name: StatIllustrationName; s
   // The drawing stays white in both schemes: in dark mode onPrimary turns dark, so use the light text color, a bit dimmed.
   const ink = dark ? colors.text : colors.onPrimary;
   const dim = dark ? 0.9 : 1;
-  const shapes = DRAWINGS[name]();
-  const { minX, minY, width, height } = bounds(shapes);
+  const {
+    shapes,
+    box: { minX, minY, width, height },
+  } = drawing(name);
   const viewBox = `${minX} ${minY} ${width} ${height}`;
 
   // Each face gets a light-to-shade gradient so the white reads as a lit volume.
