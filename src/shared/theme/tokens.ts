@@ -1,4 +1,4 @@
-import { brand } from '@/shared/brand';
+import { brand, onBrandSwitch, type Brand } from '@/shared/brand';
 
 // Design tokens. Neutrals, states and the risk scale are fixed for every brand (aligned on montreal.ca);
 // brand colors come from the active brand (src/shared/brand). Everything else reads from useTheme().
@@ -57,20 +57,21 @@ export const riskScale = {
   },
 } as const;
 
-/** Full palette per scheme: fixed neutrals + fixed risk scale + colors of the active brand. */
-export const palette = {
-  light: {
-    ...neutrals.light,
-    ...riskScale.light,
-    ...brand.colors.light,
-    workProgress: riskScale.light.risk4,
-  },
-  dark: {
-    ...neutrals.dark,
-    ...riskScale.dark,
-    ...brand.colors.dark,
+/** Full palette per scheme: fixed neutrals + fixed risk scale + colors of a brand. */
+function paletteFor(scheme: 'light' | 'dark', active: Brand) {
+  return {
+    ...neutrals[scheme],
+    ...riskScale[scheme],
+    ...active.colors[scheme],
     workProgress: riskScale.dark.risk4,
-  },
+  };
+}
+
+// Updated in place when the brand switches (see shared/brand), so module-level references such as
+// palette.dark keep the current brand colors.
+export const palette = {
+  light: paletteFor('light', brand),
+  dark: paletteFor('dark', brand),
 };
 
 export type ColorName = keyof typeof palette.light;
@@ -79,12 +80,39 @@ export type Colors = Record<ColorName, string>;
 export type FontWeightName = 'regular' | 'medium' | 'semibold' | 'bold';
 export type Fonts = Partial<Record<FontWeightName, string>>;
 
-export const fonts: Fonts = {
-  regular: brand.font.regular,
-  medium: brand.font.medium,
-  semibold: brand.font.semibold,
-  bold: brand.font.bold,
-};
+function fontsFor(active: Brand): Fonts {
+  return {
+    regular: active.font.regular,
+    medium: active.font.medium,
+    semibold: active.font.semibold,
+    bold: active.font.bold,
+  };
+}
+
+export const fonts: Fonts = fontsFor(brand);
+
+type BrandTheme = { light: Colors; dark: Colors; fonts: Fonts };
+const themes = new WeakMap<Brand, BrandTheme>();
+
+/** Palettes and fonts of a brand, one stable object per brand (for useTheme). */
+export function brandTheme(active: Brand): BrandTheme {
+  let theme = themes.get(active);
+  if (!theme) {
+    theme = {
+      light: paletteFor('light', active),
+      dark: paletteFor('dark', active),
+      fonts: fontsFor(active),
+    };
+    themes.set(active, theme);
+  }
+  return theme;
+}
+
+onBrandSwitch((next) => {
+  Object.assign(palette.light, paletteFor('light', next));
+  Object.assign(palette.dark, paletteFor('dark', next));
+  Object.assign(fonts, fontsFor(next));
+});
 
 export const spacing = {
   xs: 4,

@@ -8,7 +8,6 @@ import {
   listSectors,
   markHelpSeen,
 } from './api';
-import { byPriority } from './sector';
 
 const keys = {
   sectors: ['ville', 'sectors'] as const,
@@ -22,11 +21,6 @@ const keys = {
 
 export function useSectors() {
   return useQuery({ queryKey: keys.sectors, queryFn: listSectors });
-}
-
-/** Same cache entry as useSectors, sorted by unprotected buildings (most first). */
-export function usePrioritySectors() {
-  return useQuery({ queryKey: keys.sectors, queryFn: listSectors, select: byPriority });
 }
 
 export function useSector(id: string) {

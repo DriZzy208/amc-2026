@@ -1,7 +1,7 @@
 import { useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Easing, Pressable, View } from 'react-native';
-import Svg, { Defs, LinearGradient, Polygon, Stop } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Polygon, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
@@ -87,6 +87,8 @@ export function buildingKind(type: string | null | undefined): BuildingKind {
 
 // A 2 × 2 footprint, its door on the front left face, a path leading away from it.
 const SIDE = 2;
+// Volume faces: opaque. Details, shadows and the path stay see-through on purpose.
+const SOLID = new Set<string>(['top', 'right', 'left']);
 const DOOR = { x0: 0.75, x1: 1.25, height: 1 };
 const PATH_END = 3.6;
 const FLOOR = 0.8; // height of an upper floor
@@ -151,14 +153,13 @@ function house(): Shape[] {
     },
     onLeft(SIDE, 1.45, 1.8, 0.5, 1),
     ...PANES.map(([a, b]) => onRight(SIDE, a, b, 0.5, 1)),
-    ...box(1.35, 1.65, 0.5, 0.8, 1.6, 2.5),
     // Roof plane facing the viewer, with a small overhang.
     {
       tone: 'top',
       points: [
         [SIDE / 2, -0.1, ridge],
-        [SIDE / 2, SIDE + 0.1, ridge],
-        [SIDE + 0.2, SIDE + 0.1, wall - 0.15],
+        [SIDE / 2, SIDE + 0.2, ridge],
+        [SIDE + 0.2, SIDE + 0.2, wall - 0.15],
         [SIDE + 0.2, -0.1, wall - 0.15],
       ],
     },
@@ -166,9 +167,58 @@ function house(): Shape[] {
       tone: 'right',
       points: [
         [SIDE + 0.2, -0.1, wall - 0.15],
-        [SIDE + 0.2, SIDE + 0.1, wall - 0.15],
-        [SIDE + 0.2, SIDE + 0.1, wall - 0.3],
+        [SIDE + 0.2, SIDE + 0.2, wall - 0.15],
+        [SIDE + 0.2, SIDE + 0.2, wall - 0.3],
         [SIDE + 0.2, -0.1, wall - 0.3],
+      ],
+    },
+    // Barge board along the gable, so the roof overhangs on the left as on the right.
+    {
+      tone: 'left',
+      points: [
+        [-0.2, SIDE + 0.2, 1.25],
+        [1, SIDE + 0.2, 2.4],
+        [2.2, SIDE + 0.2, 1.25],
+        [2.2, SIDE + 0.2, 1.1],
+        [1, SIDE + 0.2, 2.25],
+        [-0.2, SIDE + 0.2, 1.1],
+      ],
+    },
+    // After the roof, so the roof does not cover it.
+    ...chimney(),
+  ];
+}
+
+/** Chimney standing on the front roof slope (ridge at x = 1, z = 2.4, eave at x = 2.2, z = 1.25). */
+function chimney(): Shape[] {
+  const roofZ = (x: number) => 2.4 - ((x - 1) * 1.15) / 1.2;
+  const [x0, x1, y0, y1, top] = [1.35, 1.65, 0.5, 0.8, 2.5];
+  return [
+    {
+      tone: 'left',
+      points: [
+        [x0, y1, roofZ(x0)],
+        [x1, y1, roofZ(x1)],
+        [x1, y1, top],
+        [x0, y1, top],
+      ],
+    },
+    {
+      tone: 'right',
+      points: [
+        [x1, y0, roofZ(x1)],
+        [x1, y1, roofZ(x1)],
+        [x1, y1, top],
+        [x1, y0, top],
+      ],
+    },
+    {
+      tone: 'top',
+      points: [
+        [x0, y0, top],
+        [x1, y0, top],
+        [x1, y1, top],
+        [x0, y1, top],
       ],
     },
   ];
@@ -225,15 +275,18 @@ function useReduceMotion() {
   return enabled;
 }
 
-/** Card leading to the building's record: tapping it opens the door, then makes the building jump. */
+/** Card leading to the building's record (or to the search): tapping it opens the door, then makes the building jump. */
 export function FicheScene({
   title,
   kind,
   onEnter,
+  cta = 'Voir ma fiche',
 }: {
   title: string;
   kind: BuildingKind;
   onEnter: () => void;
+  /** The underlined link under the title. */
+  cta?: string;
 }) {
   const { colors, spacing, radius, dark } = useTheme();
   const id = useId();
@@ -312,12 +365,17 @@ export function FicheScene({
     tone === 'detail' ? 0.45 : tone === 'shadow' ? 0.3 : tone === 'path' ? 0.35 * dim : 1;
   const shapes = (list: Shape[]) =>
     list.map((shape, i) => (
-      <Polygon
-        key={i}
-        points={toPoints(shape.points)}
-        fill={fill(shape.tone)}
-        fillOpacity={opacity(shape.tone)}
-      />
+      <G key={i}>
+        {/* Painted in the card's color first, so faces behind never show through. */}
+        {SOLID.has(shape.tone) ? (
+          <Polygon points={toPoints(shape.points)} fill={colors.primary} />
+        ) : null}
+        <Polygon
+          points={toPoints(shape.points)}
+          fill={fill(shape.tone)}
+          fillOpacity={opacity(shape.tone)}
+        />
+      </G>
     ));
 
   const svgProps = {
@@ -331,7 +389,7 @@ export function FicheScene({
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={`${title}, voir ma fiche`}
+      accessibilityLabel={`${title}, ${cta}`}
       onPress={enter}
       style={({ pressed }) => ({
         minHeight: CARD_HEIGHT,
@@ -376,6 +434,7 @@ export function FicheScene({
             fill={colors.primaryDark}
             fillOpacity={0.45 + 0.5 * doorOpen}
           />
+          <Polygon points={toPoints(doorLeaf(doorOpen * DOOR_OPEN))} fill={colors.primary} />
           <Polygon
             points={toPoints(doorLeaf(doorOpen * DOOR_OPEN))}
             fill={`url(#${id}-${doorOpen > 0 ? 'top' : 'right'})`}
@@ -390,7 +449,7 @@ export function FicheScene({
         <Text
           color={dark ? 'text' : 'onPrimary'}
           style={{ alignSelf: 'flex-start', textDecorationLine: 'underline', opacity: 0.85 * dim }}>
-          Voir ma fiche
+          {cta}
         </Text>
       </View>
     </Pressable>

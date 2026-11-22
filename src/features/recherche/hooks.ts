@@ -1,15 +1,24 @@
-import { keepPreviousData, useMutation, useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import * as Location from 'expo-location';
 
-import { addressAt, nearestAddress, searchAddresses, suggestedAddresses } from './api';
+import type { AddressKey, AddressRecord } from '@/shared/domain';
 
-/** Below this many characters the screen shows suggestions instead of searching. */
+import {
+  addressAt,
+  addToHistory,
+  nearestAddress,
+  removeFromHistory,
+  searchAddresses,
+  searchHistory,
+} from './api';
+
+/** Below this many characters the screen shows the search history instead of searching. */
 export const MIN_QUERY_LENGTH = 2;
 
 const keys = {
   search: (query: string) => ['recherche', 'search', query] as const,
-  suggested: ['recherche', 'suggested'] as const,
   at: (lat: number, lng: number) => ['recherche', 'at', lat, lng] as const,
+  history: ['recherche', 'history'] as const,
 };
 
 // About 1 m: small moves of the map reuse the same lookup.
@@ -37,8 +46,24 @@ export function useAddressAt(position: { latitude: number; longitude: number } |
   });
 }
 
-export function useSuggestedAddresses() {
-  return useQuery({ queryKey: keys.suggested, queryFn: suggestedAddresses });
+export function useSearchHistory() {
+  return useQuery({ queryKey: keys.history, queryFn: searchHistory });
+}
+
+export function useAddToHistory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (address: AddressRecord) => addToHistory(address),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.history }),
+  });
+}
+
+export function useRemoveFromHistory() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: (key: AddressKey) => removeFromHistory(key),
+    onSettled: () => queryClient.invalidateQueries({ queryKey: keys.history }),
+  });
 }
 
 /** Asks for the location permission, reads the GPS position and returns the closest address. */

@@ -1,43 +1,52 @@
 import * as WebBrowser from 'expo-web-browser';
-import { View } from 'react-native';
+import { Pressable, View } from 'react-native';
 
 import type { Subsidy } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Button, Text } from '@/shared/ui';
+import { Text } from '@/shared/ui';
 
-import { SUBSIDY_DETAILS } from '../subsidyDetails';
-import { TABULAR } from '../tabular';
-
-/** One subsidy program: who pays, how much per measure, conditions and the official link. */
-export function SubsidySheet({ subsidy }: { subsidy: Subsidy }) {
-  const { spacing } = useTheme();
-  const details = SUBSIDY_DETAILS[subsidy.id];
+/** One subsidy program, as a sub-point of the aid list: a bullet, the name and the official link. */
+export function SubsidySheet({ subsidy, enabled }: { subsidy: Subsidy; enabled: boolean }) {
+  const { colors, spacing, radius, fontSize } = useTheme();
+  const dot = spacing.xs + 2;
 
   return (
-    <View style={{ gap: spacing.xs }}>
-      <Text bold>{subsidy.name}</Text>
-      <Text variant="caption" color="textMuted">
-        {subsidy.provider}
-      </Text>
-      {details.amounts.map((item) => (
-        <View key={item.label}>
-          <Text color="textMuted">{item.label}</Text>
-          <Text bold style={TABULAR}>
-            {item.amount}
-          </Text>
-        </View>
-      ))}
-      {details.conditions.map((condition) => (
-        <Text key={condition} variant="caption" color="textMuted">
-          • {condition}
-        </Text>
-      ))}
-      <Button
-        title="Voir le programme officiel"
-        variant="ghost"
-        style={{ paddingHorizontal: 0 }}
-        onPress={() => WebBrowser.openBrowserAsync(subsidy.url)}
+    <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+      <View
+        style={{
+          width: dot,
+          height: dot,
+          borderRadius: radius.pill,
+          backgroundColor: colors.primary,
+          // Centered on the first line of the name.
+          marginTop: (fontSize.body * 1.4 - dot) / 2,
+        }}
       />
+      <View style={{ flex: 1 }}>
+        <Text bold accessibilityRole="header">
+          {subsidy.name}
+        </Text>
+        <Pressable
+          accessibilityRole="link"
+          disabled={!enabled}
+          tabIndex={enabled ? 0 : -1}
+          onPress={() => WebBrowser.openBrowserAsync(subsidy.url)}
+          style={({ pressed }) => ({
+            alignSelf: 'flex-start',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            paddingVertical: spacing.xs,
+            opacity: pressed ? 0.7 : 1,
+          })}>
+          <Text
+            weight="semibold"
+            color="primary"
+            style={{ flexShrink: 1, textDecorationLine: 'underline' }}>
+            Voir le programme officiel
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

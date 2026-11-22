@@ -29,7 +29,7 @@ export function SectorRow({ sector, selected, onPress, topExtension = 0 }: Props
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${sector.name}, risque ${risk}, ${sector.callsPer1000} appels pour inondation par 1 000 adresses, ${count} adresses à cibler`}
+      accessibilityLabel={`${sector.name}, risque ${risk}, ${sector.callsPer1000} appels pour inondation par 1 000 adresses, ${count} foyers à risque`}
       onPress={onPress}
       style={({ pressed }) => ({
         height: SECTOR_ROW_HEIGHT + topExtension,
@@ -53,7 +53,7 @@ export function SectorRow({ sector, selected, onPress, topExtension = 0 }: Props
           {count}
         </Text>
         <Text variant="caption" style={{ color: tone.ink }}>
-          à cibler
+          à risque
         </Text>
       </View>
     </Pressable>

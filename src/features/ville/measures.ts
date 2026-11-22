@@ -11,10 +11,6 @@ export const MEASURES: { id: Measure; label: string; available: boolean }[] = [
   { id: 'diagnosis', label: 'Diagnostic de résilience', available: true },
 ];
 
-export function measureLabel(id: Measure): string {
-  return MEASURES.find((measure) => measure.id === id)?.label ?? '';
-}
-
 /**
  * Measures the building sheet would recommend at this address. Same thresholds as the rules of
  * src/features/batiment/actionPlan.ts: keep both in sync. Known backflow valves are only counted

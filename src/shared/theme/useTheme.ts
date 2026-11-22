@@ -1,10 +1,11 @@
 import { useColorScheme } from 'react-native';
 
+import { useBrand } from '@/shared/brand';
+
 import {
-  fonts,
+  brandTheme,
   fontSize,
   letterSpacing,
-  palette,
   radius,
   spacing,
   type Colors,
@@ -22,11 +23,13 @@ export type Theme = {
 };
 
 export function useTheme(): Theme {
+  // Subscribes to the active brand, so every themed component redraws when it switches.
+  const theme = brandTheme(useBrand());
   const dark = useColorScheme() === 'dark';
   return {
     dark,
-    colors: dark ? palette.dark : palette.light,
-    fonts,
+    colors: dark ? theme.dark : theme.light,
+    fonts: theme.fonts,
     spacing,
     radius,
     fontSize,

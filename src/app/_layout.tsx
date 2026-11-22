@@ -5,16 +5,21 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { QueryProvider } from '@/shared/api';
-import { brand, fontFilesFor } from '@/shared/brand';
+import { allBrandFontFiles, useRestoredBrand } from '@/shared/brand';
 import { useTheme } from '@/shared/theme';
 
-// Keep the splash screen until the brand fonts are loaded (none for the system font).
+// Keep the splash screen until the brand fonts are loaded and the brand switched on this phone
+// (hidden /marque screen) is restored.
 SplashScreen.preventAutoHideAsync();
+
+// Every brand's fonts, so a switch on /marque needs no reload.
+const FONT_FILES = allBrandFontFiles();
 
 export default function RootLayout() {
   const { dark, colors } = useTheme();
-  const [fontsLoaded, fontError] = useFonts(fontFilesFor(brand.font));
-  const ready = fontsLoaded || fontError !== null;
+  const [fontsLoaded, fontError] = useFonts(FONT_FILES);
+  const brandRestored = useRestoredBrand();
+  const ready = (fontsLoaded || fontError !== null) && brandRestored;
 
   useEffect(() => {
     if (ready) SplashScreen.hideAsync();
@@ -29,6 +34,7 @@ export default function RootLayout() {
         <StatusBar style="auto" />
         <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
           <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+          <Stack.Screen name="marque" options={{ presentation: 'modal', title: 'Marque' }} />
         </Stack>
       </ThemeProvider>
     </QueryProvider>

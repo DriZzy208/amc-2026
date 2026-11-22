@@ -1,9 +1,9 @@
 import { brand } from '@/shared/brand';
 import { isLinkedCity, type CityBoroughId, type Subsidy, type SubsidyId } from '@/shared/domain';
 
-// Real programs, checked on 2026-11-21 (see docs/PRODUCT.md).
+// Real programs, checked on 2026-11-22 (see docs/PRODUCT.md).
 const RENOPLEX_URL =
-  'https://montreal.ca/communiques-de-presse/loger-la-ville-de-montreal-bonifie-son-programme-renoplex-pour-aider-les-proprietaires-adapter-leur';
+  'https://montreal.ca/programmes/renoplex-subventions-la-renovation-des-immeubles-de-1-5-logements';
 const RENOCLIMAT_URL =
   'https://www.quebec.ca/habitation-territoire/chauffage-consommation-energie/aide-financiere-renovation-ecoenergetique/renoclimat/nouveautes-adaptation-inondations';
 
@@ -17,7 +17,7 @@ export const SUBSIDIES: Record<SubsidyId, Subsidy> = {
   },
   'renoclimat-simple': {
     id: 'renoclimat-simple',
-    name: 'Rénoclimat – Adaptation (parcours simplifié)',
+    name: 'Rénoclimat – Adaptation',
     provider: 'Gouvernement du Québec',
     maxAmount: 'Clapet 700 $, batardeau 800 $, pompe 1 000 $',
     url: RENOCLIMAT_URL,
@@ -39,11 +39,13 @@ export function getSubsidy(id: SubsidyId): Subsidy {
 export const COMMON_PROGRAMS: SubsidyId[] = ['renoclimat-simple', 'renoclimat-accompagne'];
 
 /** Programs available in the app: the common ones plus those of the active brand. */
-export const AVAILABLE_PROGRAMS: SubsidyId[] = [...COMMON_PROGRAMS, ...brand.programs];
+export function availablePrograms(): SubsidyId[] {
+  return [...COMMON_PROGRAMS, ...brand.programs];
+}
 
 export function isProgramAvailable(id: SubsidyId, borough?: CityBoroughId): boolean {
   // A City of Montréal program does not apply in an independent city of the island.
   if (borough && isLinkedCity(borough) && SUBSIDIES[id].provider === 'Ville de Montréal')
     return false;
-  return AVAILABLE_PROGRAMS.includes(id);
+  return availablePrograms().includes(id);
 }
