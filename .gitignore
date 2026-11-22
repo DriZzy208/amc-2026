@@ -52,3 +52,9 @@ scripts/data/.cache/
 # Skills Claude Code installés localement (npx skills add)
 .claude/skills/
 skills-lock.json
+workspace.xml
+/.idea/amc-2026.iml
+Project_Default.xml
+modules.xml
+prettier.xml
+vcs.xml
