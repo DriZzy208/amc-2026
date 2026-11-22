@@ -34,6 +34,7 @@ export function CityMapScreen() {
   const helpSeen = useHelpSeen();
   const markHelpSeen = useMarkHelpSeen();
   const [helpOpen, setHelpOpen] = useState(false);
+  const [focused, setFocused] = useState(false);
   const [selection, setSelection] = useState<{ id: string } | null>(null);
   const [criterion, setCriterion] = useState<Criterion>('flood');
   const [locked, setLocked] = useState(false);
@@ -51,7 +52,11 @@ export function CityMapScreen() {
   useFocusEffect(
     useCallback(() => {
       setStatusBarStyle('light');
-      return () => setStatusBarStyle('auto');
+      setFocused(true);
+      return () => {
+        setStatusBarStyle('auto');
+        setFocused(false);
+      };
     }, []),
   );
 
@@ -61,8 +66,9 @@ export function CityMapScreen() {
   if (stats.error) return <ErrorState error={stats.error} onRetry={stats.refetch} />;
 
   const visible = shownSectors(sectors.data, stats.data, criterion, 'all');
-  // First visit: the explanation opens by itself, once.
-  const showHelp = helpOpen || helpSeen.data === false;
+  // First visit: the explanation opens by itself, once, and only while this tab is on screen:
+  // a sheet presented from a hidden tab never shows and leaves `visible` stuck on true.
+  const showHelp = focused && (helpOpen || helpSeen.data === false);
 
   function closeHelp() {
     setHelpOpen(false);

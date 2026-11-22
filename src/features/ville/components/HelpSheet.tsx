@@ -35,7 +35,10 @@ export function HelpSheet({ visible, onClose }: Props) {
       visible={visible}
       animationType="slide"
       presentationStyle="pageSheet"
-      onRequestClose={onClose}>
+      onRequestClose={onClose}
+      // Swiping the sheet down closes it natively: the state must follow, or the next tap on "?"
+      // sets a value that is already true and nothing opens.
+      onDismiss={onClose}>
       <ScrollView
         style={{ backgroundColor: CITY.surface }}
         contentContainerStyle={{ gap: spacing.lg, padding: spacing.xl }}>
