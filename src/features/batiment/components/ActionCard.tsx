@@ -1,87 +1,79 @@
 import { useState } from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { getSubsidy } from '@/shared/data';
 import type { Action } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Card, Icon, Text } from '@/shared/ui';
+import { Icon, Text, WorkActionIcon } from '@/shared/ui';
 
-import { TABULAR } from '../tabular';
+import { CostPill } from './CostPill';
 import { SubsidySheet } from './SubsidySheet';
+import { TintedCard } from './TintedCard';
 
-/** One gesture of the plan: number, why, cost and aid (folded). Progress is tracked in the carnet. */
-export function ActionCard({ action, position }: { action: Action; position: number }) {
+/** A suggested work with its rationale, estimated cost and available aid. */
+export function ActionCard({ action }: { action: Action }) {
   const { colors, spacing, radius } = useTheme();
   const [aidOpen, setAidOpen] = useState(false);
   const subsidies = action.subsidies.map(getSubsidy);
 
   return (
-    <Card style={{ gap: spacing.md }}>
+    <TintedCard
+      color="primarySoft"
+      hexagon={false}
+      wash
+      style={{
+        gap: spacing.md,
+        borderRadius: radius.lg,
+        borderWidth: StyleSheet.hairlineWidth,
+        borderColor: colors.primary,
+      }}>
       <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: spacing.md }}>
-        <View
-          style={{
-            width: spacing.xl + spacing.sm,
-            height: spacing.xl + spacing.sm,
-            borderRadius: radius.pill,
-            alignItems: 'center',
-            justifyContent: 'center',
-            backgroundColor: colors.surfaceAlt,
-          }}>
-          <Text bold style={TABULAR}>
-            {position}
+        <WorkActionIcon actionId={action.id} />
+        <View style={{ flex: 1, gap: spacing.xs }}>
+          <Text variant="subtitle" accessibilityRole="header">
+            {action.title}
           </Text>
-        </View>
-        <Text variant="subtitle" style={{ flex: 1 }}>
-          {action.title}
-        </Text>
-      </View>
-
-      <Text color="textMuted">{action.why}</Text>
-
-      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-        <Icon name="money" size={20} color="textMuted" />
-        <View style={{ flex: 1 }}>
-          <Text variant="caption" color="textMuted">
-            Coût estimé
-          </Text>
-          <Text bold style={TABULAR}>
-            {action.estimatedCost}
-          </Text>
+          <CostPill
+            amount={action.estimatedCost}
+            accessibilityLabel={`Coût estimé : ${action.estimatedCost}`}
+          />
+          <Text style={{ marginTop: spacing.xs }}>{action.why}</Text>
         </View>
       </View>
 
       {subsidies.length > 0 ? (
         <View
           style={{
-            borderRadius: radius.md,
-            backgroundColor: colors.background,
-            padding: spacing.md,
+            borderTopWidth: StyleSheet.hairlineWidth,
+            borderTopColor: colors.border,
             gap: spacing.md,
           }}>
           <Pressable
             accessibilityRole="button"
             accessibilityState={{ expanded: aidOpen }}
             onPress={() => setAidOpen((open) => !open)}
-            style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
-            <Icon name="shield" size={20} color="textMuted" />
+            style={({ pressed }) => ({
+              flexDirection: 'row',
+              alignItems: 'center',
+              alignSelf: 'stretch',
+              gap: spacing.sm,
+              minHeight: spacing.xl * 2,
+              opacity: pressed ? 0.7 : 1,
+            })}>
+            <Icon name="shield" size={spacing.lg} color="textMuted" />
             <Text bold style={{ flex: 1 }}>
               {subsidies.length > 1
                 ? `${subsidies.length} programmes d’aide`
                 : '1 programme d’aide'}
             </Text>
             <View style={{ transform: [{ rotate: aidOpen ? '90deg' : '0deg' }] }}>
-              <Icon name="chevron-right" size={20} color="textMuted" />
+              <Icon name="chevron-right" size={spacing.lg} color="primary" />
             </View>
           </Pressable>
-          {aidOpen ? (
-            subsidies.map((subsidy) => <SubsidySheet key={subsidy.id} subsidy={subsidy} />)
-          ) : (
-            <Text variant="caption" color="textMuted">
-              {subsidies.map((subsidy) => subsidy.name).join(' · ')}
-            </Text>
-          )}
+          {aidOpen &&
+            subsidies.map((subsidy) => <SubsidySheet key={subsidy.id} subsidy={subsidy} />)}
         </View>
       ) : null}
-    </Card>
+    </TintedCard>
   );
 }

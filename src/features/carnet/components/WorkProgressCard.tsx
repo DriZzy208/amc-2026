@@ -93,7 +93,7 @@ export function WorkProgressCard({ completed, total }: { completed: number; tota
               height={barHeight}
               style={StyleSheet.absoluteFill}
               accessible={false}>
-              <Path d={stripes} fill={colors.text} fillOpacity={0.2} />
+              <Path d={stripes} fill={dark ? colors.text : colors.background} fillOpacity={0.2} />
             </Svg>
           )}
         </Animated.View>

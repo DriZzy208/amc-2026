@@ -30,9 +30,9 @@ const RULES: Rule[] = [
   {
     id: 'backflow-valve',
     applies: (input) => input.risk.rain >= 3 && !hasKnownBackflowValve(input),
-    build: ({ risk }) => ({
+    build: () => ({
       title: 'Installer un clapet antiretour',
-      why: `Votre secteur a un risque de pluie de ${risk.rain} sur 5 et aucun clapet n’est connu.`,
+      why: 'Aide à empêcher les eaux usées de remonter dans le sous-sol.',
       estimatedCost: '800 à 1 500 $',
       subsidies: ['renoclimat-simple', 'renoplex'],
       workType: 'backflow',
@@ -41,9 +41,9 @@ const RULES: Rule[] = [
   {
     id: 'resilience-diagnosis',
     applies: ({ risk }) => risk.flood >= 2,
-    build: ({ risk }) => ({
+    build: () => ({
       title: 'Faire un diagnostic de résilience',
-      why: `Votre adresse est en zone de crue (niveau ${risk.flood} sur 5) : un diagnostic indique les travaux à faire en priorité.`,
+      why: 'Repère les points faibles du bâtiment pour cibler les travaux les plus utiles.',
       estimatedCost: 'Inclus dans le parcours accompagné',
       subsidies: ['renoclimat-accompagne'],
       workType: 'other',
@@ -54,7 +54,7 @@ const RULES: Rule[] = [
     applies: ({ risk }) => risk.basin,
     build: () => ({
       title: 'Prévoir un batardeau amovible',
-      why: 'Votre bâtiment est dans une cuvette où l’eau de ruissellement s’accumule lors des fortes pluies.',
+      why: 'Limite l’entrée de l’eau de ruissellement par les portes et les ouvertures basses.',
       estimatedCost: '300 à 1 000 $',
       subsidies: ['renoclimat-simple'],
       workType: 'barrier',
@@ -63,9 +63,9 @@ const RULES: Rule[] = [
   {
     id: 'sump-pump',
     applies: ({ risk }) => risk.rain >= 4,
-    build: ({ risk }) => ({
+    build: () => ({
       title: 'Installer une pompe submersible avec batterie',
-      why: `Avec un risque de pluie de ${risk.rain} sur 5, une pompe évacue l’eau avant qu’elle n’envahisse le sous-sol.`,
+      why: 'Évacue l’eau du puisard et prend le relais sur batterie en cas de panne de courant.',
       estimatedCost: '1 000 à 2 500 $',
       subsidies: ['renoclimat-simple'],
       workType: 'sump-pump',
@@ -75,9 +75,9 @@ const RULES: Rule[] = [
     id: 'drain-check',
     applies: ({ building }) =>
       building.yearBuilt !== null && building.yearBuilt < OLD_BUILDING_YEAR,
-    build: ({ building }) => ({
+    build: () => ({
       title: 'Faire inspecter le drain français',
-      why: `Construit en ${building.yearBuilt}, votre bâtiment a sans doute un drain d’origine qui peut être bouché ou fissuré.`,
+      why: 'Repère les bouchons et les fissures qui nuisent au drainage autour des fondations.',
       estimatedCost: '150 à 400 $ (inspection caméra)',
       subsidies: ['renoplex'],
       workType: 'drain',
@@ -97,12 +97,5 @@ export function buildActionPlan(input: ActionPlanInput): Action[] {
 
 /** Keep completed personal actions in the record; public permits still shape recommendations. */
 export function buildActionChecklist(input: ActionPlanInput): Action[] {
-  return buildActionPlan({ ...input, works: [] }).map((action) =>
-    action.id === 'backflow-valve'
-      ? {
-          ...action,
-          why: `Avec un risque de pluie de ${input.risk.rain} sur 5, un clapet limite les refoulements.`,
-        }
-      : action,
-  );
+  return buildActionPlan({ ...input, works: [] });
 }

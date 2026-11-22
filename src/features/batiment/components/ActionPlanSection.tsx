@@ -51,25 +51,25 @@ export function ActionPlanSection({
       onContentSizeChange={scrollToTarget}
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{
-        gap: spacing.md,
+        gap: spacing.lg,
         flexGrow: 1,
         paddingBottom: HOME_BUTTON_CLEARANCE,
       }}>
       {plan.data?.length === 0 ? (
         <EmptyState
-          title="Aucun geste urgent"
-          message="Le risque connu pour cette adresse ne demande pas de travaux prioritaires."
+          title="Aucun travail recommandé"
+          message="Les données disponibles ne suggèrent aucun travail pour cette adresse."
           icon="shield"
         />
       ) : null}
       {/* The rule engine bounds the plan to five cards. */}
-      {plan.data?.map((action, index) => (
+      {plan.data?.map((action) => (
         <View
           key={action.id}
           onLayout={(event) => {
             if (action.id === actionId) setTarget({ id: action.id, y: event.nativeEvent.layout.y });
           }}>
-          <ActionCard action={action} position={index + 1} />
+          <ActionCard action={action} />
         </View>
       ))}
     </ScrollView>

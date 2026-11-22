@@ -9,17 +9,9 @@ import Animated, {
   withSpring,
 } from 'react-native-reanimated';
 
-import type { Action, ActionId, AddressKey } from '@/shared/domain';
+import type { Action, AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Card, Icon, Text, type IconName } from '@/shared/ui';
-
-const WORK_ICONS: Record<ActionId, IconName> = {
-  'backflow-valve': 'backflow-valve',
-  'sump-pump': 'sump-pump',
-  barrier: 'barrier',
-  'drain-check': 'drain',
-  'resilience-diagnosis': 'diagnosis',
-};
+import { Card, Icon, Text, WorkActionIcon } from '@/shared/ui';
 
 export function WorkSuggestionCard({
   action,
@@ -62,18 +54,7 @@ export function WorkSuggestionCard({
         borderWidth: StyleSheet.hairlineWidth * 2,
         borderColor: completed ? colors.primary : colors.border,
       }}>
-      <View
-        style={{
-          alignSelf: 'flex-start',
-          width: spacing.xl + spacing.md,
-          height: spacing.xl + spacing.md,
-          borderRadius: radius.md,
-          backgroundColor: colors.primarySoft,
-          alignItems: 'center',
-          justifyContent: 'center',
-        }}>
-        <Icon name={WORK_ICONS[action.id]} color="primary" size={spacing.xl} />
-      </View>
+      <WorkActionIcon actionId={action.id} />
       <View style={{ flex: 1 }}>
         <Text weight="semibold" color={completed ? 'textMuted' : 'text'}>
           {action.title}

@@ -5,4 +5,5 @@ export * from './Input';
 export * from './Screen';
 export * from './StateViews';
 export * from './Text';
+export * from './WorkActionIcon';
 export type { IconName } from './icons/names';

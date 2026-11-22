@@ -63,7 +63,7 @@ export const palette = {
     ...neutrals.light,
     ...riskScale.light,
     ...brand.colors.light,
-    workProgress: riskScale.light.risk4,
+    workProgress: riskScale.dark.risk4,
   },
   dark: {
     ...neutrals.dark,
