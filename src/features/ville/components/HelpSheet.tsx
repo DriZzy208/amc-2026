@@ -7,20 +7,16 @@ import { CITY } from '../cityColors';
 
 const POINTS: { title: string; body: string }[] = [
   {
-    title: 'Les couleurs',
-    body: 'Chaque quartier prend la couleur de son niveau de risque pour le critère choisi en haut à droite : inondation ou chaleur.',
+    title: 'Couleur',
+    body: 'Le niveau de risque du quartier pour le critère choisi.',
   },
   {
     title: 'À cibler',
-    body: 'Le nombre d’adresses à qui la fiche bâtiment recommanderait la mesure choisie, par exemple un clapet antiretour. « Toutes les mesures » compte les adresses qui ont au moins une recommandation. Les clapets connus par permis sont déjà retirés.',
+    body: 'Les adresses où au moins une mesure contre l’inondation est recommandée, sans les clapets déjà connus.',
   },
   {
-    title: 'L’ordre de la liste',
-    body: 'Les quartiers où les pompiers interviennent le plus souvent pour des inondations, rapporté à 1 000 adresses, viennent en premier : c’est là qu’une campagne a le plus d’effet, pas forcément dans les plus grands quartiers.',
-  },
-  {
-    title: 'Le détail',
-    body: 'Touchez un quartier, sur la carte ou dans la liste, pour voir tous ses chiffres.',
+    title: 'Ordre',
+    body: 'Les quartiers où les pompiers interviennent le plus pour des inondations, par 1 000 adresses, en premier.',
   },
 ];
 
@@ -28,7 +24,7 @@ type Props = { visible: boolean; onClose: () => void };
 
 /** What this screen shows and how to read it. Opens by itself on the first visit. */
 export function HelpSheet({ visible, onClose }: Props) {
-  const { spacing } = useTheme();
+  const { spacing, radius } = useTheme();
 
   return (
     <Modal
@@ -46,8 +42,7 @@ export function HelpSheet({ visible, onClose }: Props) {
           Où agir en priorité
         </Text>
         <Text style={{ color: CITY.textMuted }}>
-          Cette carte montre les quartiers où des mesures contre les inondations protégeraient le
-          plus de bâtiments.
+          Les quartiers où une campagne contre les inondations aurait le plus d’effet.
         </Text>
         {POINTS.map((point) => (
           <View key={point.title} style={{ gap: spacing.xs }}>
@@ -57,7 +52,11 @@ export function HelpSheet({ visible, onClose }: Props) {
             <Text style={{ color: CITY.textMuted }}>{point.body}</Text>
           </View>
         ))}
-        <Button title="Compris" onPress={onClose} />
+        <Button
+          title="Compris"
+          onPress={onClose}
+          style={{ alignSelf: 'center', width: '70%', borderRadius: radius.sm }}
+        />
       </ScrollView>
     </Modal>
   );

@@ -48,6 +48,12 @@ const IONICONS: Record<IconName, IoniconName> = {
   'checkbox-checked': 'checkbox',
   offline: 'cloud-offline-outline',
   shield: 'shield-checkmark-outline',
+  heat: 'thermometer-outline',
+  storm: 'thunderstorm-outline',
+  drought: 'sunny-outline',
+  pipe: 'water-outline',
+  ground: 'layers-outline',
+  contamination: 'flask-outline',
 };
 
 export type IconProps = {

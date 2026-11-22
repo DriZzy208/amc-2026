@@ -120,7 +120,7 @@ export function CityMapScreen() {
           <MapRoundButton
             icon="help"
             label="Comprendre cette carte"
-            placement={{ top: insets.top + spacing.xxl, right: spacing.lg }}
+            placement={{ top: insets.top + spacing.xxl + spacing.xs, right: spacing.xl }}
             onPress={() => {
               setHelpKey((key) => key + 1);
               setHelpOpen(true);

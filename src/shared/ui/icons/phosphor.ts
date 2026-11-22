@@ -35,6 +35,12 @@ import { WarningIcon as Warning } from 'phosphor-react-native/src/icons/Warning'
 import { WarningCircleIcon as WarningCircle } from 'phosphor-react-native/src/icons/WarningCircle';
 import { WrenchIcon as Wrench } from 'phosphor-react-native/src/icons/Wrench';
 import { XIcon as X } from 'phosphor-react-native/src/icons/X';
+import { ThermometerHotIcon as ThermometerHot } from 'phosphor-react-native/src/icons/ThermometerHot';
+import { WindIcon as Wind } from 'phosphor-react-native/src/icons/Wind';
+import { SunIcon as Sun } from 'phosphor-react-native/src/icons/Sun';
+import { PipeIcon as Pipe } from 'phosphor-react-native/src/icons/Pipe';
+import { ShovelIcon as Shovel } from 'phosphor-react-native/src/icons/Shovel';
+import { FlaskIcon as Flask } from 'phosphor-react-native/src/icons/Flask';
 
 import type { IconName } from './names';
 
@@ -78,4 +84,10 @@ export const PHOSPHOR_ICONS: Record<IconName, PhosphorIcon> = {
   'checkbox-checked': CheckSquare,
   offline: CloudSlash,
   shield: ShieldCheck,
+  heat: ThermometerHot,
+  storm: Wind,
+  drought: Sun,
+  pipe: Pipe,
+  ground: Shovel,
+  contamination: Flask,
 };

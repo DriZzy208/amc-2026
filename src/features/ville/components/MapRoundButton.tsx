@@ -17,7 +17,7 @@ type Props = {
   expanded?: boolean;
   onPress: () => void;
   /** Where the button sits. Defaults to the top right of the map, below the status bar. */
-  placement?: { top: number; right: number };
+  placement?: { top: number; left?: number; right?: number };
 };
 
 /** Round control floating at the top right of the map, below the status bar. */
@@ -41,7 +41,9 @@ export function MapRoundButton({
       style={{
         position: 'absolute',
         top: placement?.top ?? top + spacing.sm,
-        right: placement?.right ?? spacing.lg,
+        ...(placement?.left !== undefined
+          ? { left: placement.left }
+          : { right: placement?.right ?? spacing.lg }),
         width: MAP_BUTTON_SIZE,
         height: MAP_BUTTON_SIZE,
         borderRadius: MAP_BUTTON_SIZE / 2,
