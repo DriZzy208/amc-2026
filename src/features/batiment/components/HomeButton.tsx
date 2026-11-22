@@ -48,10 +48,10 @@ export function HomeButton({ addressKey }: { addressKey: AddressKey }) {
           // Soft black shadow so it reads as floating over the content. No hex in features: the
           // darkest token of each scheme (text in light, background in dark) is near black.
           shadowColor: dark ? colors.background : colors.text,
-          shadowOpacity: 0.3,
-          shadowRadius: spacing.md,
-          shadowOffset: { width: 0, height: spacing.xs },
-          elevation: 6,
+          shadowOpacity: 0.4,
+          shadowRadius: spacing.lg,
+          shadowOffset: { width: 0, height: spacing.sm },
+          elevation: 12,
         })}>
         {setHome.isPending ? (
           <ActivityIndicator color={dark ? colors.text : colors.onPrimary} />

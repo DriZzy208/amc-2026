@@ -8,7 +8,7 @@ import { BOROUGH_NAMES } from '../types';
 
 const PIN_SIZE = 40;
 
-/** One address to open: a pin on the pale brand green, the address and its borough, a chevron. */
+/** One address to open: a pin, the address and its borough, a chevron. */
 export function AddressRow({ address, onPress }: { address: AddressRecord; onPress: () => void }) {
   const { colors, spacing, radius } = useTheme();
 
@@ -28,10 +28,8 @@ export function AddressRow({ address, onPress }: { address: AddressRecord; onPre
         style={{
           width: PIN_SIZE,
           height: PIN_SIZE,
-          borderRadius: radius.md,
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: colors.primarySoft,
         }}>
         <Icon name="location" size={20} color="primaryDark" />
       </View>

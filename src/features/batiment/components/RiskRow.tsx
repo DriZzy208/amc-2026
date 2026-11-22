@@ -1,26 +1,34 @@
 import { View } from 'react-native';
 
-import { riskLabel, type RiskLevel } from '@/shared/domain';
+import { riskColor, riskLabel, type RiskLevel } from '@/shared/domain';
 import { useTheme, type ColorName } from '@/shared/theme';
 import { Icon, Text, type IconName } from '@/shared/ui';
 
 import { TABULAR } from '../tabular';
 
-/** One factor of the flood risk on its own line: the word for a score, or a plain value. */
+const DOT_SIZE = 10;
+
+/**
+ * One factor on its own line: icon, label (and an optional detail under it), then either a score
+ * (colored dot and word) or a plain value.
+ */
 export function RiskRow({
   icon,
   label,
   level,
   value,
+  detail,
   ink,
 }: {
   icon: IconName;
   label: string;
-  level?: RiskLevel;
+  level?: RiskLevel | null;
   value?: string;
+  detail?: string;
   ink: ColorName;
 }) {
-  const { spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
+  const scored = level !== undefined && level !== null;
 
   return (
     <View
@@ -31,12 +39,31 @@ export function RiskRow({
         paddingVertical: spacing.sm,
       }}>
       <Icon name={icon} size={20} color={ink} />
-      <Text color={ink} style={{ flex: 1, opacity: 0.85 }}>
-        {label}
-      </Text>
-      <Text bold color={ink} style={TABULAR}>
-        {level !== undefined ? riskLabel(level) : value}
-      </Text>
+      <View style={{ flex: 1 }}>
+        <Text color={ink} style={{ opacity: 0.85 }}>
+          {label}
+        </Text>
+        {detail ? (
+          <Text variant="caption" color={ink} style={[TABULAR, { opacity: 0.7 }]}>
+            {detail}
+          </Text>
+        ) : null}
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
+        {scored ? (
+          <View
+            style={{
+              width: DOT_SIZE,
+              height: DOT_SIZE,
+              borderRadius: radius.pill,
+              backgroundColor: colors[riskColor(level)],
+            }}
+          />
+        ) : null}
+        <Text bold color={ink} style={TABULAR}>
+          {scored ? riskLabel(level) : (value ?? 'Non évalué')}
+        </Text>
+      </View>
     </View>
   );
 }

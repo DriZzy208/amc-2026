@@ -8,9 +8,10 @@ import { Icon, Text, type IconName } from '@/shared/ui';
 import { formatIsoDate } from '../formatDate';
 import type { HistoryEntry } from '../types';
 
-const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; icon: IconName }> =
+// A plain City permit is the common case: its tag has no icon. Verified and declared works keep theirs.
+const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; icon?: IconName }> =
   {
-    permit: { label: 'Permis de la Ville', color: 'textMuted', icon: 'document' },
+    permit: { label: 'Permis de la Ville', color: 'textMuted' },
     'permit-verified': { label: 'Vérifié par permis', color: 'success', icon: 'verified' },
     declared: { label: 'Déclaré par vous', color: 'warning', icon: 'tool' },
   };
@@ -46,7 +47,7 @@ export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean
           borderRadius: radius.sm,
           backgroundColor: colors.surfaceAlt,
         }}>
-        <Icon name={badge.icon} size={16} color={badge.color} />
+        {badge.icon ? <Icon name={badge.icon} size={16} color={badge.color} /> : null}
         <Text variant="caption" bold>
           {badge.label}
         </Text>

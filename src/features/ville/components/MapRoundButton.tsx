@@ -16,51 +16,53 @@ type Props = {
   active?: boolean;
   expanded?: boolean;
   onPress: () => void;
+  /** Where the button sits. Defaults to the top right of the map, below the status bar. */
+  placement?: { top: number; left?: number; right?: number };
 };
 
 /** Round control floating at the top right of the map, below the status bar. */
-export function MapRoundButton({ icon, label, active = false, expanded, onPress }: Props) {
+export function MapRoundButton({
+  icon,
+  label,
+  active = false,
+  expanded,
+  onPress,
+  placement,
+}: Props) {
   const { spacing } = useTheme();
   const { top } = useSafeAreaInsets();
 
   return (
-    // The Pressable is the outer view: an interactive glass view keeps the touches on a device.
-    <Pressable
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      accessibilityState={{ expanded }}
-      onPress={onPress}
-      hitSlop={spacing.sm}
+    <GlassView
+      glassEffectStyle="regular"
+      colorScheme="dark"
+      tintColor={active ? CITY.primary : undefined}
+      isInteractive
       style={{
         position: 'absolute',
-        top: top + spacing.sm,
-        right: spacing.lg,
+        top: placement?.top ?? top + spacing.sm,
+        ...(placement?.left !== undefined
+          ? { left: placement.left }
+          : { right: placement?.right ?? spacing.lg }),
         width: MAP_BUTTON_SIZE,
         height: MAP_BUTTON_SIZE,
+        borderRadius: MAP_BUTTON_SIZE / 2,
+        // Before iOS 26 the glass view is a plain view, so it needs its own surface.
+        backgroundColor: isLiquidGlassAvailable()
+          ? undefined
+          : active
+            ? CITY.primary
+            : CITY.surface,
       }}>
-      {({ pressed }) => (
-        <GlassView
-          pointerEvents="none"
-          glassEffectStyle="regular"
-          colorScheme="dark"
-          tintColor={active ? CITY.primary : undefined}
-          style={{
-            flex: 1,
-            alignItems: 'center',
-            justifyContent: 'center',
-            borderRadius: MAP_BUTTON_SIZE / 2,
-            opacity: pressed ? 0.7 : 1,
-            // Before iOS 26 the glass view is a plain view, so it needs its own surface.
-            backgroundColor: isLiquidGlassAvailable()
-              ? undefined
-              : active
-                ? CITY.primary
-                : CITY.surface,
-          }}>
-          {/* No `active` here: the gear stays an outline, even while its menu is open. */}
-          <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
-        </GlassView>
-      )}
-    </Pressable>
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={label}
+        accessibilityState={{ expanded }}
+        onPress={onPress}
+        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
+        {/* No `active` here: the gear stays an outline, even while its menu is open. */}
+        <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
+      </Pressable>
+    </GlassView>
   );
 }

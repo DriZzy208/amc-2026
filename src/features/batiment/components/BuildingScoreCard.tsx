@@ -1,13 +1,12 @@
-import { View } from 'react-native';
+import { Alert, Pressable, View } from 'react-native';
 
 import { riskLabel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Text } from '@/shared/ui';
+import { Icon, Text } from '@/shared/ui';
 
 import { scoreLevel, type BuildingScore } from '../buildingScore';
-import { TABULAR } from '../tabular';
-import { RiskScale } from './RiskScale';
-import { TintedCard } from './TintedCard';
+import { lessExposedShare } from '../scoreRank';
+import { ScoreArc } from './ScoreArc';
 
 function levelText(score: BuildingScore) {
   const low = riskLabel(scoreLevel(score.low));
@@ -15,46 +14,58 @@ function levelText(score: BuildingScore) {
   return low === high ? low : `${low} à ${high.toLowerCase()}`;
 }
 
-/** The headline of the sheet: overall exposure, with how much of it is backed by data. */
+const EXPLANATION =
+  'Inondation, chaleur, tempêtes, sécheresse et plomb réunis. Plus le score est haut, plus l’adresse est exposée.';
+
+function explanation(score: BuildingScore | null) {
+  if (!score) return EXPLANATION;
+  const share = lessExposedShare(score);
+  const rank =
+    share === null ? '' : `\n\nPlus exposée que ${share} % des adresses couvertes par l’app.`;
+  return `${EXPLANATION}${rank}\n\nDonnées disponibles : ${score.coverage} %`;
+}
+
+/** The headline of the sheet, straight on the page: overall score on a gauge, the explanation behind a help button. */
 export function BuildingScoreCard({ score }: { score: BuildingScore | null }) {
-  const { spacing, dark } = useTheme();
-  // White on the card in both schemes, like the flood card.
-  const ink = dark ? 'text' : 'onPrimary';
+  const { spacing } = useTheme();
 
   return (
-    <TintedCard color="primary" hexagon={false} style={{ gap: spacing.md }}>
-      <Text color={ink} style={{ opacity: 0.85 }}>
-        Exposition du bâtiment
-      </Text>
+    <View style={{ gap: spacing.md, paddingTop: spacing.md, paddingBottom: spacing.lg }}>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          justifyContent: 'center',
+          gap: spacing.sm,
+        }}>
+        <Text variant="subtitle">Risque global</Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Comment le score est calculé"
+          hitSlop={spacing.md}
+          onPress={() => Alert.alert('Risque global', explanation(score))}>
+          <Icon name="help" size={18} color="textMuted" />
+        </Pressable>
+      </View>
       {score ? (
         <>
-          <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
-            <Text variant="display" color={ink} style={TABULAR}>
-              {score.low === score.high ? score.low : `${score.low} à ${score.high}`}
-            </Text>
-            <Text variant="subtitle" color={ink} style={[TABULAR, { opacity: 0.85 }]}>
-              /100
-            </Text>
-          </View>
-          <Text variant="subtitle" color={ink}>
-            {levelText(score)}
-          </Text>
-          <RiskScale level={scoreLevel(score.low)} />
-          <Text color={ink}>
-            Mesure les risques physiques de l’emplacement, pas l’état du bâtiment.
-          </Text>
-          <Text variant="caption" color={ink} style={[TABULAR, { opacity: 0.85 }]}>
-            Couverture des données : {score.coverage} %
-          </Text>
+          <ScoreArc
+            low={Math.round(score.low)}
+            high={Math.round(score.high)}
+            label={levelText(score)}
+            ink="text"
+          />
         </>
       ) : (
         <>
-          <Text variant="display" color={ink}>
+          <Text variant="display" center>
             Non évalué
           </Text>
-          <Text color={ink}>Le score d’inondation manque pour cette adresse.</Text>
+          <Text color="textMuted" center>
+            Le score d’inondation manque pour cette adresse.
+          </Text>
         </>
       )}
-    </TintedCard>
+    </View>
   );
 }
