@@ -97,6 +97,8 @@ export function ScoreArc({
   const highNow = Math.round(high * shown);
   const fill = colors[riskColor(scoreLevel(lowNow))];
   const share = (value: number) => Math.min(1, Math.max(0, value / MAX));
+  // A range's longer text reaches up to the arc: lower it a little so it does not touch the bar.
+  const drop = low === high ? 0 : spacing.lg;
 
   return (
     <View
@@ -104,7 +106,7 @@ export function ScoreArc({
       accessibilityLabel={
         low === high ? `Score ${low} sur 100` : `Score de ${low} à ${high} sur 100`
       }
-      style={{ alignSelf: 'center', width: WIDTH, height: HEIGHT }}>
+      style={{ alignSelf: 'center', width: WIDTH, height: HEIGHT + drop }}>
       <Svg width={WIDTH} height={HEIGHT}>
         <Path
           d={arc(0, 1)}
