@@ -39,11 +39,13 @@ export function getSubsidy(id: SubsidyId): Subsidy {
 export const COMMON_PROGRAMS: SubsidyId[] = ['renoclimat-simple', 'renoclimat-accompagne'];
 
 /** Programs available in the app: the common ones plus those of the active brand. */
-export const AVAILABLE_PROGRAMS: SubsidyId[] = [...COMMON_PROGRAMS, ...brand.programs];
+export function availablePrograms(): SubsidyId[] {
+  return [...COMMON_PROGRAMS, ...brand.programs];
+}
 
 export function isProgramAvailable(id: SubsidyId, borough?: CityBoroughId): boolean {
   // A City of Montréal program does not apply in an independent city of the island.
   if (borough && isLinkedCity(borough) && SUBSIDIES[id].provider === 'Ville de Montréal')
     return false;
-  return AVAILABLE_PROGRAMS.includes(id);
+  return availablePrograms().includes(id);
 }
