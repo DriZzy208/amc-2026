@@ -55,15 +55,13 @@ export function BuildingScoreCard({
         </Pressable>
       </View>
       {score ? (
-        <>
-          <ScoreArc
-            low={Math.round(score.low)}
-            high={Math.round(score.high)}
-            label={levelText(score)}
-            ink="text"
-            ready={ready}
-          />
-        </>
+        <ScoreArc
+          low={Math.round(score.low)}
+          high={Math.round(score.high)}
+          label={levelText(score)}
+          ink="text"
+          ready={ready}
+        />
       ) : (
         <>
           <Text variant="display" center>

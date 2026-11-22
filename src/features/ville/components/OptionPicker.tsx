@@ -99,7 +99,7 @@ function FallbackPicker<T extends string>({ name, options, value, onChange, tone
     <View ref={triggerRef}>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel={`Critère : ${label}`}
+        accessibilityLabel={`${name} : ${label}`}
         accessibilityState={{ expanded: anchor !== null }}
         onPress={openMenu}
         hitSlop={spacing.sm}

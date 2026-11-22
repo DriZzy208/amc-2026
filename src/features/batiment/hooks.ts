@@ -6,12 +6,11 @@ import { useWorks } from '@/features/carnet/hooks';
 import type { Action, AddressKey, AddressRecord } from '@/shared/domain';
 
 import { buildActionChecklist, buildActionPlan } from './actionPlan';
+import { addressLevels } from './addressRisk';
 import { getAddress, getBuilding, getLeadResult, getPermits, getSurfaces } from './api';
 import { computeBuildingScore } from './buildingScore';
-import { extraHazards } from './climateHazards';
 import { buildHistory } from './history';
 import { localContext } from './localContext';
-import { overallRisk } from './riskSummary';
 import { siteFlags } from './siteFlags';
 import type { HistoryEntry } from './types';
 
@@ -66,13 +65,10 @@ export function useLeadResult(key: AddressKey) {
 export function useBuildingScore(address: AddressRecord) {
   const lead = useLeadResult(address.key);
   const surfaces = useSurfaces(address.key);
-  const { risk } = address;
-  const { storm, drought } = useMemo(() => extraHazards(address.key), [address.key]);
+  // Same levels as the City tab and the score rank, from the same function.
+  const { flood, heat, storm, drought } = useMemo(() => addressLevels(address), [address]);
   const sites = useMemo(() => siteFlags(address.key), [address.key]);
   const context = useMemo(() => localContext(address.key), [address.key]);
-  const heat = risk.heat ?? null;
-  // The data script writes 0 when no grid cell was found, and the grid's own rain levels start at 1.
-  const flood = risk.rain === 0 ? null : overallRisk(risk);
   const score = useMemo(
     () => computeBuildingScore({ flood, heat, storm, drought, lead: lead.data?.status ?? null }),
     [flood, heat, storm, drought, lead.data?.status],
