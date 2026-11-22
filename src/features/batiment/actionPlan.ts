@@ -90,7 +90,8 @@ const RULES: Rule[] = [
       title: 'Faire inspecter le drain français',
       why: `Construit en ${building.yearBuilt}, votre bâtiment a sans doute un drain d’origine qui peut être bouché ou fissuré.`,
       estimatedCost: '150 à 400 $ (inspection caméra)',
-      subsidies: ['renoplex'],
+      // RénoPlex funds installing or replacing a French drain, not inspecting one.
+      subsidies: [],
       workType: 'drain',
     }),
   },
