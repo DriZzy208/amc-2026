@@ -1,4 +1,5 @@
 import raw from '@/assets/data/siteFlags.json';
+import { cityContextAt } from '@/shared/data';
 import type { AddressKey } from '@/shared/domain';
 
 import { addressPosition, matchesAddresses } from './climateHazards';
@@ -21,10 +22,15 @@ let sets: { inside: Set<AddressKey>; near: Set<AddressKey>; listed: Set<AddressK
 
 /** Null values mean "not evaluated": the file was built from other addresses. */
 export function siteFlags(key: AddressKey): SiteFlags {
-  // Addresses outside this file were not evaluated: never report them as clear.
-  if (!matchesAddresses(file) || addressPosition(key) === undefined) {
-    return { quarry: null, contaminated: null };
+  if (addressPosition(key) === undefined) {
+    const city = cityContextAt(key);
+    // An address found in no file was not evaluated: never report it as clear.
+    if (!city) return { quarry: null, contaminated: null };
+    const code = Number(city.file.sites[city.position]);
+    const quarry = code % 3 === 2 ? 'inside' : code % 3 === 1 ? 'near' : 'none';
+    return { quarry, contaminated: code >= 3 };
   }
+  if (!matchesAddresses(file)) return { quarry: null, contaminated: null };
   sets ??= {
     inside: new Set(file.quarryInside),
     near: new Set(file.quarryNear),

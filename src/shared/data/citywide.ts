@@ -1,15 +1,19 @@
 import raw from '@/assets/data/citywide/index.json';
 import {
   bareAddressKey,
+  civicMatchRank,
+  matchesStreet,
   normalizeStreet,
   splitAddressKey,
   toAddressKey,
   type AddressKey,
+  type AddressQuery,
   type AddressRecord,
   type CityBoroughId,
   type RiskLevel,
 } from '@/shared/domain';
 
+import { CITYWIDE_CONTEXT } from './citywideContextShards';
 import { CITYWIDE_SHARDS } from './citywideShards';
 
 // The 16 boroughs that addresses.json does not cover (scripts/data/build_citywide.py).
@@ -35,6 +39,7 @@ const MAX_SHARDS_FOR_GPS = 3;
 
 const shards = new Map<CityBoroughId, Shard>();
 const byKey = new Map<AddressKey, AddressRecord>();
+const positionByKey = new Map<AddressKey, number>();
 
 type StreetEntry = { text: string; boroughs: number[] };
 let streetEntries: StreetEntry[] | null = null;
@@ -69,18 +74,20 @@ function loadShard(borough: CityBoroughId): Shard {
   const file = CITYWIDE_SHARDS[borough]() as ShardFile;
   const shard: Shard = { records: [], byStreet: new Map() };
   for (const row of file.rows.split(';')) {
-    const [streetIndex, civic, latDelta, lngDelta, risk] = row.split(',');
+    const [streetIndex, civic, latDelta, lngDelta, risk, span] = row.split(',');
     const street = file.streets[Number(streetIndex)];
     const bare = toAddressKey(civic, street);
     const record: AddressRecord = {
       key: AMBIGUOUS.has(bare) ? `${bare}|${borough}` : bare,
       civic,
+      ...(span ? { civicEnd: String(Number(civic) + Number(span)) } : {}),
       street,
       borough,
       lat: Math.round((file.lat0 + Number(latDelta) / 1e5) * 1e5) / 1e5,
       lng: Math.round((file.lng0 + Number(lngDelta) / 1e5) * 1e5) / 1e5,
       risk: decodeRisk(Number(risk)),
     };
+    positionByKey.set(record.key, shard.records.length);
     shard.records.push(record);
     byKey.set(record.key, record);
     const text = splitAddressKey(bare).street;
@@ -117,26 +124,41 @@ export function loadCityAddress(key: AddressKey): AddressRecord | undefined {
   return undefined;
 }
 
+type CityStat = { rate: number; level: 'higher' | 'similar' | 'lower' };
+
+/** Generated context of one borough: one character per address, in the order of its shard. */
+export type CityContextFile = {
+  storm: string;
+  drought: string;
+  heat: string;
+  canopy: string;
+  quartierIndex: string;
+  sites: string; // quarry (0 none, 1 near, 2 inside) + 3 when on the contaminated land list
+  burglaryYears: [number, number];
+  collisionYears: [number, number];
+  quartiers: { name: string; burglary: CityStat; collision: CityStat }[];
+};
+
+/** Context file and row of an address of the 16 extra boroughs, or null for any other key. */
+export function cityContextAt(key: AddressKey): { file: CityContextFile; position: number } | null {
+  const address = loadCityAddress(key);
+  const position = positionByKey.get(key);
+  if (!address || position === undefined) return null;
+  return { file: CITYWIDE_CONTEXT[address.borough]() as CityContextFile, position };
+}
+
 /** True when the same number and street exist in several boroughs, so a text match is not enough. */
 export function isAmbiguousAddress(key: AddressKey): boolean {
   return AMBIGUOUS.has(bareAddressKey(key));
 }
 
-/** Search on a normalized "<civic> <street>" or "<street>" query. Needs part of a street name. */
-export function searchCityAddresses(needle: string, limit: number): AddressRecord[] {
-  const match = needle.match(/^(\d+[a-z]?)(?:\s+(.*))?$/);
-  const civic = match?.[1] ?? '';
-  const streetNeedle = match ? (match[2] ?? '') : needle;
-  if (streetNeedle.length < MIN_STREET_QUERY || limit <= 0) return [];
-
+/** Addresses of the extra boroughs for a parsed query. Needs part of a street name. */
+export function searchCityAddresses(query: AddressQuery, limit: number): AddressRecord[] {
+  if (query.tokens.join('').length < MIN_STREET_QUERY || limit <= 0) return [];
   const candidates = streets()
-    .filter((entry) => entry.text.includes(streetNeedle))
-    .sort(
-      (a, b) =>
-        a.text.indexOf(streetNeedle) - b.text.indexOf(streetNeedle) ||
-        a.text.length - b.text.length,
-    );
-  const results: AddressRecord[] = [];
+    .filter((entry) => matchesStreet(entry.text, query.tokens))
+    .sort((a, b) => a.text.length - b.text.length);
+  const results: { record: AddressRecord; rank: number }[] = [];
   let opened = 0;
   for (const entry of candidates) {
     for (const position of entry.boroughs) {
@@ -146,13 +168,18 @@ export function searchCityAddresses(needle: string, limit: number): AddressRecor
         opened += 1;
       }
       for (const record of loadShard(borough).byStreet.get(entry.text) ?? []) {
-        if (civic && !record.civic.toLowerCase().startsWith(civic)) continue;
-        results.push(record);
-        if (results.length >= limit) return results;
+        const rank = civicMatchRank(record, query.civic);
+        if (rank === null) continue;
+        results.push({ record, rank });
+        // Without a number every match is equal, so the first ones are enough.
+        if (!query.civic && results.length >= limit) return results.map((r) => r.record);
       }
     }
   }
-  return results;
+  return results
+    .sort((a, b) => a.rank - b.rank)
+    .slice(0, limit)
+    .map((r) => r.record);
 }
 
 /** Closest address of the extra boroughs, reading only the boroughs next to the position. */

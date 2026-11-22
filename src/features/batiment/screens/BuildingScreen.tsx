@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import type { AddressKey } from '@/shared/domain';
+import { civicLabel, type AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { ErrorState, LoadingState, Screen } from '@/shared/ui';
 
@@ -36,7 +36,7 @@ export function BuildingScreen({
       {/* Opaque header: on iOS 26 the default native header is translucent and the content slid under it. */}
       <Stack.Screen
         options={{
-          title: `${address.civic} ${address.street}`,
+          title: `${civicLabel(address)} ${address.street}`,
           headerTransparent: false,
           headerStyle: { backgroundColor: colors.background },
           headerShadowVisible: false,

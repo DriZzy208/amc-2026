@@ -2,11 +2,11 @@ import { router } from 'expo-router';
 import { Alert, Platform } from 'react-native';
 
 import { findAddress } from '@/shared/data';
-import { splitAddressKey, type AddressKey } from '@/shared/domain';
+import { civicLabel, splitAddressKey, type AddressKey } from '@/shared/domain';
 
 export function homeLabel(key: AddressKey) {
   const address = findAddress(key);
-  if (address) return `${address.civic} ${address.street}`;
+  if (address) return `${civicLabel(address)} ${address.street}`;
   const { civic, street } = splitAddressKey(key);
   return `${civic} ${street}`;
 }

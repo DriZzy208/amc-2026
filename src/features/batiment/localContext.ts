@@ -1,4 +1,5 @@
 import raw from '@/assets/data/localContext.json';
+import { cityContextAt } from '@/shared/data';
 import type { AddressKey } from '@/shared/domain';
 
 import { addressPosition, matchesAddresses } from './climateHazards';
@@ -38,17 +39,24 @@ const NOT_EVALUATED: LocalContext = {
 };
 
 export function localContext(key: AddressKey): LocalContext {
-  const position = matchesAddresses(file) ? addressPosition(key) : undefined;
-  if (position === undefined) return NOT_EVALUATED;
+  if (addressPosition(key) === undefined) {
+    const city = cityContextAt(key);
+    return city ? contextAt(city.file, city.position) : NOT_EVALUATED;
+  }
+  return matchesAddresses(file) ? contextAt(file, addressPosition(key)!) : NOT_EVALUATED;
+}
 
-  const heat = Number(file.heat[position]);
-  const canopy = Number(file.canopy.slice(position * 2, position * 2 + 2));
-  const quartier = file.quartiers[file.quartierIndex.charCodeAt(position) - 'a'.charCodeAt(0)];
+type ContextSource = Omit<ContextFile, 'count' | 'keysHash'>;
+
+function contextAt(source: ContextSource, position: number): LocalContext {
+  const heat = Number(source.heat[position]);
+  const canopy = Number(source.canopy.slice(position * 2, position * 2 + 2));
+  const quartier = source.quartiers[source.quartierIndex.charCodeAt(position) - 'a'.charCodeAt(0)];
   return {
     heatClass: heat >= 1 && heat <= 5 ? (heat as HeatClass) : null,
     canopyPercent: Number.isFinite(canopy) ? canopy : null,
     quartier: quartier?.name ?? null,
-    burglary: quartier ? { ...quartier.burglary, years: file.burglaryYears } : null,
-    collision: quartier ? { ...quartier.collision, years: file.collisionYears } : null,
+    burglary: quartier ? { ...quartier.burglary, years: source.burglaryYears } : null,
+    collision: quartier ? { ...quartier.collision, years: source.collisionYears } : null,
   };
 }

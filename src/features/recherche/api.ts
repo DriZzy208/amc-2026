@@ -1,24 +1,49 @@
 import { mock } from '@/shared/api';
-import { ADDRESSES, DEMO_ADDRESSES, nearestCityAddress, searchCityAddresses } from '@/shared/data';
-import { normalizeStreet, type AddressRecord } from '@/shared/domain';
+import {
+  ADDRESSES,
+  applyCivicRanges,
+  DEMO_ADDRESSES,
+  nearestCityAddress,
+  searchCityAddresses,
+} from '@/shared/data';
+import {
+  civicMatchRank,
+  matchesStreet,
+  normalizeStreet,
+  parseAddressQuery,
+  type AddressRecord,
+} from '@/shared/domain';
 
 // Addresses ship with the app (addresses.json, plus one file per other borough), so there is no live variant:
 // every function filters local data and only goes through mock() to keep async loading states.
 
-// "3767 rue de mentana" for each address, built once so typing stays cheap.
-const SEARCH_INDEX = ADDRESSES.map((address) => ({
-  address,
-  text: normalizeStreet(`${address.civic} ${address.street}`),
-}));
-
-/** Accent and case insensitive match on "<civic> <street>". An empty query returns nothing. */
+/** Accent and case insensitive search: "5781 av Déom" also finds the building numbered 5779-81. */
 export function searchAddresses(query: string, limit = 8): Promise<AddressRecord[]> {
-  const needle = normalizeStreet(query);
-  if (!needle) return mock([]);
-  const results = SEARCH_INDEX.filter((entry) => entry.text.includes(needle))
-    .slice(0, limit)
-    .map((entry) => entry.address);
-  return mock([...results, ...searchCityAddresses(needle, limit - results.length)]);
+  const parsed = parseAddressQuery(query);
+  if (!parsed.civic && parsed.tokens.length === 0) return mock([]);
+  applyCivicRanges();
+
+  const streetMatches = new Map<string, boolean>();
+  const scored: { address: AddressRecord; rank: number }[] = [];
+  for (const address of ADDRESSES) {
+    let matches = streetMatches.get(address.street);
+    if (matches === undefined) {
+      matches = matchesStreet(normalizeStreet(address.street), parsed.tokens);
+      streetMatches.set(address.street, matches);
+    }
+    if (!matches) continue;
+    const rank = civicMatchRank(address, parsed.civic);
+    if (rank !== null) scored.push({ address, rank });
+  }
+  for (const address of searchCityAddresses(parsed, limit)) {
+    scored.push({ address, rank: civicMatchRank(address, parsed.civic) ?? 2 });
+  }
+  return mock(
+    scored
+      .sort((a, b) => a.rank - b.rank)
+      .slice(0, limit)
+      .map((entry) => entry.address),
+  );
 }
 
 /** Closest address to a GPS position, or null when there is no address at all. */

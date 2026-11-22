@@ -1,6 +1,6 @@
 import { Pressable, View } from 'react-native';
 
-import type { AddressRecord } from '@/shared/domain';
+import { civicLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';
 
@@ -37,7 +37,7 @@ export function AddressRow({ address, onPress }: { address: AddressRecord; onPre
       </View>
       <View style={{ flex: 1, gap: spacing.xs }}>
         <Text bold numberOfLines={1}>
-          {address.civic} {address.street}
+          {civicLabel(address)} {address.street}
         </Text>
         <Text variant="caption" color="textMuted">
           {BOROUGH_NAMES[address.borough]}

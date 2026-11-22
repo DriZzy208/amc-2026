@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useAddress } from '@/features/batiment';
-import type { AddressKey } from '@/shared/domain';
+import { civicLabel, type AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Button, EmptyState, ErrorState, Icon, LoadingState, Screen, Text } from '@/shared/ui';
 
@@ -44,7 +44,7 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
     <Screen scroll>
       <View style={{ gap: spacing.md }}>
         <Text variant="title">
-          {address.data.civic} {address.data.street}
+          {civicLabel(address.data)} {address.data.street}
         </Text>
         <Pressable
           accessibilityRole="button"

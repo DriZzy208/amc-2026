@@ -32,6 +32,7 @@ export type AddressKey = string;
 export type Address = {
   key: AddressKey;
   civic: string; // "3767" (first civic of a range)
+  civicEnd?: string; // "3771", last civic when the building has a range
   street: string; // display form: "rue de Mentana"
   borough: CityBoroughId;
   lat: number;
