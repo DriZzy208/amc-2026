@@ -2,11 +2,13 @@ import { router } from 'expo-router';
 import { Alert, Platform } from 'react-native';
 
 import { findAddress } from '@/shared/data';
-import type { AddressKey } from '@/shared/domain';
+import { splitAddressKey, type AddressKey } from '@/shared/domain';
 
 export function homeLabel(key: AddressKey) {
   const address = findAddress(key);
-  return address ? `${address.civic} ${address.street}` : key.replace('|', ' ');
+  if (address) return `${address.civic} ${address.street}`;
+  const { civic, street } = splitAddressKey(key);
+  return `${civic} ${street}`;
 }
 
 export function beginHomeReplacement(previous: AddressKey) {

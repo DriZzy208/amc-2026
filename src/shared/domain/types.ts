@@ -3,14 +3,37 @@
 
 export type BoroughId = 'ahuntsic-cartierville' | 'plateau-mont-royal' | 'saint-leonard';
 
-/** Stable join key across all datasets: "<civic>|<normalized street>", e.g. "3767|rue de mentana". */
+/** Every borough an address can be in. Sectors (Ville tab) stay on BoroughId. */
+export type CityBoroughId =
+  | BoroughId
+  | 'anjou'
+  | 'cote-des-neiges-notre-dame-de-grace'
+  | 'l-ile-bizard-sainte-genevieve'
+  | 'lachine'
+  | 'lasalle'
+  | 'le-sud-ouest'
+  | 'mercier-hochelaga-maisonneuve'
+  | 'montreal-nord'
+  | 'outremont'
+  | 'pierrefonds-roxboro'
+  | 'riviere-des-prairies-pointe-aux-trembles'
+  | 'rosemont-la-petite-patrie'
+  | 'saint-laurent'
+  | 'verdun'
+  | 'ville-marie'
+  | 'villeray-saint-michel-parc-extension';
+
+/**
+ * Stable join key across all datasets: "<civic>|<normalized street>", e.g. "3767|rue de mentana".
+ * Outside the 3 original boroughs, a key shared by several boroughs ends with "|<borough>".
+ */
 export type AddressKey = string;
 
 export type Address = {
   key: AddressKey;
   civic: string; // "3767" (first civic of a range)
   street: string; // display form: "rue de Mentana"
-  borough: BoroughId;
+  borough: CityBoroughId;
   lat: number;
   lng: number;
 };

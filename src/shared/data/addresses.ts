@@ -1,6 +1,7 @@
 import raw from '@/assets/data/addresses.json';
 import type { AddressKey, AddressRecord } from '@/shared/domain';
 
+import { findCityAddress, loadCityAddress } from './citywide';
 import { DEMO_ADDRESSES } from './fixtures';
 
 // Contract with scripts/data/build_data.py:
@@ -15,6 +16,12 @@ export const ADDRESSES: AddressRecord[] = records.length > 0 ? records : DEMO_AD
 
 const BY_KEY = new Map(ADDRESSES.map((a) => [a.key, a]));
 
+/** Synchronous lookup: an address of the 16 extra boroughs is found only once its file is decoded. */
 export function findAddress(key: AddressKey): AddressRecord | undefined {
-  return BY_KEY.get(key);
+  return BY_KEY.get(key) ?? findCityAddress(key);
+}
+
+/** Lookup across all of Montréal, decoding the borough file if needed. */
+export async function loadAddress(key: AddressKey): Promise<AddressRecord | undefined> {
+  return BY_KEY.get(key) ?? loadCityAddress(key);
 }

@@ -1,7 +1,8 @@
 import { ApiError, ckanSql, mock, RESOURCES, sqlString } from '@/shared/api';
 import { USE_MOCKS } from '@/shared/config/data';
-import { DEMO_BUILDINGS, DEMO_PERMITS, findAddress } from '@/shared/data';
+import { DEMO_BUILDINGS, DEMO_PERMITS, isAmbiguousAddress, loadAddress } from '@/shared/data';
 import {
+  bareAddressKey,
   parsePermitLocation,
   toAddressKey,
   type AddressKey,
@@ -23,7 +24,7 @@ const LEAD_RESOURCE = 'dd23658a-23d3-428e-adda-f76b62cbd144';
 // searches with the accented display street of addresses.json, then keeps only the rows whose key matches.
 
 export async function getAddress(key: AddressKey): Promise<AddressRecord> {
-  const address = findAddress(key);
+  const address = await loadAddress(key);
   if (!address) throw new Error('Adresse introuvable');
   return address;
 }
@@ -89,8 +90,10 @@ function getBuildingMock(key: AddressKey): Promise<Building> {
 }
 
 async function getBuildingLive(key: AddressKey): Promise<Building> {
-  const address = findAddress(key);
-  if (!address) return emptyBuilding(key);
+  const address = await loadAddress(key);
+  // The roll has no usable borough name: for a number and street found in several boroughs,
+  // showing nothing is safer than showing another building.
+  if (!address || isAmbiguousAddress(key)) return emptyBuilding(key);
   const rows = await citySql<AssessmentRow>(
     `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "ANNEE_CONSTRUCTION", "ETAGE_HORS_SOL", "NOMBRE_LOGEMENT",
        "LIBELLE_UTILISATION", "MATRICULE83"
@@ -117,16 +120,29 @@ async function getBuildingLive(key: AddressKey): Promise<Building> {
   };
 }
 
+/** BoroughId of a permit's borough name ("Rosemont - La Petite-Patrie"). */
+function permitBoroughId(name: string | null): string {
+  return (name ?? '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .replace(/^le-plateau/, 'plateau');
+}
+
 function getPermitsMock(key: AddressKey): Promise<Permit[]> {
   return mock(DEMO_PERMITS[key] ?? []);
 }
 
 async function getPermitsLive(key: AddressKey): Promise<Permit[]> {
-  const address = findAddress(key);
+  const address = await loadAddress(key);
   if (!address) return [];
+  const bare = bareAddressKey(key);
+  const ambiguous = isAmbiguousAddress(key);
   const pattern = `${likeText(address.civic)} %${streetPattern(address.street)}`;
-  const rows = await citySql<PermitRow>(
-    `SELECT no_demande, emplacement, date_emission, description_type_demande, nature_travaux
+  const rows = await citySql<PermitRow & { arrondissement: string | null }>(
+    `SELECT no_demande, emplacement, arrondissement, date_emission, description_type_demande, nature_travaux
      FROM "${RESOURCES.permits}"
      WHERE emplacement ILIKE ${sqlString(pattern)} AND date_emission IS NOT NULL
      ORDER BY date_emission`,
@@ -134,7 +150,8 @@ async function getPermitsLive(key: AddressKey): Promise<Permit[]> {
   return rows
     .filter((row) => {
       const location = parsePermitLocation(row.emplacement);
-      return location !== null && cityAddressKey(location.civic, location.street) === key;
+      if (location === null || cityAddressKey(location.civic, location.street) !== bare) return false;
+      return !ambiguous || permitBoroughId(row.arrondissement) === address.borough;
     })
     .map((row) => ({
       id: row.no_demande,
@@ -153,8 +170,8 @@ const positiveNumber = (value: string | null) => {
 // Surfaces and lead results always come from the City, even in demo mode: they have no fixtures,
 // and an invented lead result on a real address would be misleading.
 export async function getSurfaces(key: AddressKey): Promise<BuildingSurfaces> {
-  const address = findAddress(key);
-  if (!address) return { land: null, building: null };
+  const address = await loadAddress(key);
+  if (!address || isAmbiguousAddress(key)) return { land: null, building: null };
   const rows = await citySql<SurfaceRow>(
     `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "SUPERFICIE_TERRAIN", "SUPERFICIE_BATIMENT"
      FROM "${RESOURCES.assessment}"
@@ -178,8 +195,8 @@ function isLeadRowFor(row: LeadTestRow, key: AddressKey): boolean {
 }
 
 export async function getLeadResult(key: AddressKey): Promise<LeadResult> {
-  const address = findAddress(key);
-  if (!address) return summarizeLeadTests([]);
+  const address = await loadAddress(key);
+  if (!address || isAmbiguousAddress(key)) return summarizeLeadTests([]);
   const pattern = `${likeText(address.civic)}%${streetPattern(address.street)}`;
   const rows = await citySql<LeadTestRow>(
     `SELECT id_branchement, adresses, statut_resultat, date

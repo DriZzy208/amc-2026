@@ -36,6 +36,11 @@ export function parsePermitLocation(emplacement: string): { civic: string; stree
   return { civic: match[1], street: match[2].replace(/\s+/g, ' ').trim() };
 }
 
+/** The "<civic>|<street>" part of a key, without the borough some citywide keys end with. */
+export function bareAddressKey(key: AddressKey): AddressKey {
+  return key.split('|').slice(0, 2).join('|');
+}
+
 /** Parses an AddressKey back into its parts. */
 export function splitAddressKey(key: AddressKey): { civic: string; street: string } {
   const [civic = '', street = ''] = key.split('|');
