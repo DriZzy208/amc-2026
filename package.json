@@ -56,6 +56,7 @@
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
     "test:carnet": "node --experimental-strip-types --experimental-test-module-mocks --test src/features/carnet/api.test.mjs",
+    "test:data": "node scripts/data/validate_data.cjs",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
     "check": "npm run typecheck && npm run lint"
