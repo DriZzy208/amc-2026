@@ -197,16 +197,20 @@ Clés React Query préfixées par le nom de la feature. Contrats à respecter (s
 - Stockage local via AsyncStorage, uniquement dans `carnet/api.ts` (clé de stockage préfixée `carnet:`).
 - `api.ts` : `getHome(): Promise<AddressKey | null>`, `setHome(key)`, `listWorks(key?)`, `addWork(input: NewWork)`,
   `deleteWork(id)`, `getDoneActions(key): Promise<ActionId[]>` (calculé depuis les travaux de la maison active),
-  `hasLegacyDoneActions(key): Promise<boolean>`. Aucune mutation de coche manuelle.
+  `hasLegacyDoneActions(key): Promise<boolean>`, `setActionCompleted(key, actionId, completed)`.
+  La sélection rapide crée un travail associé daté du jour, sans doublon. La désélection retire tous les
+  travaux qui valident ce geste et leurs photos locales appartenant au carnet, en une écriture sérialisée.
+  Aucun statut de coche indépendant n'est stocké. Seule la maison active peut être modifiée.
 - `verification.ts` : fonction pure `verifyWork(work: Work, permits: Permit[]): Verification` (vrai si un permis de
   catégorie correspondante existe à ±1 an).
 - `hooks.ts` : `useHome()`, `useSetHome()`, `useWorks(key?)`, `useAddWork()`, `useDeleteWork()`, `useDoneActions(key)`,
   `useLegacyDoneActions(key)`. Les mutations invalident `['carnet']`.
 - `index.ts` exporte pour les autres features : `useHome`, `useSetHome`, `useWorks`, `useDoneActions`,
   `verifyWork`, `workLabel`, et les écrans.
-- Écrans `CarnetScreen` (ma maison ou état vide « Choisissez votre maison dans Rechercher », liste des travaux,
-  suivi des gestes avec progression = gestes réalisés / gestes applicables) et `AddWorkScreen` (route `/carnet/ajouter?key=…&actionId=…` :
-  type, date, note, photo avec `expo-image-picker`).
+- Écran `CarnetScreen` : ma maison ou état vide « Choisissez votre maison dans Rechercher »,
+  carte « Travaux accomplis » (barre et fraction), section « Suggestion de travaux » avec sélecteurs ronds.
+  La section « Mes travaux », le formulaire `AddWorkScreen` et la route `/carnet/ajouter` sont supprimés.
+  Le stockage des travaux reste la source de la progression et de l'historique de la fiche.
 - Le suivi réutilise `useActionChecklist(key)` exporté par `batiment/index.ts`. Il conserve les gestes déjà
   réalisés par un travail, contrairement au plan public qui adapte ses recommandations. Les permis restent pris en compte.
 - `CarnetWork` étend localement `Work` avec `actionId?: ActionId`, sans modifier les types partagés figés.
@@ -230,7 +234,7 @@ Clés React Query préfixées par le nom de la feature. Contrats à respecter (s
   `ville` (« Ville »), avec des SF Symbols et icônes Material cohérentes.
 - Routes minces (une ou deux lignes, aucune logique) :
   `src/app/(tabs)/recherche.tsx`, `src/app/(tabs)/carnet.tsx`, `src/app/(tabs)/ville.tsx`,
-  `src/app/batiment/[key].tsx`, `src/app/carnet/ajouter.tsx`, `src/app/ville/secteur/[id].tsx`.
+  `src/app/batiment/[key].tsx`, `src/app/ville/secteur/[id].tsx`.
 - Supprime `src/app/(tabs)/example.tsx` et `src/app/example/`. Garde `src/features/example/` comme référence.
 
 ## 7. Script de données (squelette seulement)

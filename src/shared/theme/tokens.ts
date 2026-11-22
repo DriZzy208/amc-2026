@@ -59,8 +59,18 @@ export const riskScale = {
 
 /** Full palette per scheme: fixed neutrals + fixed risk scale + colors of the active brand. */
 export const palette = {
-  light: { ...neutrals.light, ...riskScale.light, ...brand.colors.light },
-  dark: { ...neutrals.dark, ...riskScale.dark, ...brand.colors.dark },
+  light: {
+    ...neutrals.light,
+    ...riskScale.light,
+    ...brand.colors.light,
+    workProgress: riskScale.light.risk4,
+  },
+  dark: {
+    ...neutrals.dark,
+    ...riskScale.dark,
+    ...brand.colors.dark,
+    workProgress: riskScale.dark.risk4,
+  },
 };
 
 export type ColorName = keyof typeof palette.light;

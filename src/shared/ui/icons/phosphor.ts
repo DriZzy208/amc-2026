@@ -1,4 +1,10 @@
 import type { Icon as PhosphorIcon } from 'phosphor-react-native';
+import { ArrowRightIcon as ArrowRight } from 'phosphor-react-native/src/icons/ArrowRight';
+import { ClipboardTextIcon as ClipboardText } from 'phosphor-react-native/src/icons/ClipboardText';
+import { EngineIcon as Engine } from 'phosphor-react-native/src/icons/Engine';
+import { PipeIcon as Pipe } from 'phosphor-react-native/src/icons/Pipe';
+import { PipeWrenchIcon as PipeWrench } from 'phosphor-react-native/src/icons/PipeWrench';
+import { WallIcon as Wall } from 'phosphor-react-native/src/icons/Wall';
 import { ArrowSquareOutIcon as ArrowSquareOut } from 'phosphor-react-native/src/icons/ArrowSquareOut';
 import { CalendarBlankIcon as CalendarBlank } from 'phosphor-react-native/src/icons/CalendarBlank';
 import { CameraIcon as Camera } from 'phosphor-react-native/src/icons/Camera';
@@ -76,4 +82,10 @@ export const PHOSPHOR_ICONS: Record<IconName, PhosphorIcon> = {
   'checkbox-checked': CheckSquare,
   offline: CloudSlash,
   shield: ShieldCheck,
+  'backflow-valve': PipeWrench,
+  'sump-pump': Engine,
+  barrier: Wall,
+  drain: Pipe,
+  diagnosis: ClipboardText,
+  'arrow-right': ArrowRight,
 };

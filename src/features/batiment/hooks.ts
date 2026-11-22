@@ -68,8 +68,8 @@ export function useHistory(key: AddressKey): DerivedResult<HistoryEntry[]> {
 }
 
 /** The building's action plan; `data` stays undefined until every source is loaded. */
-export function useActionPlan(key: AddressKey): DerivedResult<Action[]> {
-  return usePlan(key, false);
+export function useActionPlan(key: AddressKey, includeCompleted = false): DerivedResult<Action[]> {
+  return usePlan(key, includeCompleted);
 }
 
 export function useActionChecklist(key: AddressKey): DerivedResult<Action[]> {

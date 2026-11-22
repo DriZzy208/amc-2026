@@ -37,6 +37,12 @@ export const ICON_NAMES = [
   'checkbox-checked',
   'offline',
   'shield',
+  'backflow-valve',
+  'sump-pump',
+  'barrier',
+  'drain',
+  'diagnosis',
+  'arrow-right',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

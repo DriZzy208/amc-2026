@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { beginHomeReplacement, useHome, useSetHome } from '@/features/carnet';
@@ -7,7 +8,7 @@ import { Button, Text } from '@/shared/ui';
 
 import { useNearestAddress } from '../hooks';
 
-/** Open the building only after its address has been saved in the owner's record. */
+/** Open the carnet after saving the home, or propose a candidate during replacement. */
 export function NearestAddressButton({
   onFound,
   selecting = false,
@@ -27,7 +28,7 @@ export function NearestAddressButton({
       onSuccess: (address) => {
         if (!address) return;
         if (selecting) onFound(address);
-        else setHome.mutate(address.key, { onSuccess: () => onFound(address) });
+        else setHome.mutate(address.key, { onSuccess: () => router.dismissTo('/carnet') });
       },
     });
   }

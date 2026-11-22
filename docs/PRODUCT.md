@@ -64,7 +64,7 @@ Règles du plan d'action (exemples) :
 **Parcours B : propriétaire qui complète son carnet**
 
 1. Sur sa fiche, bouton « C'est ma maison », sans compte : le carnet est stocké sur le téléphone.
-2. « Ajouter des travaux » : type (clapet, drain, toiture…), date, photo, facture optionnelle.
+2. Dans « Suggestion de travaux », sélectionner les travaux accomplis avec les sélecteurs ronds.
 3. Le travail apparaît dans l'historique avec le badge « déclaré ». Les gestes de cette maison sont affichés directement dans Mon carnet et deviennent réalisés après l'enregistrement d'un travail correspondant.
 4. Bonus : inspection guidée au sous-sol, une question et une photo par étape.
 
@@ -74,11 +74,13 @@ Règles du plan d'action (exemples) :
 - Clapet, batardeau et pompe sont reconnus par le type du travail, y compris les travaux déjà enregistrés.
 - Pour le drain et le diagnostic, sélectionner explicitement « Inspection du drain français » ou « Diagnostic de résilience ». Un ancien travail générique « Drain français » ou « Autre » ne suffit pas, même si sa note contient ces mots.
 - Les gestes réalisés restent dans le suivi. Supprimer le dernier travail correspondant remet le geste à faire. Aucun statut indépendant n'est écrit.
+- Dans Mon carnet uniquement, « Suggestion de travaux » affiche chaque titre et un sélecteur rond à droite. Le sélectionner enregistre le travail correspondant à la date du jour, sans photo ni note. Le désélectionner supprime tous les travaux qui valident ce geste, y compris ceux ajoutés par l'ancien formulaire, et leurs photos locales appartenant au carnet. La fiche publique reste informative. La section « Mes travaux » et le formulaire d'ajout sont supprimés ; les données existantes restent conservées et disponibles dans l'historique de la fiche.
+- La carte « Travaux accomplis » affiche une barre de progression et la fraction « x / y travaux accomplis ».
 - Les anciennes coches manuelles sont ignorées et un message l'explique. Les travaux et photos existants sont conservés.
 - La progression compte les gestes réalisés parmi ceux applicables selon les risques, le bâtiment et les permis disponibles. Elle reste stable lors de l'ajout d'un travail, mais peut évoluer si les données municipales changent.
 - Un permis clapet exclut déjà cette recommandation et ne crée pas de travail personnel. Le badge « Vérifié par permis » reste indépendant du suivi.
-- Sans geste applicable, afficher « Aucun geste proposé selon les données disponibles », sans pourcentage. La progression n'est pas une garantie de protection.
-- En cas d'indisponibilité du plan, les travaux locaux restent consultables. Le changement de maison conserve la procédure de confirmation et de suppression des anciennes données.
+- Sans geste applicable, la barre reste vide (0 / 0) et son libellé accessible précise qu'aucun travail n'est suggéré selon les données disponibles. La progression n'est pas une garantie de protection.
+- En cas d'indisponibilité du plan, un état d'erreur permet de réessayer. Le changement de maison conserve la procédure de confirmation et de suppression des anciennes données.
 
 **Parcours C : Ville qui cible la prévention**
 

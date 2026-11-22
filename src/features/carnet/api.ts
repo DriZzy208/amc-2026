@@ -3,8 +3,9 @@ import { File, Paths } from 'expo-file-system';
 
 import type { ActionId, AddressKey, Work } from '@/shared/domain';
 
-import { completedActions, isActionWork } from './actionProgress.ts';
+import { actionWorkType, completedActions, isActionWork } from './actionProgress.ts';
 import type { CarnetWork, NewWork } from './types';
+import { toWorkDate } from './workDate.ts';
 
 // The owner's record lives on the phone only (no account). This is the only file that touches AsyncStorage.
 const STORAGE = {
@@ -121,7 +122,7 @@ export function addWork(input: NewWork): Promise<CarnetWork> {
     if (input.actionId !== undefined && !isActionWork(input.actionId, input.type))
       throw new Error('Ce type de travaux ne correspond pas au geste choisi.');
     if ((await AsyncStorage.getItem(STORAGE.home)) !== input.key)
-      throw new Error('La maison a changé. Rouvrez le formulaire depuis votre carnet.');
+      throw new Error('La maison a changé. Rouvrez votre carnet.');
     const works = await readJson<Work[]>(STORAGE.works, []);
     const work: CarnetWork = { ...input, id: newId(), createdAt: new Date().toISOString() };
     let photoCopy: File | undefined;
@@ -163,6 +164,44 @@ export async function getDoneActions(key: AddressKey): Promise<ActionId[]> {
   return accessCarnet(async () => {
     if ((await AsyncStorage.getItem(STORAGE.home)) !== key) return [];
     return completedActions(key, await readJson<CarnetWork[]>(STORAGE.works, []));
+  });
+}
+
+/** Set the desired state through works, in one serialized storage write. */
+export function setActionCompleted(
+  key: AddressKey,
+  actionId: ActionId,
+  completed: boolean,
+): Promise<void> {
+  return accessCarnet(async () => {
+    const type = actionWorkType(actionId);
+    if ((await AsyncStorage.getItem(STORAGE.home)) !== key)
+      throw new Error('La maison a changé. Rouvrez votre carnet.');
+    const works = await readJson<CarnetWork[]>(STORAGE.works, []);
+    const matching = works.filter((work) => completedActions(key, [work]).includes(actionId));
+    if (completed) {
+      if (matching.length) return;
+      const now = new Date();
+      const work: CarnetWork = {
+        id: newId(),
+        key,
+        type,
+        actionId,
+        date: toWorkDate(now),
+        createdAt: now.toISOString(),
+      };
+      await writeJson(STORAGE.works, [...works, work]);
+    } else {
+      if (!matching.length) return;
+      const removedIds = new Set(matching.map((work) => work.id));
+      const retained = works.filter((work) => !removedIds.has(work.id));
+      await writeJson(STORAGE.works, retained);
+      for (const work of matching) {
+        const photo = ownedPhoto(work);
+        if (photo && !retained.some((entry) => entry.photoUri === photo.uri))
+          removePhotoCopy(photo);
+      }
+    }
   });
 }
 

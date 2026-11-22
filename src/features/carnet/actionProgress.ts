@@ -10,6 +10,11 @@ const ACTION_TYPES: Record<ActionId, WorkType> = {
   'resilience-diagnosis': 'other',
 };
 
+export function actionWorkType(actionId: ActionId): WorkType {
+  if (!Object.hasOwn(ACTION_TYPES, actionId)) throw new Error('Geste inconnu.');
+  return ACTION_TYPES[actionId];
+}
+
 export function isActionWork(actionId: string, type: WorkType): actionId is ActionId {
   return Object.hasOwn(ACTION_TYPES, actionId) && ACTION_TYPES[actionId as ActionId] === type;
 }

@@ -3,11 +3,10 @@ import { router, Stack } from 'expo-router';
 import { useState } from 'react';
 import { FlatList, View } from 'react-native';
 
-import { homeLabel, useSetHome } from '@/features/carnet';
-import { findAddress } from '@/shared/data';
+import { confirmHomeReplacement, useSetHome } from '@/features/carnet';
 import type { AddressKey, AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Button, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
+import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 
 import { AddressRow } from '../components/AddressRow';
 import { BrandMark } from '../components/BrandMark';
@@ -25,16 +24,10 @@ function ListState({ query }: { query: UseQueryResult<AddressRecord[]> }) {
   return <EmptyState title="Aucune adresse trouvée" icon="search" />;
 }
 
-export function SearchScreen({
-  previous,
-  initialCandidate,
-}: { previous?: AddressKey; initialCandidate?: AddressKey } = {}) {
+export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
   const { spacing } = useTheme();
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
-  const [candidate, setCandidate] = useState(() =>
-    initialCandidate ? findAddress(initialCandidate) : undefined,
-  );
   const setHome = useSetHome();
   const searching = text.trim().length >= MIN_QUERY_LENGTH;
   const search = useAddressSearch(text);
@@ -44,54 +37,15 @@ export function SearchScreen({
   const showSuggestions = searching || focused;
 
   function selectAddress(address: AddressRecord) {
+    if (setHome.isPending) return;
     if (!previous) return openAddress(address);
-    if (address.key === previous) return router.back();
-    setCandidate(address);
-  }
-
-  if (previous && candidate) {
-    return (
-      <Screen scroll edges={['bottom']}>
-        <Stack.Screen options={{ title: 'Confirmer la maison' }} />
-        <Text variant="subtitle">Maison actuelle</Text>
-        <Text>{homeLabel(previous)}</Text>
-        <Text variant="subtitle">Nouvelle maison</Text>
-        <Text>{homeLabel(candidate.key)}</Text>
-        <Text>
-          Les travaux, photos du carnet et gestes cochés de votre ancienne maison seront supprimés.
-        </Text>
-        <Button
-          title="Remplacer ma maison"
-          variant="danger"
-          loading={setHome.isPending}
-          disabled={candidate.key === previous}
-          onPress={() =>
-            setHome.mutate(
-              { previous, key: candidate.key },
-              {
-                onSuccess: () =>
-                  router.replace({ pathname: '/batiment/[key]', params: { key: candidate.key } }),
-              },
-            )
-          }
-        />
-        <Button
-          title="Choisir une autre adresse"
-          variant="secondary"
-          disabled={setHome.isPending}
-          onPress={() => {
-            setHome.reset();
-            setCandidate(undefined);
-          }}
-        />
-        <Button
-          title="Annuler"
-          variant="ghost"
-          disabled={setHome.isPending}
-          onPress={() => router.back()}
-        />
-        {setHome.error ? <Text color="danger">{setHome.error.message}</Text> : null}
-      </Screen>
+    if (address.key === previous) return router.dismissTo('/carnet');
+    setHome.reset();
+    confirmHomeReplacement(previous, address.key, () =>
+      setHome.mutate(
+        { previous, key: address.key },
+        { onSuccess: () => router.dismissTo('/carnet') },
+      ),
     );
   }
 
@@ -116,6 +70,12 @@ export function SearchScreen({
               onBlur={() => setFocused(false)}
             />
             {previous ? <NearestAddressButton selecting onFound={selectAddress} /> : null}
+            {setHome.isPending ? <LoadingState label="Changement de maison…" /> : null}
+            {setHome.error ? (
+              <Text accessibilityRole="alert" color="danger">
+                {setHome.error.message}
+              </Text>
+            ) : null}
             {showSuggestions ? (
               <Text variant="caption" color="textMuted" bold>
                 {searching ? 'Résultats' : 'Suggestions'}

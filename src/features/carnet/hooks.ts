@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
-import type { AddressKey } from '@/shared/domain';
+import type { ActionId, AddressKey } from '@/shared/domain';
 
 import {
   addWork,
@@ -10,6 +10,7 @@ import {
   hasLegacyDoneActions,
   listWorks,
   setHome,
+  setActionCompleted,
 } from './api';
 import type { NewWork } from './types';
 
@@ -64,6 +65,15 @@ export function useDeleteWork() {
 
 export function useDoneActions(key: AddressKey) {
   return useQuery({ queryKey: keys.doneActions(key), queryFn: () => getDoneActions(key) });
+}
+
+export function useSetActionCompleted(key: AddressKey) {
+  const invalidate = useInvalidateCarnet();
+  return useMutation({
+    mutationFn: ({ actionId, completed }: { actionId: ActionId; completed: boolean }) =>
+      setActionCompleted(key, actionId, completed),
+    onSuccess: invalidate,
+  });
 }
 
 export function useLegacyDoneActions(key: AddressKey) {
