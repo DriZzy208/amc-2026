@@ -258,5 +258,23 @@ export async function getLeadResult(key: AddressKey): Promise<LeadResult> {
   );
 }
 
-export const getBuilding = USE_MOCKS ? getBuildingMock : getBuildingLive;
-export const getPermits = USE_MOCKS ? getPermitsMock : getPermitsLive;
+/** Live data, or the saved copy of a demo address when the City's API cannot be reached. */
+async function withDemoFallback<T>(load: () => Promise<T>, demo: T | undefined): Promise<T> {
+  try {
+    return await load();
+  } catch (error) {
+    if (demo !== undefined) return demo;
+    throw error;
+  }
+}
+
+export const getBuilding = USE_MOCKS
+  ? getBuildingMock
+  : (key: AddressKey) => withDemoFallback(() => getBuildingLive(key), DEMO_BUILDINGS[key]);
+export const getPermits = USE_MOCKS
+  ? getPermitsMock
+  : (key: AddressKey) =>
+      withDemoFallback(
+        () => getPermitsLive(key),
+        DEMO_BUILDINGS[key] ? (DEMO_PERMITS[key] ?? []) : undefined,
+      );
