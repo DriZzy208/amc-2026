@@ -24,34 +24,43 @@ export function MapRoundButton({ icon, label, active = false, expanded, onPress 
   const { top } = useSafeAreaInsets();
 
   return (
-    <GlassView
-      glassEffectStyle="regular"
-      colorScheme="dark"
-      tintColor={active ? CITY.primary : undefined}
-      isInteractive
+    // The Pressable is the outer view: an interactive glass view keeps the touches on a device.
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ expanded }}
+      onPress={onPress}
+      hitSlop={spacing.sm}
       style={{
         position: 'absolute',
         top: top + spacing.sm,
         right: spacing.lg,
         width: MAP_BUTTON_SIZE,
         height: MAP_BUTTON_SIZE,
-        borderRadius: MAP_BUTTON_SIZE / 2,
-        // Before iOS 26 the glass view is a plain view, so it needs its own surface.
-        backgroundColor: isLiquidGlassAvailable()
-          ? undefined
-          : active
-            ? CITY.primary
-            : CITY.surface,
       }}>
-      <Pressable
-        accessibilityRole="button"
-        accessibilityLabel={label}
-        accessibilityState={{ expanded }}
-        onPress={onPress}
-        style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-        {/* No `active` here: the gear stays an outline, even while its menu is open. */}
-        <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
-      </Pressable>
-    </GlassView>
+      {({ pressed }) => (
+        <GlassView
+          pointerEvents="none"
+          glassEffectStyle="regular"
+          colorScheme="dark"
+          tintColor={active ? CITY.primary : undefined}
+          style={{
+            flex: 1,
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: MAP_BUTTON_SIZE / 2,
+            opacity: pressed ? 0.7 : 1,
+            // Before iOS 26 the glass view is a plain view, so it needs its own surface.
+            backgroundColor: isLiquidGlassAvailable()
+              ? undefined
+              : active
+                ? CITY.primary
+                : CITY.surface,
+          }}>
+          {/* No `active` here: the gear stays an outline, even while its menu is open. */}
+          <Icon name={icon} size={ICON_SIZE} color={active ? 'onPrimary' : 'text'} scheme="dark" />
+        </GlassView>
+      )}
+    </Pressable>
   );
 }

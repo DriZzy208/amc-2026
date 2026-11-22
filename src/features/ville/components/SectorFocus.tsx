@@ -1,15 +1,14 @@
 import { StyleSheet, View } from 'react-native';
 
-import { riskLabel, type Sector } from '@/shared/domain';
+import { riskLabel, type RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
 
 import { CITY, riskTone } from '../cityColors';
-import { BOROUGH_NAMES, formatCount, protectedShare, unprotectedCount } from '../sector';
+import { criterionLabel, type Criterion, type ShownSector } from '../criteria';
+import { MEASURES } from '../measures';
+import { BOROUGH_NAMES, formatCount, protectedShare } from '../sector';
 import { FIGURE } from '../textStyles';
-
-// Shown until scripts/data publishes the figure: never replaced by an estimate.
-const MISSING = '—';
 
 function Metric({ label, value }: { label: string; value: string }) {
   const { spacing } = useTheme();
@@ -27,23 +26,48 @@ function Metric({ label, value }: { label: string; value: string }) {
         borderBottomColor: CITY.border,
       }}>
       <Text style={{ flex: 1, color: CITY.textMuted }}>{label}</Text>
-      <Text bold style={[FIGURE, { color: value === MISSING ? CITY.textMuted : CITY.text }]}>
+      <Text bold style={[FIGURE, { color: CITY.text }]}>
         {value}
       </Text>
     </View>
   );
 }
 
+function SectionTitle({ children }: { children: string }) {
+  const { spacing } = useTheme();
+
+  return (
+    <Text
+      variant="caption"
+      bold
+      style={{
+        color: CITY.textMuted,
+        paddingHorizontal: spacing.lg,
+        paddingTop: spacing.xl,
+        paddingBottom: spacing.xs,
+      }}>
+      {children}
+    </Text>
+  );
+}
+
+const level = (value: RiskLevel | undefined) =>
+  value === undefined ? '—' : `${riskLabel(value)} · ${value}/5`;
+
 type Props = {
-  sector: Sector;
+  sector: ShownSector;
+  criterion: Criterion;
+  /** Place of the sector in the list, from 1, and the number of sectors listed. */
+  rank: number;
+  total: number;
   /** Extra color above the summary, so it meets the map. */
   topExtension: number;
 };
 
-/** Sector figures shown in the sheet while a sector is in focus. */
-export function SectorFocus({ sector, topExtension }: Props) {
+/** What a campaign needs to know about the sector in focus: why it ranks there, and whom to reach. */
+export function SectorFocus({ sector, criterion, rank, total, topExtension }: Props) {
   const { spacing } = useTheme();
-  const tone = riskTone(sector.rainRisk);
+  const tone = riskTone(sector.level);
   const percent = Math.round(protectedShare(sector) * 100);
 
   return (
@@ -60,34 +84,44 @@ export function SectorFocus({ sector, topExtension }: Props) {
         }}>
         <View style={{ flex: 1 }}>
           <Text variant="subtitle" style={{ color: tone.ink }}>
-            {riskLabel(sector.rainRisk)}
+            {criterionLabel(criterion)} · {riskLabel(sector.level)}
           </Text>
           <Text variant="caption" numberOfLines={1} style={{ color: tone.ink }}>
-            {BOROUGH_NAMES[sector.borough]}
+            {BOROUGH_NAMES[sector.borough]} · priorité {rank} sur {total}
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
           <Text variant="display" style={[FIGURE, { color: tone.ink }]}>
-            {formatCount(unprotectedCount(sector))}
+            {formatCount(sector.targets)}
           </Text>
           <Text variant="caption" style={{ color: tone.ink }}>
-            à protéger
+            adresses à cibler
           </Text>
         </View>
       </View>
-      <Metric label="Risque pluie" value={`${sector.rainRisk}/5`} />
-      <Metric label="Risque crue" value={MISSING} />
-      <Metric label="Bâtiments à risque" value={formatCount(sector.buildingsAtRisk)} />
+
+      <SectionTitle>Pourquoi ce rang</SectionTitle>
       <Metric
-        label="Bâtiments protégés"
+        label="Appels pour inondation par 1 000 adresses"
+        value={formatCount(sector.callsPer1000)}
+      />
+      <Metric label="Appels pompiers pour inondation" value={formatCount(sector.pastFloodCalls)} />
+      <Metric label="Adresses dans le quartier" value={formatCount(sector.addresses)} />
+
+      <SectionTitle>Adresses à cibler par mesure</SectionTitle>
+      {MEASURES.map((m) => (
+        <Metric key={m.id} label={m.label} value={formatCount(sector.targetsByMeasure[m.id])} />
+      ))}
+
+      <SectionTitle>Risques</SectionTitle>
+      <Metric label="Pluies abondantes" value={level(sector.rainRisk)} />
+      <Metric label="Chaleur" value={level(sector.heat)} />
+
+      <SectionTitle>Déjà protégés</SectionTitle>
+      <Metric
+        label="Clapets connus par permis"
         value={`${formatCount(sector.buildingsProtected)} · ${percent} %`}
       />
-      <Metric label="Logements exposés" value={MISSING} />
-      <Metric label="Cuvettes de rétention" value={MISSING} />
-      <Metric label="Appels pompiers pour inondation" value={formatCount(sector.pastFloodCalls)} />
-      <Metric label="Tendance des appels" value={MISSING} />
-      <Metric label="Année médiane de construction" value={MISSING} />
-      <Metric label="Construits avant 1950" value={MISSING} />
     </View>
   );
 }

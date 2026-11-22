@@ -3,10 +3,11 @@ import { View } from 'react-native';
 import MapView, { Polygon, Polyline, type Region } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { riskColor, type Sector } from '@/shared/domain';
+import { riskColor } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 
 import { CITY } from '../cityColors';
+import type { ShownSector } from '../criteria';
 import { boundsOf, moveToOverview, moveToSector, type MapSize } from '../mapCamera';
 import { withAlpha } from '../sector';
 import type { SectorShape } from '../types';
@@ -50,7 +51,7 @@ function mapPadding(
 
 type Props = {
   shapes: SectorShape[];
-  sectors: Sector[];
+  sectors: ShownSector[];
   /** A new object on each tap, so tapping the same sector again re-centers on it. */
   selection: { id: string } | null;
   onSelect: (id: string) => void;
@@ -82,7 +83,7 @@ export function SectorMap({
 
   // Neighbours share a border: drawing higher risks last keeps that border in a single color.
   const drawOrder = (shape: SectorShape) =>
-    shape.id === selection?.id ? SELECTED_ORDER : (byId.get(shape.id)?.rainRisk ?? -1);
+    shape.id === selection?.id ? SELECTED_ORDER : (byId.get(shape.id)?.level ?? -1);
   const ordered = [...shapes].sort((a, b) => drawOrder(a) - drawOrder(b));
 
   const frameSelection = useEffectEvent((current: Props['selection']) => {
@@ -187,7 +188,7 @@ export function SectorMap({
               );
             }
 
-            const color = colors[riskColor(sector.rainRisk)];
+            const color = colors[riskColor(sector.level)];
 
             if (shape.id === selection?.id) {
               return (
