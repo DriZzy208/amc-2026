@@ -47,6 +47,8 @@ const CITY_TIMEOUT_MS = 10_000;
 /** Runs a query on the City's API; any failure becomes an error whose message states the cause in French. */
 async function citySql<T>(sql: string): Promise<T[]> {
   let timer: ReturnType<typeof setTimeout> | undefined;
+  // Cancels the request once it is given up on, so a slow answer does not keep downloading.
+  const controller = new AbortController();
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
       () => reject(new Error('Les données de la Ville ont mis trop de temps à répondre.')),
@@ -54,7 +56,7 @@ async function citySql<T>(sql: string): Promise<T[]> {
     );
   });
   try {
-    return await Promise.race([ckanSql<T>(sql), timeout]);
+    return await Promise.race([ckanSql<T>(sql, controller.signal), timeout]);
   } catch (error) {
     if (error instanceof ApiError && error.status >= 400) {
       throw new Error(
@@ -67,9 +69,16 @@ async function citySql<T>(sql: string): Promise<T[]> {
     if (error instanceof TypeError) {
       throw new Error('Pas de connexion Internet : impossible de joindre les données de la Ville.');
     }
+    // A body that is not JSON (a Wi-Fi login page, a proxy error): the raw parser message is in English.
+    if (error instanceof SyntaxError) {
+      throw new Error(
+        'Les données de la Ville sont illisibles pour le moment. Réessayez plus tard.',
+      );
+    }
     throw error;
   } finally {
     clearTimeout(timer);
+    controller.abort();
   }
 }
 
@@ -130,6 +139,27 @@ function roleMatches<T extends { CIVIQUE_DEBUT: string; NOM_RUE: string }>(
   return new Set(same.map((row) => normalizeStreet(row.NOM_RUE))).size === 1 ? same : [];
 }
 
+// The building's figures and its areas come from the same rows of the roll, and the sheet asks for
+// both at once: one request in flight serves the two. Forgotten once it settles, so a later refetch
+// or a retry asks the City again.
+const roleRequests = new Map<AddressKey, Promise<(AssessmentRow & SurfaceRow)[]>>();
+
+function roleRows(address: AddressRecord): Promise<(AssessmentRow & SurfaceRow)[]> {
+  const pending = roleRequests.get(address.key);
+  if (pending) return pending;
+  const request = citySql<AssessmentRow & SurfaceRow>(
+    `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "ANNEE_CONSTRUCTION", "ETAGE_HORS_SOL", "NOMBRE_LOGEMENT",
+       "LIBELLE_UTILISATION", "MATRICULE83", "SUPERFICIE_TERRAIN", "SUPERFICIE_BATIMENT"
+     FROM "${RESOURCES.assessment}"
+     WHERE ${roleWhere(address)}
+     ORDER BY "_id"`,
+  ).then((rows) => roleMatches(rows, address));
+  roleRequests.set(address.key, request);
+  const forget = () => roleRequests.delete(address.key);
+  request.then(forget, forget);
+  return request;
+}
+
 function getBuildingMock(key: AddressKey): Promise<Building> {
   return mock(DEMO_BUILDINGS[key] ?? emptyBuilding(key));
 }
@@ -139,14 +169,7 @@ async function getBuildingLive(key: AddressKey): Promise<Building> {
   // The roll has no usable borough name: for a number and street found in several boroughs,
   // showing nothing is safer than showing another building.
   if (!address || isAmbiguousAddress(key)) return emptyBuilding(key);
-  const rows = await citySql<AssessmentRow>(
-    `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "ANNEE_CONSTRUCTION", "ETAGE_HORS_SOL", "NOMBRE_LOGEMENT",
-       "LIBELLE_UTILISATION", "MATRICULE83"
-     FROM "${RESOURCES.assessment}"
-     WHERE ${roleWhere(address)}
-     ORDER BY "_id"`,
-  );
-  const matches = roleMatches(rows, address);
+  const matches = await roleRows(address);
   const row = matches[0];
   if (!row) return emptyBuilding(key);
   const year = toNumber(row.ANNEE_CONSTRUCTION);
@@ -218,13 +241,7 @@ const positiveNumber = (value: string | null) => {
 export async function getSurfaces(key: AddressKey): Promise<BuildingSurfaces> {
   const address = await loadAddress(key);
   if (!address || isAmbiguousAddress(key)) return { land: null, building: null };
-  const rows = await citySql<SurfaceRow>(
-    `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "SUPERFICIE_TERRAIN", "SUPERFICIE_BATIMENT"
-     FROM "${RESOURCES.assessment}"
-     WHERE ${roleWhere(address)}
-     ORDER BY "_id"`,
-  );
-  const matches = roleMatches(rows, address);
+  const matches = await roleRows(address);
   // In a condominium these are one unit's figures: showing them would misdescribe the building.
   if (matches.length !== 1) return { land: null, building: null };
   return {
