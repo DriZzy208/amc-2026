@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View, Dimensions} from 'react-native';
 
 import type { ColorName } from '@/shared/theme';
 import { useTheme } from '@/shared/theme';
@@ -7,7 +7,6 @@ import { Icon, Text, type IconName } from '@/shared/ui';
 
 import { formatIsoDate } from '../formatDate';
 import type { HistoryEntry } from '../types';
-
 // A plain City permit is the common case: its tag has no icon. Verified and declared works keep theirs.
 const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; icon?: IconName }> =
   {
@@ -18,15 +17,15 @@ const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; 
 
 const PREVIEW_LINES = 2;
 // Past this length the detail likely exceeds the preview lines, so it can be expanded.
-const EXPANDABLE_LENGTH = 80;
+const windowWidth = Dimensions.get('window').width;
+const EXPANDABLE_LENGTH = windowWidth/7;
 
 /** One entry of the list, City notice style: title, source tag, date, then the detail. */
 export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean }) {
   const { colors, spacing, radius } = useTheme();
   const [expanded, setExpanded] = useState(false);
   const badge = BADGES[entry.source];
-  const expandable = (entry.detail?.length ?? 0) > EXPANDABLE_LENGTH;
-
+  const expandable = (entry.detail?.length ?? 0) > EXPANDABLE_LENGTH * PREVIEW_LINES;
   return (
     <View
       style={{
