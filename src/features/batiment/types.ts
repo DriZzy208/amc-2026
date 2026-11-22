@@ -13,6 +13,24 @@ export type AssessmentRow = {
   MATRICULE83: string | null;
 };
 
+/** Areas from the assessment roll, in m². The frozen `Building` type stays unchanged. */
+export type BuildingSurfaces = { land: number | null; building: number | null };
+
+export type SurfaceRow = {
+  CIVIQUE_DEBUT: string;
+  NOM_RUE: string;
+  SUPERFICIE_TERRAIN: string | null;
+  SUPERFICIE_BATIMENT: string | null;
+};
+
+/** One row of the City's lead screening results. */
+export type LeadTestRow = {
+  id_branchement: string;
+  adresses: string; // "3767 rue de Mentana", "4188-4190 boulevard…" or "Adresses multiples: …"
+  statut_resultat: string;
+  date: string;
+};
+
 /** One row of the building permits dataset (RESOURCES.permits). */
 export type PermitRow = {
   no_demande: string;

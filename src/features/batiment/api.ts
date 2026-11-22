@@ -10,8 +10,12 @@ import {
   type Permit,
 } from '@/shared/domain';
 
+import { summarizeLeadTests, type LeadResult } from './leadStatus';
 import { categorizePermit } from './permitCategory';
-import type { AssessmentRow, PermitRow } from './types';
+import type { AssessmentRow, BuildingSurfaces, LeadTestRow, PermitRow, SurfaceRow } from './types';
+
+// "Résultats du dépistage des entrées de service en plomb" on donnees.montreal.ca.
+const LEAD_RESOURCE = 'dd23658a-23d3-428e-adda-f76b62cbd144';
 
 // Addresses are always local (embedded addresses.json). Building and permits come from
 // donnees.montreal.ca when USE_MOCKS is false.
@@ -95,16 +99,21 @@ async function getBuildingLive(key: AddressKey): Promise<Building> {
        AND "NOM_RUE" ILIKE ${sqlString(`${streetPattern(address.street)}%`)}
      ORDER BY "_id"`,
   );
-  const row = rows.find((r) => cityAddressKey(r.CIVIQUE_DEBUT, r.NOM_RUE) === key);
+  const matches = rows.filter((r) => cityAddressKey(r.CIVIQUE_DEBUT, r.NOM_RUE) === key);
+  const row = matches[0];
   if (!row) return emptyBuilding(key);
   const year = toNumber(row.ANNEE_CONSTRUCTION);
+  // A condominium has one row per unit: floors and matricule of one unit do not describe the building.
+  const isSingleUnit = matches.length === 1;
   return {
     key,
     yearBuilt: year !== null && year <= new Date().getFullYear() ? year : null, // the roll uses 9999 for unknown
-    floors: toNumber(row.ETAGE_HORS_SOL),
-    units: toNumber(row.NOMBRE_LOGEMENT),
+    floors: isSingleUnit ? toNumber(row.ETAGE_HORS_SOL) : null,
+    units: isSingleUnit
+      ? toNumber(row.NOMBRE_LOGEMENT)
+      : matches.reduce((total, r) => total + (toNumber(r.NOMBRE_LOGEMENT) ?? 1), 0),
     usage: row.LIBELLE_UTILISATION,
-    matricule: row.MATRICULE83,
+    matricule: isSingleUnit ? row.MATRICULE83 : null,
   };
 }
 
@@ -134,6 +143,54 @@ async function getPermitsLive(key: AddressKey): Promise<Permit[]> {
       description: row.nature_travaux ?? '',
       category: categorizePermit(row.nature_travaux ?? ''),
     }));
+}
+
+const positiveNumber = (value: string | null) => {
+  const n = toNumber(value);
+  return n !== null && n > 0 ? n : null;
+};
+
+// Surfaces and lead results always come from the City, even in demo mode: they have no fixtures,
+// and an invented lead result on a real address would be misleading.
+export async function getSurfaces(key: AddressKey): Promise<BuildingSurfaces> {
+  const address = findAddress(key);
+  if (!address) return { land: null, building: null };
+  const rows = await citySql<SurfaceRow>(
+    `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "SUPERFICIE_TERRAIN", "SUPERFICIE_BATIMENT"
+     FROM "${RESOURCES.assessment}"
+     WHERE "CIVIQUE_DEBUT" = ${sqlString(address.civic)}
+       AND "NOM_RUE" ILIKE ${sqlString(`${streetPattern(address.street)}%`)}
+     ORDER BY "_id"`,
+  );
+  const matches = rows.filter((r) => cityAddressKey(r.CIVIQUE_DEBUT, r.NOM_RUE) === key);
+  // In a condominium these are one unit's figures: showing them would misdescribe the building.
+  if (matches.length !== 1) return { land: null, building: null };
+  return {
+    land: positiveNumber(matches[0].SUPERFICIE_TERRAIN),
+    building: positiveNumber(matches[0].SUPERFICIE_BATIMENT),
+  };
+}
+
+/** Rows naming several addresses ("Adresses multiples: …, etc.") cannot be tied to this one. */
+function isLeadRowFor(row: LeadTestRow, key: AddressKey): boolean {
+  const match = row.adresses.trim().match(/^(\d+[A-Za-z]?)(?:\s*-\s*\d+[A-Za-z]?)?\s+(.+)$/);
+  return match !== null && cityAddressKey(match[1], match[2]) === key;
+}
+
+export async function getLeadResult(key: AddressKey): Promise<LeadResult> {
+  const address = findAddress(key);
+  if (!address) return summarizeLeadTests([]);
+  const pattern = `${likeText(address.civic)}%${streetPattern(address.street)}`;
+  const rows = await citySql<LeadTestRow>(
+    `SELECT id_branchement, adresses, statut_resultat, date
+     FROM "${LEAD_RESOURCE}"
+     WHERE adresses ILIKE ${sqlString(pattern)}`,
+  );
+  return summarizeLeadTests(
+    rows
+      .filter((row) => isLeadRowFor(row, key))
+      .map((row) => ({ branch: row.id_branchement, code: row.statut_resultat, date: row.date })),
+  );
 }
 
 export const getBuilding = USE_MOCKS ? getBuildingMock : getBuildingLive;
