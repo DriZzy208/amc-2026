@@ -46,9 +46,12 @@ export function HomeButton({ addressKey }: { addressKey: AddressKey }) {
           elevation: 6,
         })}>
         {setHome.isPending ? (
-          <ActivityIndicator color={colors.onPrimary} />
+          <ActivityIndicator color={dark ? colors.text : colors.onPrimary} />
         ) : (
-          <Text variant="subtitle" color="onPrimary">
+          <Text
+            variant="subtitle"
+            color={dark ? 'text' : 'onPrimary'}
+            style={{ opacity: dark ? 0.9 : 1 }}>
             C’est ma maison
           </Text>
         )}

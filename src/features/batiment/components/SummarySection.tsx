@@ -19,11 +19,14 @@ const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
 
 export function SummarySection({ address }: { address: AddressRecord }) {
-  const { spacing } = useTheme();
+  const { spacing, dark } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
   const { risk } = address;
   const overall = overallRisk(risk);
-  const ink = 'onPrimary';
+  // White on the card in both schemes: in dark mode onPrimary turns dark.
+  const ink = dark ? 'text' : 'onPrimary';
+  // A bit less bright than pure white on the dark card.
+  const dim = dark ? 0.9 : 1;
 
   return (
     <ScrollView
@@ -32,24 +35,24 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       {/* The risk comes first: it is what the owner opens the sheet for. */}
       <TintedCard color="primary" hexagon={false} style={{ gap: spacing.md }}>
         <WaterLevel level={overall} color="surface" />
-        <Text color={ink} style={{ opacity: 0.85 }}>
+        <Text color={ink} style={{ opacity: 0.85 * dim }}>
           Risque d’inondation
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
-          <Text variant="display" color={ink} style={{ flexShrink: 1 }}>
+          <Text variant="display" color={ink} style={{ flexShrink: 1, opacity: dim }}>
             {riskLabel(overall)}
           </Text>
-          <Text variant="subtitle" color={ink} style={[TABULAR, { opacity: 0.85 }]}>
+          <Text variant="subtitle" color={ink} style={[TABULAR, { opacity: 0.85 * dim }]}>
             {overall}/5
           </Text>
         </View>
         <RiskScale level={overall} />
         {explainRisk(risk).map((sentence) => (
-          <Text key={sentence} color={ink}>
+          <Text key={sentence} color={ink} style={{ opacity: dim }}>
             {sentence}
           </Text>
         ))}
-        <View>
+        <View style={{ opacity: dim }}>
           <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={risk.rain} />
           <RiskRow icon="flood" label="Crue de rivière" ink={ink} level={risk.flood} />
           <RiskRow

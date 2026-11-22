@@ -231,8 +231,11 @@ function paper(): Shape[] {
 const DRAWINGS: Record<StatIllustrationName, () => Shape[]> = { crane, building, house, paper };
 
 export function StatIllustration({ name, size }: { name: StatIllustrationName; size: number }) {
-  const { colors } = useTheme();
+  const { colors, dark } = useTheme();
   const id = useId();
+  // The drawing stays white in both schemes: in dark mode onPrimary turns dark, so use the light text color, a bit dimmed.
+  const ink = dark ? colors.text : colors.onPrimary;
+  const dim = dark ? 0.9 : 1;
   const shapes = DRAWINGS[name]();
 
   const all = shapes.flatMap((shape) => ('line' in shape ? shape.line : shape.points)).map(project);
@@ -262,8 +265,8 @@ export function StatIllustration({ name, size }: { name: StatIllustrationName; s
       <Defs>
         {Object.entries(tones).map(([tone, [from, to]]) => (
           <LinearGradient key={tone} id={`${id}-${tone}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset="0" stopColor={colors.onPrimary} stopOpacity={from} />
-            <Stop offset="1" stopColor={colors.onPrimary} stopOpacity={to} />
+            <Stop offset="0" stopColor={ink} stopOpacity={from * dim} />
+            <Stop offset="1" stopColor={ink} stopOpacity={to * dim} />
           </LinearGradient>
         ))}
       </Defs>

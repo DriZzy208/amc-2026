@@ -30,7 +30,11 @@ export function StatTile({
   illustration: StatIllustrationName;
   tint: ColorName;
 }) {
-  const { spacing } = useTheme();
+  const { spacing, dark } = useTheme();
+  // White on the card in both schemes: in dark mode onPrimary turns dark.
+  const ink = dark ? 'text' : 'onPrimary';
+  // A bit less bright than pure white on the dark card.
+  const dim = dark ? 0.9 : 1;
 
   return (
     <TintedCard
@@ -51,7 +55,7 @@ export function StatTile({
         }}>
         <StatIllustration name={illustration} size={SIZES[illustration] ?? ILLUSTRATION_SIZE} />
       </View>
-      <Text color="onPrimary" style={{ opacity: 0.85 }}>
+      <Text color={ink} style={{ opacity: 0.85 * dim }}>
         {label}
       </Text>
       {/* A word gets a smaller size than a number, on the same baseline: the empty display-size text sets it. */}
@@ -61,10 +65,10 @@ export function StatTile({
         </Text>
         <Text
           variant={value.length > SHORT_VALUE ? 'title' : 'display'}
-          color="onPrimary"
+          color={ink}
           numberOfLines={1}
           adjustsFontSizeToFit
-          style={[TABULAR, { flexShrink: 1 }]}>
+          style={[TABULAR, { flexShrink: 1, opacity: dim }]}>
           {value}
         </Text>
       </View>
