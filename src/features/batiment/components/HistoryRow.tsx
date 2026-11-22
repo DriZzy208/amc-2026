@@ -1,4 +1,5 @@
-import { View } from 'react-native';
+import { useState } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import type { ColorName } from '@/shared/theme';
 import { useTheme } from '@/shared/theme';
@@ -14,48 +15,64 @@ const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; 
     declared: { label: 'Déclaré par vous', color: 'warning', icon: 'tool' },
   };
 
-/** One step of the timeline: a dot on a vertical line, then the date, title, detail and source. */
+const PREVIEW_LINES = 2;
+// Past this length the detail likely exceeds the preview lines, so it can be expanded.
+const EXPANDABLE_LENGTH = 80;
+
+/** One entry of the list, City notice style: title, source tag, date, then the detail. */
 export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean }) {
   const { colors, spacing, radius } = useTheme();
+  const [expanded, setExpanded] = useState(false);
   const badge = BADGES[entry.source];
-  // The dot carries the source color; only a permit-verified work keeps it on its label.
-  const badgeInk: ColorName = entry.source === 'permit-verified' ? 'success' : 'textMuted';
+  const expandable = (entry.detail?.length ?? 0) > EXPANDABLE_LENGTH;
 
   return (
-    <View style={{ flexDirection: 'row', gap: spacing.md }}>
-      <View style={{ alignItems: 'center', width: spacing.lg }}>
-        <View
-          style={{
-            width: spacing.md,
-            height: spacing.md,
-            marginTop: spacing.xs,
-            borderRadius: radius.pill,
-            backgroundColor: colors[badge.color],
-          }}
-        />
-        {last ? null : (
-          <View
-            style={{ flex: 1, width: 2, marginTop: spacing.xs, backgroundColor: colors.border }}
-          />
-        )}
-      </View>
-      <View style={{ flex: 1, gap: spacing.xs, paddingBottom: spacing.xl }}>
-        <Text variant="caption" color="textMuted">
-          {formatIsoDate(entry.date)}
+    <View
+      style={{
+        gap: spacing.sm,
+        paddingVertical: spacing.lg,
+        borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth,
+        borderColor: colors.border,
+      }}>
+      <Text variant="subtitle">{entry.title}</Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          alignItems: 'center',
+          alignSelf: 'flex-start',
+          gap: spacing.xs,
+          paddingHorizontal: spacing.sm,
+          paddingVertical: spacing.xs,
+          borderRadius: radius.sm,
+          backgroundColor: colors.surfaceAlt,
+        }}>
+        <Icon name={badge.icon} size={16} color={badge.color} />
+        <Text variant="caption" bold>
+          {badge.label}
         </Text>
-        <Text bold>{entry.title}</Text>
-        {entry.detail ? (
-          <Text color="textMuted" numberOfLines={3}>
+      </View>
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
+        <Icon name="calendar" size={20} color="textMuted" />
+        <Text color="textMuted">{formatIsoDate(entry.date)}</Text>
+      </View>
+      {entry.detail ? (
+        <View style={{ gap: spacing.xs }}>
+          <Text color="textMuted" numberOfLines={expanded ? undefined : PREVIEW_LINES}>
             {entry.detail}
           </Text>
-        ) : null}
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.xs }}>
-          <Icon name={badge.icon} size={16} color={badgeInk} />
-          <Text variant="caption" bold color={badgeInk}>
-            {badge.label}
-          </Text>
+          {expandable ? (
+            <Pressable
+              onPress={() => setExpanded((value) => !value)}
+              hitSlop={spacing.sm}
+              accessibilityRole="button"
+              style={{ alignSelf: 'flex-start' }}>
+              <Text variant="caption" bold color="primary">
+                {expanded ? 'Voir moins' : 'Voir le texte complet'}
+              </Text>
+            </Pressable>
+          ) : null}
         </View>
-      </View>
+      ) : null}
     </View>
   );
 }
