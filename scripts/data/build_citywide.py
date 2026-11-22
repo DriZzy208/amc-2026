@@ -56,6 +56,10 @@ def load_points(downloads: Path) -> tuple[gpd.GeoDataFrame, dict[str, str]]:
     points["street"] = [display_street(r) for r in points.to_dict("records")]
     points = points[points["civic"] != ""].copy()
     points["key"] = [to_address_key(c, s) for c, s in zip(points["civic"], points["street"])]
+    # "5779-81" is one row: keep how far the range goes so that 5781 can be found.
+    start, end = pd.to_numeric(points["civic"], errors="coerce"), pd.to_numeric(points["ADDR_A"], errors="coerce")
+    points["span"] = (end - start).where(end > start, 0).fillna(0).astype(int)
+    points["span"] = points.groupby(["borough", "key"])["span"].transform("max")
     return points.drop_duplicates(["borough", "key"]).copy(), names
 
 
@@ -89,7 +93,7 @@ def write_shard(borough: str, part: pd.DataFrame) -> dict:
             raise ValueError(f"Unexpected civic: {r.civic}")
         heat = int(r.heat) if pd.notna(r.heat) else NO_HEAT
         risk = int(r.rain) + int(r.flood) * 6 + int(r.basin) * 36 + heat * 72
-        rows.append(f"{index[r.street]},{r.civic},{round((r.lat5 - lat0) * 1e5)},{round((r.lng5 - lng0) * 1e5)},{risk}")
+        rows.append(f"{index[r.street]},{r.civic},{round((r.lat5 - lat0) * 1e5)},{round((r.lng5 - lng0) * 1e5)},{risk}" + (f",{r.span}" if r.span else ""))
     body = {"lat0": lat0, "lng0": lng0, "streets": streets, "rows": ";".join(rows)}
     (OUT / f"{borough}.json").write_text(json.dumps(body, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
     return {"box": [lat0, lng0, float(part["lat5"].max()), float(part["lng5"].max())], "count": len(part)}
@@ -105,7 +109,14 @@ def main() -> None:
     ambiguous = sorted(per_key[per_key > 1].index)
     new = join_risk(points[~points["borough"].isin(COVERED)].copy(), downloads)
 
+    # Ranges of addresses.json, by position: that file keeps its exact content and order.
+    base = json.loads((ROOT / "assets" / "data" / "addresses.json").read_text(encoding="utf-8"))
+    spans = {(b, k): int(s) for b, k, s in zip(points["borough"], points["key"], points["span"])}
+    base_spans = [spans.get((a["borough"], a["key"]), 0) for a in base]
+
     OUT.mkdir(parents=True, exist_ok=True)
+    ranges = {"count": len(base), "spans": ",".join(str(s) if s else "" for s in base_spans)}
+    (OUT / "baseRanges.json").write_text(json.dumps(ranges, separators=(",", ":")), encoding="utf-8")
     boroughs = []
     for borough, part in new.groupby("borough"):
         boroughs.append({"id": borough, "name": names[borough], **write_shard(borough, part)})
