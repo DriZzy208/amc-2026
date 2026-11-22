@@ -1,13 +1,21 @@
 import { ActivityIndicator, Pressable } from 'react-native';
 
-import { beginHomeReplacement, useHome, useSetHome } from '@/features/carnet';
+// Carnet modules, not its index: the index also exports screens that import batiment (require cycle).
+import { useHome, useSetHome } from '@/features/carnet/hooks';
+import { beginHomeReplacement } from '@/features/carnet/homeSelection';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { ErrorState, Text } from '@/shared/ui';
 
+/**
+ * Room the lists leave at their end so their last item can scroll above the floating button,
+ * which sits just above the home indicator (up to 34 pt on iPhone).
+ */
+export const HOME_BUTTON_CLEARANCE = 128;
+
 /** Main call to action, large and at the bottom in the thumb zone. Hidden once this address is the home. */
 export function HomeButton({ addressKey }: { addressKey: AddressKey }) {
-  const { colors, spacing, radius } = useTheme();
+  const { dark, colors, spacing, radius } = useTheme();
   const home = useHome();
   const setHome = useSetHome();
   if (home.error) return <ErrorState error={home.error} onRetry={home.refetch} />;
@@ -26,9 +34,16 @@ export function HomeButton({ addressKey }: { addressKey: AddressKey }) {
           alignItems: 'center',
           justifyContent: 'center',
           paddingVertical: spacing.lg,
-          borderRadius: radius.lg,
+          borderRadius: radius.md,
           backgroundColor: colors.primaryDark,
           opacity: pressed ? 0.85 : 1,
+          // Soft black shadow so it reads as floating over the content. No hex in features: the
+          // darkest token of each scheme (text in light, background in dark) is near black.
+          shadowColor: dark ? colors.background : colors.text,
+          shadowOpacity: 0.3,
+          shadowRadius: spacing.md,
+          shadowOffset: { width: 0, height: spacing.xs },
+          elevation: 6,
         })}>
         {setHome.isPending ? (
           <ActivityIndicator color={colors.onPrimary} />

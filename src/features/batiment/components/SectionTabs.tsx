@@ -1,4 +1,5 @@
-import { Pressable, View } from 'react-native';
+import { useEffect, useState } from 'react';
+import { Animated, Pressable, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
@@ -11,7 +12,7 @@ const SECTIONS: { id: BuildingSection; label: string }[] = [
   { id: 'plan', label: 'Plan d’action' },
 ];
 
-/** Segmented control in the sheet's greens: the selected section on the dark brand green. */
+/** Segmented control: the selected section is a white outlined button with green text, City style, that slides. */
 export function SectionTabs({
   value,
   onChange,
@@ -20,16 +21,48 @@ export function SectionTabs({
   onChange: (section: BuildingSection) => void;
 }) {
   const { colors, spacing, radius } = useTheme();
+  const [width, setWidth] = useState(0);
+  const index = SECTIONS.findIndex((section) => section.id === value);
+  const [position] = useState(() => new Animated.Value(index));
+
+  useEffect(() => {
+    Animated.spring(position, {
+      toValue: index,
+      useNativeDriver: true,
+      speed: 18,
+      bounciness: 6,
+    }).start();
+  }, [index, position]);
+
+  const segment = (width - spacing.xs * 2) / SECTIONS.length;
 
   return (
     <View
       accessibilityRole="tablist"
+      onLayout={(event) => setWidth(event.nativeEvent.layout.width)}
       style={{
         flexDirection: 'row',
-        backgroundColor: colors.primarySoft,
-        borderRadius: radius.lg,
+        backgroundColor: colors.surfaceAlt,
+        borderRadius: radius.md,
         padding: spacing.xs,
       }}>
+      {width > 0 ? (
+        <Animated.View
+          style={{
+            position: 'absolute',
+            top: spacing.xs,
+            bottom: spacing.xs,
+            left: spacing.xs,
+            width: segment,
+            // Concentric with the bar: its radius minus the padding between them.
+            borderRadius: radius.md - spacing.xs,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.surface,
+            transform: [{ translateX: Animated.multiply(position, segment) }],
+          }}
+        />
+      ) : null}
       {SECTIONS.map((section) => {
         const selected = section.id === value;
         return (
@@ -38,14 +71,8 @@ export function SectionTabs({
             accessibilityRole="tab"
             accessibilityState={{ selected }}
             onPress={() => onChange(section.id)}
-            style={{
-              flex: 1,
-              alignItems: 'center',
-              paddingVertical: spacing.sm,
-              borderRadius: radius.md,
-              backgroundColor: selected ? colors.primaryDark : 'transparent',
-            }}>
-            <Text bold={selected} color={selected ? 'onPrimary' : 'primaryDark'}>
+            style={{ flex: 1, alignItems: 'center', paddingVertical: spacing.sm }}>
+            <Text bold={selected} color={selected ? 'primary' : 'textMuted'}>
               {section.label}
             </Text>
           </Pressable>

@@ -6,6 +6,7 @@ import { EmptyState, LoadingState } from '@/shared/ui';
 
 import { useHistory } from '../hooks';
 import { HistoryRow } from './HistoryRow';
+import { HOME_BUTTON_CLEARANCE } from './HomeButton';
 import { NotFoundNotice } from './NotFoundNotice';
 
 export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
@@ -19,9 +20,14 @@ export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
 
   return (
     <FlatList
+      showsVerticalScrollIndicator={false}
       data={data}
       keyExtractor={(entry) => entry.id}
-      contentContainerStyle={{ flexGrow: 1, paddingTop: spacing.sm }}
+      contentContainerStyle={{
+        flexGrow: 1,
+        paddingTop: spacing.sm,
+        paddingBottom: HOME_BUTTON_CLEARANCE,
+      }}
       ListEmptyComponent={
         <EmptyState
           title="Aucun permis ni travaux"

@@ -1,4 +1,6 @@
-import { verifyWork, workLabel } from '@/features/carnet';
+// Carnet modules, not its index: the index also exports screens that import batiment (require cycle).
+import { verifyWork } from '@/features/carnet/verification';
+import { workLabel } from '@/features/carnet/workOptions';
 import type { Permit, Work } from '@/shared/domain';
 
 import { PERMIT_CATEGORY_LABELS } from './permitCategory';
