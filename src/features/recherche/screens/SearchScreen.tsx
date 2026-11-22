@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query';
-import { router, Stack } from 'expo-router';
-import { useState } from 'react';
-import { FlatList, LayoutAnimation, View } from 'react-native';
+import { router, Stack, useLocalSearchParams } from 'expo-router';
+import { useEffect, useState } from 'react';
+import { FlatList, LayoutAnimation, View, Button } from 'react-native';
 
 import { confirmHomeReplacement, useSetHome } from '@/features/carnet';
 import type { AddressKey, AddressRecord } from '@/shared/domain';
@@ -15,10 +15,6 @@ import { NearestAddressButton } from '../components/NearestAddressButton';
 import { SearchField } from '../components/SearchField';
 import { MIN_QUERY_LENGTH, useAddressSearch, useSuggestedAddresses } from '../hooks';
 
-function openAddress(address: AddressRecord) {
-  router.push({ pathname: '/batiment/[key]', params: { key: address.key } });
-}
-
 function ListState({ query }: { query: UseQueryResult<AddressRecord[]> }) {
   if (query.isPending) return <LoadingState />;
   if (query.error) return <ErrorState error={query.error} onRetry={query.refetch} />;
@@ -27,19 +23,40 @@ function ListState({ query }: { query: UseQueryResult<AddressRecord[]> }) {
 
 export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
   const { spacing } = useTheme();
+  const { q } = useLocalSearchParams<{ q?: string }>(); // address sent by another screen/script
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
+  const [pending, setPending] = useState<string | null>(null);
   const setHome = useSetHome();
   const searching = text.trim().length >= MIN_QUERY_LENGTH;
   const search = useAddressSearch(text);
   const suggested = useSuggestedAddresses();
   const list = searching ? search : suggested;
-  // Focused or typing: suggestions/results under the field. Otherwise (main screen): logo, field and
-  // short instructions centered on the screen.
   const showSuggestions = searching || focused;
   const idle = !previous && !showSuggestions;
 
-  // Animates the field sliding up from the center (and back down) when the idle layout changes.
+  // Searches for the address text, then opens the first result.
+  function openAddress(address: string) {
+    setText(address);
+    setPending(address);
+  }
+
+  // Auto-open when an address arrives as ?q=...
+  useEffect(() => {
+    if (q) openAddress(q);
+  }, [q]);
+
+  // Waits for fresh results, then opens the first one, once.
+  useEffect(() => {
+    if (pending === null) return;
+    if (text !== pending) return;
+    if (!searching) return;
+    if (search.isPending || search.isFetching) return;
+    const first = search.data?.[0];
+    setPending(null);
+    if (first) router.push({ pathname: '/batiment/[key]', params: { key: first.key } });
+  }, [pending, text, searching, search.isPending, search.isFetching, search.data]);
+
   function changeFocus(next: boolean) {
     if (!previous && !searching && next !== focused) {
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -49,7 +66,9 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
 
   function selectAddress(address: AddressRecord) {
     if (setHome.isPending) return;
-    if (!previous) return openAddress(address);
+    if (!previous) {
+      return router.push({ pathname: '/batiment/[key]', params: { key: address.key } });
+    }
     if (address.key === previous) return router.dismissTo('/carnet');
     setHome.reset();
     confirmHomeReplacement(previous, address.key, () =>
@@ -58,6 +77,10 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
         { onSuccess: () => router.dismissTo('/carnet') },
       ),
     );
+  }
+
+  function test() {
+    router.push('/recherche/PositionOnGligingMap');
   }
 
   return (
@@ -108,6 +131,7 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
         ListEmptyComponent={showSuggestions ? <ListState query={list} /> : undefined}
         renderItem={({ item }) => <AddressRow address={item} onPress={() => selectAddress(item)} />}
       />
+      <Button onPress={test} title="Sélectionner sur la carte" color="#841584" />
     </Screen>
   );
 }
