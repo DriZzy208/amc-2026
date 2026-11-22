@@ -27,7 +27,10 @@ export const TABS: TabConfig[] = [
   },
   {
     route: 'ville',
-    label: brand.copy.cityTabLabel,
+    // Getter: read when the tabs draw, so it follows a brand switch.
+    get label() {
+      return brand.copy.cityTabLabel;
+    },
     sf: { default: 'map', selected: 'map.fill' },
     md: 'map',
   },
