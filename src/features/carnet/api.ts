@@ -108,6 +108,24 @@ export function setHome(key: AddressKey, previous: AddressKey | null = null): Pr
   });
 }
 
+/** Forgets the home and everything added to it (works, photos, completed actions). */
+export function removeHome(previous: AddressKey): Promise<void> {
+  return accessCarnet(async () => {
+    if ((await AsyncStorage.getItem(STORAGE.home)) !== previous)
+      throw new Error('La maison a changé. Rouvrez votre carnet.');
+    const works = await readJson<Work[]>(STORAGE.works, []);
+    const removed = works.filter((work) => work.key === previous);
+    const retained = works.filter((work) => work.key !== previous);
+    if (removed.length > 0) await writeJson(STORAGE.works, retained);
+    await AsyncStorage.removeItem(STORAGE.doneActions(previous));
+    await AsyncStorage.removeItem(STORAGE.home);
+    for (const work of removed) {
+      const file = ownedPhoto(work);
+      if (file) removePhotoCopy(file);
+    }
+  });
+}
+
 /** All declared works, newest first. Filtered by address when `key` is given. */
 export async function listWorks(key?: AddressKey): Promise<CarnetWork[]> {
   const works = await accessCarnet(() => readJson<CarnetWork[]>(STORAGE.works, []));

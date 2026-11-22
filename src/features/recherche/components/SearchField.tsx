@@ -1,5 +1,5 @@
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
-import { useRef, useState, type ComponentRef } from 'react';
+import { useEffect, useRef, useState, type ComponentRef } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
@@ -14,13 +14,26 @@ export function SearchField({
   onChangeText,
   onFocus,
   onBlur,
+  focusSignal,
   ...rest
-}: TextInputProps & { value: string; onChangeText: (text: string) => void }) {
+}: TextInputProps & {
+  value: string;
+  onChangeText: (text: string) => void;
+  /** Each new value opens the field (keyboard up), e.g. when another tab sends here. */
+  focusSignal?: string;
+}) {
   const { colors, spacing, radius, fontSize } = useTheme();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
 
   const Container = GLASS ? GlassView : View;
+
+  useEffect(() => {
+    if (!focusSignal) return;
+    // Wait for the tab switch to finish before raising the keyboard.
+    const timer = setTimeout(() => input.current?.focus(), 100);
+    return () => clearTimeout(timer);
+  }, [focusSignal]);
 
   function close() {
     onChangeText('');

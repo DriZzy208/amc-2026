@@ -49,7 +49,7 @@ export function StatTile({
       <TintedCard color={tint} hexagon={false} style={{ flex: 1 }}>
         {/* Every drawing rests on the same base line, the same distance from the right edge. */}
         <View style={{ position: 'absolute', right: spacing.md, bottom: spacing.sm }}>
-          <StatIllustration name={illustration} size={size} />
+          <StatIllustration name={illustration} size={size} surface={tint} />
         </View>
         <Text color={ink} style={{ opacity: 0.85 * dim }}>
           {label}

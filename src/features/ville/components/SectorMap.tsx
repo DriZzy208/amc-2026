@@ -13,7 +13,9 @@ import { withAlpha } from '../sector';
 import type { SectorShape } from '../types';
 
 const NEUTRAL_BORDER_WIDTH = 0.5;
-const SELECTED_EXTRA_WIDTH = 1;
+const SELECTED_EXTRA_WIDTH = 2;
+// White halo under the selected border, so it stands out from its neighbours.
+const SELECTED_HALO_WIDTH = 4;
 const SELECTED_ORDER = 99; // Above every risk level, so the selection is drawn last.
 
 // Borders thin out with the zoom. Shared objects let React skip renders within a same level.
@@ -197,9 +199,14 @@ export function SectorMap({
                     coordinates={ring}
                     strokeWidth={0}
                     strokeColor="transparent"
-                    fillColor={withAlpha(color, '80')}
+                    fillColor={withAlpha(color, 'B3')}
                     tappable
                     onPress={() => onSelect(shape.id)}
+                  />
+                  <Polyline
+                    coordinates={outline}
+                    strokeColor={CITY.text}
+                    strokeWidth={border.width + SELECTED_HALO_WIDTH}
                   />
                   <Polyline
                     coordinates={outline}
@@ -216,7 +223,8 @@ export function SectorMap({
                   coordinates={ring}
                   strokeWidth={0}
                   strokeColor="transparent"
-                  fillColor={withAlpha(color, '40')}
+                  // Fainter while another sector is selected, so the selection reads first.
+                  fillColor={withAlpha(color, selection ? '1A' : '40')}
                   tappable
                   onPress={() => onSelect(shape.id)}
                 />

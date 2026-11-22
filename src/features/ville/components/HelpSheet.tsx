@@ -1,30 +1,37 @@
 import { Modal, ScrollView, View } from 'react-native';
 
+import { useBrand } from '@/shared/brand';
 import { useTheme } from '@/shared/theme';
-import { Button, Text } from '@/shared/ui';
+import { Button, Icon, Text } from '@/shared/ui';
 
 import { CITY } from '../cityColors';
 
-const POINTS: { title: string; body: string }[] = [
+// How to use the screen, in the order the user does it.
+// Each detail is kept to one line.
+const STEPS: { title: string; detail: string }[] = [
+  { title: 'Choisissez un critère', detail: 'La carte se colore selon ce risque.' },
+  { title: 'Parcourez les quartiers', detail: 'Les plus prioritaires en premier.' },
+  { title: 'Touchez un quartier', detail: 'Voyez son risque et ses adresses.' },
+];
+
+// How to read the figures.
+const TERMS: { title: string; body: string }[] = [
   {
-    title: 'Couleur',
-    body: 'Le niveau de risque du quartier pour le critère choisi : la médiane de ses adresses, calculée comme sur la fiche d’un bâtiment.',
+    title: 'La couleur',
+    body: 'Le niveau de risque typique des adresses du quartier, du vert (faible) au rouge (très élevé).',
   },
   {
-    title: 'À cibler',
-    body: 'Les adresses où au moins une mesure contre l’inondation est recommandée. Les clapets connus sont retirés seulement du détail « Clapet antiretour », car ces adresses peuvent encore avoir besoin d’une autre mesure.',
-  },
-  {
-    title: 'Ordre',
-    body: 'Les quartiers où les pompiers interviennent le plus pour des inondations, par 1 000 adresses, en premier.',
+    title: 'Les foyers à risque',
+    body: 'Les adresses où au moins une mesure contre l’inondation est recommandée, sans compter les clapets déjà installés.',
   },
 ];
 
 type Props = { visible: boolean; onClose: () => void };
 
-/** What this screen shows and how to read it. Opens by itself on the first visit. */
+/** Overview of the screen: what it is for, how to use it, how to read it. Opens by itself on the first visit. */
 export function HelpSheet({ visible, onClose }: Props) {
   const { spacing, radius } = useTheme();
+  const { cityName } = useBrand();
 
   return (
     <Modal
@@ -36,22 +43,59 @@ export function HelpSheet({ visible, onClose }: Props) {
       // sets a value that is already true and nothing opens.
       onDismiss={onClose}>
       <ScrollView
+        showsVerticalScrollIndicator={false}
         style={{ backgroundColor: CITY.surface }}
-        contentContainerStyle={{ gap: spacing.lg, padding: spacing.xl }}>
-        <Text variant="title" accessibilityRole="header" style={{ color: CITY.text }}>
-          Où agir en priorité
-        </Text>
-        <Text style={{ color: CITY.textMuted }}>
-          Les quartiers où une campagne contre les inondations aurait le plus d’effet.
-        </Text>
-        {POINTS.map((point) => (
-          <View key={point.title} style={{ gap: spacing.xs }}>
-            <Text variant="subtitle" style={{ color: CITY.text }}>
-              {point.title}
-            </Text>
-            <Text style={{ color: CITY.textMuted }}>{point.body}</Text>
-          </View>
-        ))}
+        contentContainerStyle={{ gap: spacing.xl, padding: spacing.xl }}>
+        <View style={{ gap: spacing.sm }}>
+          <Text variant="title" accessibilityRole="header" style={{ color: CITY.text }}>
+            Où agir en priorité
+          </Text>
+          <Text style={{ color: CITY.textMuted }}>
+            Une vue d’ensemble de {cityName}, quartier par quartier, pour repérer où une campagne
+            contre les risques climatiques aurait le plus d’effet.
+          </Text>
+        </View>
+
+        <View style={{ gap: spacing.md }}>
+          <Text variant="subtitle" accessibilityRole="header" style={{ color: CITY.text }}>
+            Comment ça marche
+          </Text>
+          {STEPS.map((step, index) => (
+            <View
+              key={step.title}
+              // Same indent as when each step had its round icon.
+              style={{ gap: spacing.xs, paddingLeft: spacing.xl + spacing.sm + spacing.md }}>
+              <Text bold style={{ color: CITY.text }}>
+                {index + 1}. {step.title}
+              </Text>
+              <Text numberOfLines={1} adjustsFontSizeToFit style={{ color: CITY.textMuted }}>
+                {step.detail}
+              </Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={{ gap: spacing.md }}>
+          <Text variant="subtitle" accessibilityRole="header" style={{ color: CITY.text }}>
+            Comment lire les chiffres
+          </Text>
+          {TERMS.map((term) => (
+            <View key={term.title} style={{ gap: spacing.xs }}>
+              <Text bold style={{ color: CITY.text }}>
+                {term.title}
+              </Text>
+              <Text style={{ color: CITY.textMuted }}>{term.body}</Text>
+            </View>
+          ))}
+        </View>
+
+        <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+          <Icon name="info" size={16} color="textMuted" scheme="dark" />
+          <Text variant="caption" style={{ flex: 1, color: CITY.textMuted }}>
+            Estimation basée sur les données ouvertes de la Ville. Ce n’est pas une inspection.
+          </Text>
+        </View>
+
         <Button
           title="Compris"
           onPress={onClose}

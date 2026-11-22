@@ -11,7 +11,7 @@ const notEvaluatedText: FactText = { value: NOT_EVALUATED };
 
 const LEAD_VALUES: Record<LeadResult['status'], string> = {
   lead: 'Plomb détecté',
-  clear: 'Pas en plomb',
+  clear: 'Sans plomb',
   inconclusive: 'Test non concluant',
   untested: 'Aucun test publié',
 };
