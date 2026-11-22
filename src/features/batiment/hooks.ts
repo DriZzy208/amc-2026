@@ -82,6 +82,8 @@ export function useBuildingScore(address: AddressRecord) {
     levels: { heat, storm, drought },
     lead: lead.data,
     leadPending: lead.isPending,
+    // Settled, with data or an error: the score will not change any more.
+    settled: !lead.isPending && !surfaces.isPending,
     surfaces: surfaces.data,
     sites,
     context,

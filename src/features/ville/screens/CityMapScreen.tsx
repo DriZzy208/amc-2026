@@ -44,7 +44,7 @@ export function CityMapScreen() {
   const [helpKey, setHelpKey] = useState(0);
   const [focused, setFocused] = useState(false);
   const [selection, setSelection] = useState<{ id: string } | null>(null);
-  const [criterion, setCriterion] = useState<Criterion>('flood');
+  const [criterion, setCriterion] = useState<Criterion>('score');
   const [locked, setLocked] = useState(false);
   const lockedRef = useRef(false);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);

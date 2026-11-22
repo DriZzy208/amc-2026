@@ -8,7 +8,7 @@ import { CITY } from '../cityColors';
 const POINTS: { title: string; body: string }[] = [
   {
     title: 'Couleur',
-    body: 'Le niveau de risque du quartier pour le critère choisi.',
+    body: 'Le niveau de risque du quartier pour le critère choisi : la médiane de ses adresses, calculée comme sur la fiche d’un bâtiment.',
   },
   {
     title: 'À cibler',

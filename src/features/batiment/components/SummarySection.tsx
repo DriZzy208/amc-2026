@@ -30,7 +30,8 @@ const REVEAL_MARGIN = 120;
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing, dark } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
-  const { score, levels, lead, leadPending, surfaces, context } = useBuildingScore(address);
+  const { score, levels, lead, leadPending, surfaces, context, settled } =
+    useBuildingScore(address);
   const { risk } = address;
   const overall = overallRisk(risk);
   // White on the card in both schemes: in dark mode onPrimary turns dark.
@@ -66,7 +67,8 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       onScroll={(event) => update({ scrollY: event.nativeEvent.contentOffset.y })}
       contentContainerStyle={{ gap: spacing.lg, paddingBottom: HOME_BUTTON_CLEARANCE }}>
       {/* Reading order: overall score, the building's figures, the criteria (flood first, the heaviest) and the other risks. */}
-      <BuildingScoreCard score={score} />
+      {/* The gauge fills once every request is back, so it never restarts when the score changes. */}
+      <BuildingScoreCard score={score} ready={settled && !isPending} />
 
       {/* Building figures from the assessment roll: a failed request only affects this block. */}
       {isPending ? (
