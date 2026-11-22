@@ -1,8 +1,8 @@
 import type { SubsidyId } from '@/shared/domain';
 
-// Amounts and conditions as written on the official pages, read on 2026-11-21:
+// Amounts and conditions as written on the official pages, read on 2026-11-22:
 // - Rénoclimat – Adaptation (quebec.ca, updated 2026-10-13, in force since 2026-10-01)
-// - RénoPlex (montreal.ca press release of 2024-06-05; no per-measure amount published there)
+// - RénoPlex, bloc 3 (montreal.ca: program updated 2026-06-19, amounts updated 2026-08-18)
 
 export type SubsidyDetails = {
   amounts: { label: string; amount: string }[];
@@ -12,14 +12,13 @@ export type SubsidyDetails = {
 export const SUBSIDY_DETAILS: Record<SubsidyId, SubsidyDetails> = {
   renoplex: {
     amounts: [
-      {
-        label: 'Travaux contre les inondations (11 types, dont le clapet)',
-        amount: 'Au moins 500 $',
-      },
+      { label: 'Clapet antiretour normalement fermé', amount: '90 $' },
+      { label: 'Clapet sous une dalle existante', amount: '600 $ par clapet' },
     ],
     conditions: [
+      'Demande d’au moins 500 $ au total, parmi 13 travaux contre les inondations.',
       'Bâtiment de 1 à 5 logements à Montréal.',
-      'Valeur foncière sous 3 476 $ par mètre carré.',
+      'Valeur foncière d’au plus 3 860 $ par mètre carré.',
     ],
   },
   'renoclimat-simple': {
