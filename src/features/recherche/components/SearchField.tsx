@@ -8,14 +8,22 @@ import { Icon } from '@/shared/ui';
 // Native Liquid Glass on iOS 26+; elsewhere the same capsule on the pale brand green.
 const GLASS = isLiquidGlassAvailable();
 
-/** Large capsule search field: magnifier, text, and an X that clears and closes it while in use. */
+/**
+ * Large capsule search field: magnifier, text, and an X that clears and closes it while in use.
+ * At rest, a map button in place of the X opens the map picker.
+ */
 export function SearchField({
   value,
   onChangeText,
   onFocus,
   onBlur,
+  onMapPress,
   ...rest
-}: TextInputProps & { value: string; onChangeText: (text: string) => void }) {
+}: TextInputProps & {
+  value: string;
+  onChangeText: (text: string) => void;
+  onMapPress?: () => void;
+}) {
   const { colors, spacing, radius, fontSize } = useTheme();
   const input = useRef<ComponentRef<typeof TextInput>>(null);
   const [focused, setFocused] = useState(false);
@@ -67,6 +75,14 @@ export function SearchField({
           hitSlop={spacing.sm}
           onPress={close}>
           <Icon name="close" size={24} color="textMuted" />
+        </Pressable>
+      ) : onMapPress ? (
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Choisir sur la carte"
+          hitSlop={spacing.sm}
+          onPress={onMapPress}>
+          <Icon name="map" size={24} color="primaryDark" />
         </Pressable>
       ) : null}
     </Container>

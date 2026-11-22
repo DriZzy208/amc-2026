@@ -60,6 +60,19 @@ export function nearestAddress(lat: number, lng: number): Promise<AddressRecord 
   return mock(distance(city) < distance(nearest) ? city : nearest);
 }
 
+/** Farther than this from the map's center, the picker says there is no address there. */
+const MAX_PICK_DISTANCE_M = 60;
+const METERS_PER_DEGREE = 111_320;
+
+/** Address under the map picker's pin: the closest one, if it is close enough to mean that building. */
+export async function addressAt(lat: number, lng: number): Promise<AddressRecord | null> {
+  const address = await nearestAddress(lat, lng);
+  if (!address) return null;
+  const cosLat = Math.cos((lat * Math.PI) / 180);
+  const meters = Math.hypot((address.lng - lng) * cosLat, address.lat - lat) * METERS_PER_DEGREE;
+  return meters <= MAX_PICK_DISTANCE_M ? address : null;
+}
+
 export function suggestedAddresses(): Promise<AddressRecord[]> {
   return mock(DEMO_ADDRESSES);
 }

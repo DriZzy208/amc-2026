@@ -1,9 +1,10 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
 import { useEffect, useState } from 'react';
-import { FlatList, LayoutAnimation, View, Button } from 'react-native';
+import { FlatList, LayoutAnimation, View } from 'react-native';
 
 import { confirmHomeReplacement, useSetHome } from '@/features/carnet';
+import { loadAddress } from '@/shared/data';
 import type { AddressKey, AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
@@ -23,10 +24,10 @@ function ListState({ query }: { query: UseQueryResult<AddressRecord[]> }) {
 
 export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
   const { spacing } = useTheme();
-  const { q } = useLocalSearchParams<{ q?: string }>(); // address sent by another screen/script
+  // Address chosen on the map picker, handed back as a route param.
+  const { picked } = useLocalSearchParams<{ picked?: string }>();
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
-  const [pending, setPending] = useState<string | null>(null);
   const setHome = useSetHome();
   const searching = text.trim().length >= MIN_QUERY_LENGTH;
   const search = useAddressSearch(text);
@@ -34,28 +35,6 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
   const list = searching ? search : suggested;
   const showSuggestions = searching || focused;
   const idle = !previous && !showSuggestions;
-
-  // Searches for the address text, then opens the first result.
-  function openAddress(address: string) {
-    setText(address);
-    setPending(address);
-  }
-
-  // Auto-open when an address arrives as ?q=...
-  useEffect(() => {
-    if (q) openAddress(q);
-  }, [q]);
-
-  // Waits for fresh results, then opens the first one, once.
-  useEffect(() => {
-    if (pending === null) return;
-    if (text !== pending) return;
-    if (!searching) return;
-    if (search.isPending || search.isFetching) return;
-    const first = search.data?.[0];
-    setPending(null);
-    if (first) router.push({ pathname: '/batiment/[key]', params: { key: first.key } });
-  }, [pending, text, searching, search.isPending, search.isFetching, search.data]);
 
   function changeFocus(next: boolean) {
     if (!previous && !searching && next !== focused) {
@@ -79,9 +58,20 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
     );
   }
 
-  function test() {
-    router.push('/recherche/PositionOnGligingMap');
+  function openMap() {
+    router.push({ pathname: '/recherche/carte', params: previous ? { previous } : {} });
   }
+
+  // Takes the map's pick once, then clears it so coming back to this screen does not repeat it.
+  useEffect(() => {
+    if (!picked) return;
+    router.setParams({ picked: undefined });
+    loadAddress(picked).then((address) => {
+      if (address) selectAddress(address);
+    });
+    // selectAddress only reads the current screen state; the pick is what triggers this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked]);
 
   return (
     <Screen padded={false}>
@@ -112,6 +102,7 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
               returnKeyType="search"
               onFocus={() => changeFocus(true)}
               onBlur={() => changeFocus(false)}
+              onMapPress={openMap}
             />
             {idle ? <HowToSteps /> : null}
             {previous ? <NearestAddressButton selecting onFound={selectAddress} /> : null}
@@ -131,7 +122,6 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
         ListEmptyComponent={showSuggestions ? <ListState query={list} /> : undefined}
         renderItem={({ item }) => <AddressRow address={item} onPress={() => selectAddress(item)} />}
       />
-      <Button onPress={test} title="Sélectionner sur la carte" color="#841584" />
     </Screen>
   );
 }
