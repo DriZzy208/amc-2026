@@ -1,15 +1,25 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
+import rawCitySectors from '@/assets/data/citywide/sectors.json';
 import { mock } from '@/shared/api';
-import { SECTORS, type SectorRecord } from '@/shared/data';
+import { SECTORS, type LatLng, type SectorRecord } from '@/shared/data';
 import type { Sector } from '@/shared/domain';
 
 import { QUARTIERS, sectorIdOf } from './quartiers';
-import { computeSectorStats } from './sectorStats';
+import { computeSectorStats, type SectorStats } from './sectorStats';
 import type { SectorShape } from './types';
 
 // Sector aggregates are precomputed by scripts/data and embedded in the app, so there is no live
 // variant: mock() only adds latency to keep loading states honest.
+
+// The 63 quartiers and 14 linked cities outside the 3 original boroughs, with figures computed ahead of time
+// (scripts/data/build_city_sectors.py) so this tab never loads every address.
+type CitySector = Sector & { rings: LatLng[][]; stats: SectorStats };
+const CITY_SECTORS = rawCitySectors as unknown as CitySector[];
+
+function citySector({ rings, stats, ...sector }: CitySector): Sector {
+  return sector;
+}
 
 function toSector({ polygon, ...sector }: SectorRecord): Sector {
   const quartier = QUARTIERS.find((q) => sectorIdOf(q) === sector.id);
@@ -18,17 +28,21 @@ function toSector({ polygon, ...sector }: SectorRecord): Sector {
 
 /** Figures of each sector from its addresses: computed once, then cached by React Query. */
 export function getSectorStats() {
-  return mock(computeSectorStats());
+  const stats = computeSectorStats();
+  for (const sector of CITY_SECTORS) stats.set(sector.id, sector.stats);
+  return mock(stats);
 }
 
 export function listSectors(): Promise<Sector[]> {
-  return mock(SECTORS.map(toSector));
+  return mock([...SECTORS.map(toSector), ...CITY_SECTORS.map(citySector)]);
 }
 
 export async function getSector(id: string): Promise<Sector> {
   const record = SECTORS.find((s) => s.id === id);
-  if (!record) throw new Error('Secteur introuvable');
-  return mock(toSector(record));
+  if (record) return mock(toSector(record));
+  const city = CITY_SECTORS.find((s) => s.id === id);
+  if (!city) throw new Error('Secteur introuvable');
+  return mock(citySector(city));
 }
 
 export function getSectorShapes(): Promise<SectorShape[]> {
@@ -39,7 +53,8 @@ export function getSectorShapes(): Promise<SectorShape[]> {
     id,
     rings: [polygon],
   }));
-  return mock([...official, ...others]);
+  const city = CITY_SECTORS.map(({ id, rings }) => ({ id, rings }));
+  return mock([...official, ...others, ...city]);
 }
 
 // Remembered on the phone so the explanation opens by itself only on the first visit.

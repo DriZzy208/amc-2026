@@ -8,7 +8,8 @@ import type { SectorRecord } from './types';
 //   10472 boulevard Saint-Laurent  Ahuntsic house in a retention basin
 //   5835 rue Thierry          Saint-Léonard house, low risk (rain 1)
 //   1410 boulevard Gouin Est  Ahuntsic riverside house, river flood risk 5
-// The buildings and permits below are only used in mock mode (EXPO_PUBLIC_USE_MOCKS not false).
+// The buildings and permits below are used in mock mode (EXPO_PUBLIC_USE_MOCKS=true), and for these
+// 4 addresses when the City's API cannot be reached.
 
 export const DEMO_ADDRESSES: AddressRecord[] = [
   {

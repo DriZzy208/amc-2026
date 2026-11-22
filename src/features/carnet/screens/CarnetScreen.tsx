@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { View } from 'react-native';
 
 import { buildingType, useAddress, useBuilding } from '@/features/batiment';
-import type { AddressKey } from '@/shared/domain';
+import { civicLabel, type AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Button, EmptyState, ErrorState, LoadingState, Screen } from '@/shared/ui';
 
@@ -48,7 +48,7 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
     <Screen scroll>
       <View style={{ gap: spacing.md }}>
         <FicheScene
-          title={`${address.data.civic} ${address.data.street}`}
+          title={`${civicLabel(address.data)} ${address.data.street}`}
           kind={kind}
           onEnter={() => router.push({ pathname: '/batiment/[key]', params })}
         />

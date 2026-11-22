@@ -137,6 +137,7 @@ function usePlan(key: AddressKey, includeCompleted: boolean): DerivedResult<Acti
       address.data && building.data && permits.data && works.data
         ? (includeCompleted ? buildActionChecklist : buildActionPlan)({
             risk: address.data.risk,
+            borough: address.data.borough,
             building: building.data,
             permits: permits.data,
             works: works.data,

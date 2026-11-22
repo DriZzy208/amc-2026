@@ -1,7 +1,8 @@
 import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 
-import { riskLabel, type AddressRecord } from '@/shared/domain';
+import { isAmbiguousAddress } from '@/shared/data';
+import { isLinkedCity, riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, LoadingState, Text } from '@/shared/ui';
 
@@ -24,6 +25,7 @@ import { WindGust } from './WindGust';
 
 const UNKNOWN = '—';
 const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
+const UNAVAILABLE_TITLE = 'Données non disponibles';
 // How far into the screen the climate card must come before its animation plays.
 const REVEAL_MARGIN = 120;
 
@@ -38,7 +40,11 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   const ink = dark ? 'text' : 'onPrimary';
   // A bit less bright than pure white on the dark card.
   const dim = dark ? 0.9 : 1;
-  const leadFact = leadText(lead, leadPending);
+  // These addresses cannot be tied to one row of the City's lists: never read that as "nothing found".
+  const ambiguous = isAmbiguousAddress(address.key);
+  const linked = isLinkedCity(address.borough);
+  const leadChecked = !ambiguous && !linked;
+  const leadFact = leadText(leadChecked ? lead : undefined, leadChecked && leadPending);
   const canopy =
     context.canopyPercent === null ? undefined : `Canopée ${context.canopyPercent} % à 100 m`;
 
@@ -122,8 +128,14 @@ export function SummarySection({ address }: { address: AddressRecord }) {
         </View>
       ) : (
         <NotFoundNotice
-          title={NOT_FOUND_TITLE}
-          cause="Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse."
+          title={ambiguous || linked ? UNAVAILABLE_TITLE : NOT_FOUND_TITLE}
+          cause={
+            ambiguous
+              ? 'Ce numéro et cette rue existent dans plusieurs arrondissements : le rôle foncier ne permet pas de relier ce bâtiment avec certitude.'
+              : linked
+                ? 'Aucune unité du rôle foncier n’a pu être reliée avec certitude à cette adresse.'
+                : 'Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse.'
+          }
         />
       )}
 

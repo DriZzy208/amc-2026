@@ -1,7 +1,8 @@
 import raw from '@/assets/data/siteFlags.json';
+import { cityContextAt } from '@/shared/data';
 import type { AddressKey } from '@/shared/domain';
 
-import { matchesAddresses } from './climateHazards';
+import { addressPosition, matchesAddresses } from './climateHazards';
 
 // Old quarries and listed contaminated land (scripts/data/build_site_flags.py). Descriptive only:
 // the City's positions are approximate and its list has neither a date nor a remediation status.
@@ -21,6 +22,17 @@ let sets: { inside: Set<AddressKey>; near: Set<AddressKey>; listed: Set<AddressK
 
 /** Null values mean "not evaluated": the file was built from other addresses. */
 export function siteFlags(key: AddressKey): SiteFlags {
+  if (addressPosition(key) === undefined) {
+    const city = cityContextAt(key);
+    // An address found in no file was not evaluated: never report it as clear.
+    if (!city) return { quarry: null, contaminated: null };
+    const mark = city.file.sites[city.position];
+    // The City's two lists do not cover the linked cities.
+    if (mark === '?') return { quarry: null, contaminated: null };
+    const code = Number(mark);
+    const quarry = code % 3 === 2 ? 'inside' : code % 3 === 1 ? 'near' : 'none';
+    return { quarry, contaminated: code >= 3 };
+  }
   if (!matchesAddresses(file)) return { quarry: null, contaminated: null };
   sets ??= {
     inside: new Set(file.quarryInside),

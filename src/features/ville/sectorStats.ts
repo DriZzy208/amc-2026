@@ -1,6 +1,6 @@
 import { addressLevels, addressScoreWithoutLead } from '@/features/batiment';
 import { ADDRESSES, type LatLng } from '@/shared/data';
-import type { RiskLevel } from '@/shared/domain';
+import type { AddressRecord, RiskLevel } from '@/shared/domain';
 
 import { measuresFor, type Measure } from './measures';
 import { QUARTIERS } from './quartiers';
@@ -63,8 +63,11 @@ function median(values: number[]): number | undefined {
 }
 
 /** Places every address in its quartier once, then aggregates. Runs once (stats are cached for good). */
-export function computeSectorStats(): Map<string, SectorStats> {
-  const areas = QUARTIERS.map((q) => ({ ...q, box: boxOf(q.rings) }));
+export function computeSectorStats(
+  addressList: AddressRecord[] = ADDRESSES,
+  quartiers: { id: string; borough: string; rings: LatLng[][] }[] = QUARTIERS,
+): Map<string, SectorStats> {
+  const areas = quartiers.map((q) => ({ ...q, box: boxOf(q.rings) }));
   const acc = new Map<
     string,
     {
@@ -75,7 +78,7 @@ export function computeSectorStats(): Map<string, SectorStats> {
     }
   >();
 
-  for (const address of ADDRESSES) {
+  for (const address of addressList) {
     const { lat, lng } = address;
     const area = areas.find(
       ({ borough, box, rings }) =>

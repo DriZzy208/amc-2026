@@ -8,7 +8,7 @@ import type { Brand } from '../types';
 // See docs/BRANDING.md.
 export const template: Brand = {
   id: 'TODO', // same as the file name and the registry key, e.g. 'laval'
-  appName: 'Carnet Maison', // TODO: name under the icon on the phone
+  appName: 'InfoImmo', // TODO: name under the icon on the phone
   cityName: 'TODO', // e.g. 'Laval'
   tagline: 'TODO', // one short sentence
   colors: {
