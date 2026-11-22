@@ -9,7 +9,6 @@ import { CITY } from '../cityColors';
 // How to use the screen, in the order the user does it.
 // Each detail is kept to one line.
 const STEPS: { title: string; detail: string }[] = [
-  { title: 'Choisissez un critère', detail: 'La carte se colore selon ce risque.' },
   { title: 'Parcourez les quartiers', detail: 'Les plus prioritaires en premier.' },
   { title: 'Touchez un quartier', detail: 'Voyez son risque et ses adresses.' },
 ];
@@ -18,7 +17,7 @@ const STEPS: { title: string; detail: string }[] = [
 const TERMS: { title: string; body: string }[] = [
   {
     title: 'La couleur',
-    body: 'Le niveau de risque typique des adresses du quartier, du vert (faible) au rouge (très élevé).',
+    body: 'Le score global typique des adresses du quartier, du vert (faible) au rouge (très élevé).',
   },
   {
     title: 'Les foyers à risque',

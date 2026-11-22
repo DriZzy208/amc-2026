@@ -4,8 +4,7 @@ import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';
 
 import { CITY, riskTone } from '../cityColors';
-import { CRITERIA, type Criterion, type ShownSector } from '../criteria';
-import { OptionPicker } from './OptionPicker';
+import type { ShownSector } from '../criteria';
 
 export const PILL_HEIGHT = 56;
 const ICON_SIZE = 22;
@@ -13,14 +12,12 @@ const DIVIDER_HEIGHT = 32;
 
 type Props = {
   selected: ShownSector | undefined;
-  criterion: Criterion;
-  onCriterionChange: (criterion: Criterion) => void;
   /** Leaves the selected sector. */
   onClose: () => void;
 };
 
-/** Floating bar resting on the first row: the sector on the left, the map's criterion on the right. */
-export function SelectedSectorPill({ selected, criterion, onCriterionChange, onClose }: Props) {
+/** Floating bar resting on the first row: the sector on the left, what colors the map on the right. */
+export function SelectedSectorPill({ selected, onClose }: Props) {
   const { spacing, radius } = useTheme();
   const ink = CITY.onPrimary;
 
@@ -55,13 +52,10 @@ export function SelectedSectorPill({ selected, criterion, onCriterionChange, onC
         </Pressable>
       ) : null}
       <View style={{ width: 1, height: DIVIDER_HEIGHT, backgroundColor: ink, opacity: 0.3 }} />
-      <OptionPicker
-        name="Critère"
-        options={CRITERIA}
-        value={criterion}
-        onChange={onCriterionChange}
-        tone="onPrimary"
-      />
+      {/* Fixed: the map is always colored by the overall score. */}
+      <Text bold style={{ color: ink }}>
+        Score global
+      </Text>
     </View>
   );
 }

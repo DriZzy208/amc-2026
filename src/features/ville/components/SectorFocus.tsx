@@ -6,7 +6,7 @@ import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
 
 import { CITY, riskTone } from '../cityColors';
-import { criterionLabel, type Criterion, type ShownSector } from '../criteria';
+import type { ShownSector } from '../criteria';
 import { MEASURES } from '../measures';
 import { BOROUGH_NAMES, formatCount, hasPermitData } from '../sector';
 import { FIGURE } from '../textStyles';
@@ -73,7 +73,6 @@ function LevelMetric({ label, value }: { label: string; value: RiskLevel | undef
 
 type Props = {
   sector: ShownSector;
-  criterion: Criterion;
   /** Place of the sector in the list, from 1, and the number of sectors listed. */
   rank: number;
   total: number;
@@ -82,7 +81,7 @@ type Props = {
 };
 
 /** What a campaign needs to know about the sector in focus: why it ranks there, and whom to reach. */
-export function SectorFocus({ sector, criterion, rank, total, topExtension }: Props) {
+export function SectorFocus({ sector, rank, total, topExtension }: Props) {
   const { spacing } = useTheme();
   const tone = riskTone(sector.level);
 
@@ -100,9 +99,9 @@ export function SectorFocus({ sector, criterion, rank, total, topExtension }: Pr
         }}>
         <View style={{ flex: 1 }}>
           <Text variant="subtitle" style={{ color: tone.ink }}>
-            {criterion === 'score' && sector.score !== undefined
-              ? `${criterionLabel(criterion)} ${sector.score} · ${riskLabel(sector.level)}`
-              : `${criterionLabel(criterion)} · ${riskLabel(sector.level)}`}
+            {sector.score !== undefined
+              ? `Score global ${sector.score} · ${riskLabel(sector.level)}`
+              : `Score global · ${riskLabel(sector.level)}`}
           </Text>
           <Text variant="caption" numberOfLines={1} style={{ color: tone.ink }}>
             {BOROUGH_NAMES[sector.borough]} · priorité {rank} sur {total}

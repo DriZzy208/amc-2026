@@ -10,18 +10,6 @@ import type { Hazard, SectorStats } from './sectorStats';
  */
 export type Criterion = 'score' | Hazard;
 
-export const CRITERIA: { id: Criterion; label: string; available: boolean }[] = [
-  { id: 'score', label: 'Score global', available: true },
-  { id: 'flood', label: 'Inondation', available: true },
-  { id: 'heat', label: 'Chaleur', available: true },
-  { id: 'storm', label: 'Tempêtes', available: true },
-  { id: 'drought', label: 'Sécheresse', available: true },
-];
-
-export function criterionLabel(id: Criterion): string {
-  return CRITERIA.find((criterion) => criterion.id === id)?.label ?? '';
-}
-
 /** A sector with what the map and the list show for the chosen criterion and measure. */
 export type ShownSector = Sector & {
   /** Median level of each hazard, same model as the building sheet. */

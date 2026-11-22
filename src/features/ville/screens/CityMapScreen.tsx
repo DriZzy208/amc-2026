@@ -17,7 +17,7 @@ import { SectorMap } from '../components/SectorMap';
 import { SectorRow } from '../components/SectorRow';
 import { SectorSheet } from '../components/SectorSheet';
 import { SelectedSectorPill } from '../components/SelectedSectorPill';
-import { shownSectors, type Criterion } from '../criteria';
+import { shownSectors } from '../criteria';
 import {
   useHelpSeen,
   useMarkHelpSeen,
@@ -44,7 +44,6 @@ export function CityMapScreen() {
   const [helpKey, setHelpKey] = useState(0);
   const [focused, setFocused] = useState(false);
   const [selection, setSelection] = useState<{ id: string } | null>(null);
-  const [criterion, setCriterion] = useState<Criterion>('score');
   const [locked, setLocked] = useState(false);
   const lockedRef = useRef(false);
   const lockTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -73,7 +72,7 @@ export function CityMapScreen() {
   if (shapes.error) return <ErrorState error={shapes.error} onRetry={shapes.refetch} />;
   if (stats.error) return <ErrorState error={stats.error} onRetry={stats.refetch} />;
 
-  const visible = shownSectors(sectors.data, stats.data, criterion, 'all');
+  const visible = shownSectors(sectors.data, stats.data, 'score', 'all');
   // First visit: the explanation opens by itself, once, and only while this tab is on screen:
   // a sheet presented from a hidden tab never shows and leaves `visible` stuck on true.
   const showHelp = focused && (helpOpen || helpSeen.data === false);
@@ -130,8 +129,6 @@ export function CityMapScreen() {
         bar={
           <SelectedSectorPill
             selected={selected}
-            criterion={criterion}
-            onCriterionChange={setCriterion}
             onClose={() => animateTo(null)}
           />
         }>
@@ -139,7 +136,6 @@ export function CityMapScreen() {
           selected ? (
             <SectorFocus
               sector={selected}
-              criterion={criterion}
               rank={visible.indexOf(selected) + 1}
               total={visible.length}
               topExtension={firstBlockInset}
