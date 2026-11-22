@@ -8,7 +8,7 @@ import type { BuildingSection } from '../types';
 
 const SECTIONS: { id: BuildingSection; label: string }[] = [
   { id: 'summary', label: 'Résumé' },
-  { id: 'history', label: 'Permis (historique)' },
+  { id: 'history', label: 'Historique' },
   { id: 'plan', label: 'Plan d’action' },
 ];
 
