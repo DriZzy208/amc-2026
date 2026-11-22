@@ -32,13 +32,10 @@ export function matchesAddresses(file: { count: number; keysHash: number }): boo
 
 let positions: Map<AddressKey, number> | null = null;
 
-/** Built on first use. Stays empty if the file no longer matches addresses.json. */
-function hazardPositions(): Map<AddressKey, number> {
-  if (positions) return positions;
-  positions = matchesAddresses(hazards)
-    ? new Map(ADDRESSES.map((address, index) => [address.key, index]))
-    : new Map();
-  return positions;
+/** Position of an address in addresses.json, the order of the generated data files. */
+export function addressPosition(key: AddressKey): number | undefined {
+  positions ??= new Map(ADDRESSES.map((address, index) => [address.key, index]));
+  return positions.get(key);
 }
 
 function levelAt(levels: string, position: number | undefined): RiskLevel | null {
@@ -48,6 +45,6 @@ function levelAt(levels: string, position: number | undefined): RiskLevel | null
 }
 
 export function extraHazards(key: AddressKey): ExtraHazards {
-  const position = hazardPositions().get(key);
+  const position = matchesAddresses(hazards) ? addressPosition(key) : undefined;
   return { storm: levelAt(hazards.storm, position), drought: levelAt(hazards.drought, position) };
 }

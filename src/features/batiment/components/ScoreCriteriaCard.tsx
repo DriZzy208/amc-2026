@@ -7,12 +7,24 @@ import { Card, Text } from '@/shared/ui';
 import type { BuildingScore, CriterionId } from '../buildingScore';
 import type { LeadResult } from '../leadStatus';
 import { formatIsoDate } from '../formatDate';
+import type { Comparison, HeatClass, LocalContext, NeighbourhoodStat } from '../localContext';
 import type { QuarryFlag, SiteFlags } from '../siteFlags';
 import { TABULAR } from '../tabular';
 import type { BuildingSurfaces } from '../types';
 
 const NOT_EVALUATED = 'Non évalué';
-const NEIGHBOURHOOD = ['Introductions par effraction', 'Collisions'];
+const HEAT_CLASSES: Record<HeatClass, string> = {
+  1: 'Îlot de fraîcheur',
+  2: 'Plus frais',
+  3: 'Près de la moyenne',
+  4: 'Zone à risque',
+  5: 'Îlot de chaleur',
+};
+const COMPARISONS: Record<Comparison, string> = {
+  higher: 'Plus élevé',
+  similar: 'Semblable',
+  lower: 'Plus bas',
+};
 
 // Worded with care: the City's positions are approximate, and an absence from a list proves nothing.
 const QUARRY_TEXT: Record<QuarryFlag, { value: string; detail: string }> = {
@@ -74,6 +86,15 @@ const levelValue = (level: RiskLevel | null) =>
 
 const squareMeters = (value: number) => `${value.toLocaleString('fr-CA')} m²`;
 
+function statText(stat: NeighbourhoodStat | null) {
+  if (!stat) return notEvaluatedText;
+  const rate = stat.rate.toLocaleString('fr-CA');
+  return {
+    value: COMPARISONS[stat.level],
+    detail: `${rate} par an pour 1 000 adresses, ${stat.years[0]}-${stat.years[1]}`,
+  };
+}
+
 /** Every other criterion, sorted by what it does to the score. */
 export function ScoreCriteriaCard({
   score,
@@ -82,6 +103,7 @@ export function ScoreCriteriaCard({
   leadPending,
   surfaces,
   sites,
+  context,
 }: {
   score: BuildingScore | null;
   levels: Record<'heat' | 'storm' | 'drought', RiskLevel | null>;
@@ -89,6 +111,7 @@ export function ScoreCriteriaCard({
   leadPending: boolean;
   surfaces: BuildingSurfaces | undefined;
   sites: SiteFlags;
+  context: LocalContext;
 }) {
   const { spacing } = useTheme();
   const quarry = sites.quarry ? QUARRY_TEXT[sites.quarry] : notEvaluatedText;
@@ -103,7 +126,6 @@ export function ScoreCriteriaCard({
   };
   const leadValue = leadPending ? 'Vérification…' : lead ? LEAD_VALUES[lead.status] : NOT_EVALUATED;
   const leadDate = lead?.testedOn ? `Test du ${formatIsoDate(lead.testedOn)} · ` : '';
-  const hasSurfaces = surfaces && (surfaces.land !== null || surfaces.building !== null);
 
   return (
     <Card style={{ gap: spacing.lg }}>
@@ -126,25 +148,32 @@ export function ScoreCriteriaCard({
           detail={contribution('drought')}
         />
       </Group>
-      {hasSurfaces ? (
-        <Group title="Descriptif, hors score">
-          {surfaces.land !== null ? (
-            <Row label="Terrain" value={squareMeters(surfaces.land)} />
-          ) : null}
-          {surfaces.building !== null ? (
-            <Row label="Bâtiment" value={squareMeters(surfaces.building)} />
-          ) : null}
-        </Group>
-      ) : null}
+      <Group title="Descriptif, hors score">
+        {surfaces?.land != null ? (
+          <Row label="Terrain" value={squareMeters(surfaces.land)} />
+        ) : null}
+        {surfaces?.building != null ? (
+          <Row label="Bâtiment" value={squareMeters(surfaces.building)} />
+        ) : null}
+        <Row
+          label="Température locale"
+          value={context.heatClass ? HEAT_CLASSES[context.heatClass] : NOT_EVALUATED}
+          detail="Carte des îlots de chaleur de la Ville"
+        />
+        <Row
+          label="Canopée"
+          value={context.canopyPercent === null ? NOT_EVALUATED : `${context.canopyPercent} %`}
+          detail="Dans un rayon de 100 m, relevé de 2019"
+        />
+      </Group>
       <Group title="À vérifier, hors score">
         <Row label="Terrains contaminés" {...contaminated} />
         <Row label="Anciennes carrières et dépôts" {...quarry} />
-        <Row label="Îlots de chaleur et canopée" value={NOT_EVALUATED} />
       </Group>
-      <Group title="Contexte du quartier, hors score">
-        {NEIGHBOURHOOD.map((label) => (
-          <Row key={label} label={label} value={NOT_EVALUATED} />
-        ))}
+      <Group
+        title={`Quartier${context.quartier ? ` ${context.quartier}` : ''}, comparé aux 3 arrondissements, hors score`}>
+        <Row label="Introductions par effraction" {...statText(context.burglary)} />
+        <Row label="Collisions avec blessés" {...statText(context.collision)} />
       </Group>
     </Card>
   );
