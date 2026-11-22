@@ -1,10 +1,12 @@
 import { useId } from 'react';
 import Svg, { Defs, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
 
-import { useTheme } from '@/shared/theme';
+import type { ActionId } from '@/shared/domain';
+import { useTheme, type ColorName } from '@/shared/theme';
 
 /** Shaded isometric drawings for the building's key figures, in white on the card's color. */
 export type StatIllustrationName = 'crane' | 'building' | 'house' | 'paper';
+type IllustrationName = StatIllustrationName | ActionId;
 
 type Point = [number, number, number];
 type Tone = 'top' | 'right' | 'left' | 'detail' | 'shadow';
@@ -228,13 +230,126 @@ function paper(): Shape[] {
   ];
 }
 
-const DRAWINGS: Record<StatIllustrationName, () => Shape[]> = { crane, building, house, paper };
+/** A pipe along the x-axis, with its near opening facing the viewer. */
+function pipe(x0: number, x1: number, y: number, z: number, radius: number): Shape[] {
+  const ring = (x: number, r: number, angle: number): Point => [
+    x,
+    y + r * Math.cos(angle),
+    z + r * Math.sin(angle),
+  ];
+  const facets = Array.from({ length: 6 }, (_, i): Shape => {
+    const start = ((i - 1.5) * Math.PI) / 6;
+    const end = start + Math.PI / 6;
+    return {
+      tone: i < 3 ? 'left' : 'top',
+      points: [
+        ring(x0, radius, start),
+        ring(x1, radius, start),
+        ring(x1, radius, end),
+        ring(x0, radius, end),
+      ],
+    };
+  });
+  const disk = (r: number) =>
+    Array.from({ length: 12 }, (_, i) => ring(x1, r, ((i + 0.5) * Math.PI) / 6));
+  return [
+    ...facets,
+    { tone: 'right', points: disk(radius) },
+    { tone: 'detail', points: disk(radius * 0.65) },
+  ];
+}
 
-export function StatIllustration({ name, size }: { name: StatIllustrationName; size: number }) {
+function backflowValve(): Shape[] {
+  return [
+    shadow(-0.1, 4.4, 0.1, 1.9),
+    ...pipe(0, 1.55, 1, 0.8, 0.45),
+    ...box(1.1, 2.85, 0.35, 1.65, 0.15, 1.45),
+    ...box(0.95, 3, 0.22, 1.78, 1.45, 1.75),
+    ...box(1.55, 2.4, 0.6, 1.4, 1.75, 1.98),
+    ...pipe(2.85, 4.1, 1, 0.8, 0.45),
+  ];
+}
+
+function sumpPump(): Shape[] {
+  return [
+    shadow(-0.2, 3.1, -0.15, 2.7),
+    ...box(0, 1.65, 0, 1.65, 0, 0.35),
+    ...box(0.18, 1.47, 0.18, 1.47, 0.35, 1.95),
+    ...box(0.4, 1.25, 0.35, 1.3, 1.95, 2.22),
+    ...box(0.2, 0.55, 0.15, 0.5, 2.2, 2.9),
+    ...box(0.2, 1.1, 0.15, 0.5, 2.9, 3.25),
+    ...box(1.7, 3, 0.95, 2.5, 0, 1.05),
+    ...box(2.02, 2.34, 1.15, 1.47, 1.05, 1.23),
+    ...box(2.02, 2.34, 1.98, 2.3, 1.05, 1.23),
+    onLeft(2.5, 2, 2.7, 0.48, 0.62),
+    onLeft(2.5, 2.28, 2.42, 0.25, 0.85),
+  ];
+}
+
+function barrier(): Shape[] {
+  return [
+    shadow(-0.2, 4.55, -0.3, 1.1),
+    ...box(0, 4.35, 0, 0.85, 0, 0.18),
+    ...box(0.25, 4.1, 0.15, 0.65, 0.18, 2.0),
+    ...[0.65, 1.12, 1.59].map((z) => onLeft(0.65, 0.25, 4.1, z, z + 0.08)),
+    ...box(0, 0.42, 0.05, 0.85, 0.18, 2.35),
+    ...box(3.93, 4.35, 0.05, 0.85, 0.18, 2.35),
+  ];
+}
+
+function drain(): Shape[] {
+  return [
+    shadow(-0.2, 4.45, -0.15, 2.4),
+    ...box(0, 4.25, 0, 2.2, 0, 0.3),
+    ...pipe(0.15, 4.1, 1, 0.86, 0.58),
+    ...[0.65, 1.4, 2.15, 2.9, 3.65].map((x) => onLeft(1.56, x, x + 0.22, 0.84, 0.97)),
+  ];
+}
+
+function diagnosis(): Shape[] {
+  return [
+    shadow(-0.2, 2.85, 0.15, 1.2),
+    ...box(0, 2.55, 0.45, 0.85, 0.1, 3.35),
+    ...box(0.2, 2.35, 0.85, 0.95, 0.3, 3.1),
+    ...box(0.7, 1.85, 0.95, 1.14, 2.85, 3.45),
+    ...[0.8, 1.55, 2.3].flatMap((z): Shape[] => [
+      {
+        line: [
+          [0.39, 1, z],
+          [0.54, 1, z - 0.13],
+          [0.81, 1, z + 0.18],
+        ],
+      },
+      onLeft(1, 1.03, 2.12, z, z + 0.13),
+    ]),
+  ];
+}
+
+const DRAWINGS: Record<IllustrationName, () => Shape[]> = {
+  crane,
+  building,
+  house,
+  paper,
+  'backflow-valve': backflowValve,
+  'sump-pump': sumpPump,
+  barrier,
+  'drain-check': drain,
+  'resilience-diagnosis': diagnosis,
+};
+
+export function StatIllustration({
+  name,
+  size,
+  color,
+}: {
+  name: IllustrationName;
+  size: number;
+  color?: ColorName;
+}) {
   const { colors, dark } = useTheme();
   const id = useId();
-  // The drawing stays white in both schemes: in dark mode onPrimary turns dark, so use the light text color, a bit dimmed.
-  const ink = dark ? colors.text : colors.onPrimary;
+  // The stat tiles use light ink on their saturated backgrounds in both schemes.
+  const ink = color ? colors[color] : dark ? colors.text : colors.onPrimary;
   const dim = dark ? 0.9 : 1;
   const shapes = DRAWINGS[name]();
 
@@ -261,7 +376,12 @@ export function StatIllustration({ name, size }: { name: StatIllustrationName; s
   const opacity = (tone: Tone) => (tone === 'detail' ? 0.45 : tone === 'shadow' ? 0.3 : 1);
 
   return (
-    <Svg width={size} height={size} viewBox={viewBox} preserveAspectRatio="xMaxYMax meet">
+    <Svg
+      accessible={false}
+      width={size}
+      height={size}
+      viewBox={viewBox}
+      preserveAspectRatio={color ? 'xMidYMid meet' : 'xMaxYMax meet'}>
       <Defs>
         {Object.entries(tones).map(([tone, [from, to]]) => (
           <LinearGradient key={tone} id={`${id}-${tone}`} x1="0" y1="0" x2="0" y2="1">
