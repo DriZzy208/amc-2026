@@ -1,4 +1,4 @@
-import type { CityBoroughId, Sector } from '@/shared/domain';
+import { isLinkedCity, LINKED_CITY_NAMES, type CityBoroughId, type Sector } from '@/shared/domain';
 
 /** Appends a 2-hex-digit alpha to a #RRGGBB theme color. */
 export function withAlpha(hex: string, alpha: string): string {
@@ -25,7 +25,13 @@ export const BOROUGH_NAMES: Record<CityBoroughId, string> = {
   verdun: 'Verdun',
   'ville-marie': 'Ville-Marie',
   'villeray-saint-michel-parc-extension': 'Villeray–Saint-Michel–Parc-Extension',
+  ...LINKED_CITY_NAMES,
 };
+
+/** False for linked cities: the City's permits stop at its limits, so known valves are unknown there. */
+export function hasPermitData(sector: Pick<Sector, 'borough'>): boolean {
+  return !isLinkedCity(sector.borough);
+}
 
 /** Buildings at risk with no known backflow valve: the priority metric for subsidy campaigns. */
 export function unprotectedCount(sector: Sector): number {

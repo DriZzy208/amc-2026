@@ -2,6 +2,7 @@ import raw from '@/assets/data/citywide/index.json';
 import {
   bareAddressKey,
   civicMatchRank,
+  isLinkedCity,
   matchesStreet,
   normalizeStreet,
   splitAddressKey,
@@ -16,26 +17,34 @@ import {
 import { CITYWIDE_CONTEXT } from './citywideContextShards';
 import { CITYWIDE_SHARDS } from './citywideShards';
 
-// The 16 boroughs that addresses.json does not cover (scripts/data/build_citywide.py).
+// The 16 boroughs and 14 linked cities that addresses.json does not cover (scripts/data/build_citywide.py).
 // addresses.json keeps its exact order because the generated hazard files depend on it, so these
 // addresses live apart, one file per borough, decoded the first time a search or a key needs them.
 // A key found in several boroughs gets its borough appended here: "1001|avenue 36e|lachine".
+// Keys of Montréal never change for a linked city: only the linked city's key gets the suffix.
 
 type CityBorough = {
   id: CityBoroughId;
   box: [minLat: number, minLng: number, maxLat: number, maxLng: number];
 };
-type CityIndex = { boroughs: CityBorough[]; streets: (string | number)[][]; ambiguous: string[] };
+type CityIndex = {
+  boroughs: CityBorough[];
+  streets: (string | number)[][];
+  ambiguous: string[];
+  linkedAmbiguous: string[];
+};
 type ShardFile = { lat0: number; lng0: number; streets: string[]; rows: string };
 type Shard = { records: AddressRecord[]; byStreet: Map<string, AddressRecord[]> };
 
 const index = raw as unknown as CityIndex;
 const AMBIGUOUS = new Set(index.ambiguous);
+const LINKED_AMBIGUOUS = new Set(index.linkedAmbiguous);
 const NO_HEAT = 6;
 const MIN_STREET_QUERY = 3;
 // Decoding a borough blocks the JS thread for a moment, so one search opens only a few new ones.
 const MAX_NEW_SHARDS_PER_SEARCH = 4;
-const MAX_SHARDS_FOR_GPS = 3;
+const MAX_NEW_SHARDS_WITH_CIVIC = 8; // A number is precise: worth looking further for it.
+const MAX_SHARDS_FOR_GPS = 5;
 
 const shards = new Map<CityBoroughId, Shard>();
 const byKey = new Map<AddressKey, AddressRecord>();
@@ -78,7 +87,9 @@ function loadShard(borough: CityBoroughId): Shard {
     const street = file.streets[Number(streetIndex)];
     const bare = toAddressKey(civic, street);
     const record: AddressRecord = {
-      key: AMBIGUOUS.has(bare) ? `${bare}|${borough}` : bare,
+      key: (isLinkedCity(borough) ? LINKED_AMBIGUOUS : AMBIGUOUS).has(bare)
+        ? `${bare}|${borough}`
+        : bare,
       civic,
       ...(span ? { civicEnd: String(Number(civic) + Number(span)) } : {}),
       street,
@@ -133,7 +144,7 @@ export type CityContextFile = {
   heat: string;
   canopy: string;
   quartierIndex: string;
-  sites: string; // quarry (0 none, 1 near, 2 inside) + 3 when on the contaminated land list
+  sites: string; // quarry (0 none, 1 near, 2 inside) + 3 if on the contaminated list, ? if not covered
   burglaryYears: [number, number];
   collisionYears: [number, number];
   quartiers: { name: string; burglary: CityStat; collision: CityStat }[];
@@ -149,6 +160,9 @@ export function cityContextAt(key: AddressKey): { file: CityContextFile; positio
 
 /** True when the same number and street exist in several boroughs, so a text match is not enough. */
 export function isAmbiguousAddress(key: AddressKey): boolean {
+  // A linked city's rows are told apart by their municipality code.
+  const city = key.split('|')[2];
+  if (city && isLinkedCity(city)) return false;
   return AMBIGUOUS.has(bareAddressKey(key));
 }
 
@@ -164,7 +178,8 @@ export function searchCityAddresses(query: AddressQuery, limit: number): Address
     for (const position of entry.boroughs) {
       const borough = index.boroughs[position].id;
       if (!shards.has(borough)) {
-        if (opened >= MAX_NEW_SHARDS_PER_SEARCH) continue;
+        if (opened >= (query.civic ? MAX_NEW_SHARDS_WITH_CIVIC : MAX_NEW_SHARDS_PER_SEARCH))
+          continue;
         opened += 1;
       }
       for (const record of loadShard(borough).byStreet.get(entry.text) ?? []) {
@@ -190,7 +205,12 @@ export function nearestCityAddress(lat: number, lng: number): AddressRecord | nu
     const dLng = Math.max(minLng - lng, 0, lng - maxLng) * cosLat;
     return dLat ** 2 + dLng ** 2;
   };
-  const ranked = [...index.boroughs].sort((a, b) => boxDistance(a) - boxDistance(b));
+  // Boxes of neighbouring areas overlap: among those containing the point, closest center first.
+  const centerDistance = ({ box: [minLat, minLng, maxLat, maxLng] }: CityBorough) =>
+    ((minLat + maxLat) / 2 - lat) ** 2 + (((minLng + maxLng) / 2 - lng) * cosLat) ** 2;
+  const ranked = [...index.boroughs].sort(
+    (a, b) => boxDistance(a) - boxDistance(b) || centerDistance(a) - centerDistance(b),
+  );
   const nearby = ranked.filter((borough, i) => i === 0 || boxDistance(borough) === 0);
 
   let best: AddressRecord | null = null;

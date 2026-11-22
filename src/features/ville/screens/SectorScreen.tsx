@@ -8,7 +8,7 @@ import { Card, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
 import { ProtectionCard } from '../components/ProtectionCard';
 import { RiskDot } from '../components/RiskDot';
 import { useSector } from '../hooks';
-import { BOROUGH_NAMES, formatCount, protectedShare } from '../sector';
+import { BOROUGH_NAMES, formatCount, hasPermitData, protectedShare } from '../sector';
 import { FIGURE, MEDIUM } from '../textStyles';
 
 // Below this share of protected buildings, a sector is worth a targeted subsidy campaign.
@@ -35,7 +35,9 @@ export function SectorScreen({ id }: { id: string }) {
         }}
       />
       <Text color="textMuted">
-        {protectedShare(data) < PRIORITY_THRESHOLD ? `${borough} · Prioritaire` : borough}
+        {hasPermitData(data) && protectedShare(data) < PRIORITY_THRESHOLD
+          ? `${borough} · Prioritaire`
+          : borough}
       </Text>
       <ProtectionCard sector={data} />
       <View style={{ flexDirection: 'row', gap: spacing.md }}>

@@ -3,7 +3,10 @@ import { USE_MOCKS } from '@/shared/config/data';
 import { DEMO_BUILDINGS, DEMO_PERMITS, isAmbiguousAddress, loadAddress } from '@/shared/data';
 import {
   bareAddressKey,
+  isLinkedCity,
+  normalizeStreet,
   parsePermitLocation,
+  roleMunicipality,
   toAddressKey,
   type AddressKey,
   type AddressRecord,
@@ -85,6 +88,48 @@ function cityAddressKey(civic: string, street: string): AddressKey {
   return toAddressKey(civic, street.replace(/'\s+/g, "'"));
 }
 
+// Linked cities write their streets differently in the roll ("Acadia Drive" for "allée Acadia").
+const STREET_WORDS = new Set(
+  'allee avenue boulevard carre cercle chemin cours court crescent croissant circle d de des drive du impasse l la lane le les montee passage place promenade road route rue ruelle street terrace terrasse way'.split(
+    ' ',
+  ),
+);
+
+function streetNameWords(street: string): string[] {
+  return normalizeStreet(street)
+    .split(/[\s'’-]+/)
+    .filter((word) => word && !STREET_WORDS.has(word));
+}
+
+/** WHERE clause of an address in the assessment roll, inside its own municipality. */
+function roleWhere(address: AddressRecord): string {
+  let pattern = `${streetPattern(address.street)}%`;
+  if (isLinkedCity(address.borough)) {
+    const words = address.street
+      .split(/[\s'’-]+/)
+      .filter((word) => streetNameWords(word).length > 0)
+      .sort((a, b) => b.length - a.length);
+    pattern = `%${likeText(words[0] ?? address.street)}%`;
+  }
+  return `"CIVIQUE_DEBUT" = ${sqlString(address.civic)}
+       AND "MUNICIPALITE" = ${sqlString(roleMunicipality(address.borough))}
+       AND "NOM_RUE" ILIKE ${sqlString(pattern)}`;
+}
+
+/** Roll rows of this address. In a linked city, two streets sharing a name match nothing. */
+function roleMatches<T extends { CIVIQUE_DEBUT: string; NOM_RUE: string }>(
+  rows: T[],
+  address: AddressRecord,
+): T[] {
+  if (!isLinkedCity(address.borough)) {
+    const bare = bareAddressKey(address.key);
+    return rows.filter((row) => cityAddressKey(row.CIVIQUE_DEBUT, row.NOM_RUE) === bare);
+  }
+  const name = streetNameWords(address.street).join(' ');
+  const same = rows.filter((row) => streetNameWords(row.NOM_RUE).join(' ') === name);
+  return new Set(same.map((row) => normalizeStreet(row.NOM_RUE))).size === 1 ? same : [];
+}
+
 function getBuildingMock(key: AddressKey): Promise<Building> {
   return mock(DEMO_BUILDINGS[key] ?? emptyBuilding(key));
 }
@@ -98,11 +143,10 @@ async function getBuildingLive(key: AddressKey): Promise<Building> {
     `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "ANNEE_CONSTRUCTION", "ETAGE_HORS_SOL", "NOMBRE_LOGEMENT",
        "LIBELLE_UTILISATION", "MATRICULE83"
      FROM "${RESOURCES.assessment}"
-     WHERE "CIVIQUE_DEBUT" = ${sqlString(address.civic)}
-       AND "NOM_RUE" ILIKE ${sqlString(`${streetPattern(address.street)}%`)}
+     WHERE ${roleWhere(address)}
      ORDER BY "_id"`,
   );
-  const matches = rows.filter((r) => cityAddressKey(r.CIVIQUE_DEBUT, r.NOM_RUE) === key);
+  const matches = roleMatches(rows, address);
   const row = matches[0];
   if (!row) return emptyBuilding(key);
   const year = toNumber(row.ANNEE_CONSTRUCTION);
@@ -137,7 +181,8 @@ function getPermitsMock(key: AddressKey): Promise<Permit[]> {
 
 async function getPermitsLive(key: AddressKey): Promise<Permit[]> {
   const address = await loadAddress(key);
-  if (!address) return [];
+  // The permits dataset stops at the City's limits.
+  if (!address || isLinkedCity(address.borough)) return [];
   const bare = bareAddressKey(key);
   const ambiguous = isAmbiguousAddress(key);
   const pattern = `${likeText(address.civic)} %${streetPattern(address.street)}`;
@@ -150,7 +195,8 @@ async function getPermitsLive(key: AddressKey): Promise<Permit[]> {
   return rows
     .filter((row) => {
       const location = parsePermitLocation(row.emplacement);
-      if (location === null || cityAddressKey(location.civic, location.street) !== bare) return false;
+      if (location === null || cityAddressKey(location.civic, location.street) !== bare)
+        return false;
       return !ambiguous || permitBoroughId(row.arrondissement) === address.borough;
     })
     .map((row) => ({
@@ -175,11 +221,10 @@ export async function getSurfaces(key: AddressKey): Promise<BuildingSurfaces> {
   const rows = await citySql<SurfaceRow>(
     `SELECT "CIVIQUE_DEBUT", "NOM_RUE", "SUPERFICIE_TERRAIN", "SUPERFICIE_BATIMENT"
      FROM "${RESOURCES.assessment}"
-     WHERE "CIVIQUE_DEBUT" = ${sqlString(address.civic)}
-       AND "NOM_RUE" ILIKE ${sqlString(`${streetPattern(address.street)}%`)}
+     WHERE ${roleWhere(address)}
      ORDER BY "_id"`,
   );
-  const matches = rows.filter((r) => cityAddressKey(r.CIVIQUE_DEBUT, r.NOM_RUE) === key);
+  const matches = roleMatches(rows, address);
   // In a condominium these are one unit's figures: showing them would misdescribe the building.
   if (matches.length !== 1) return { land: null, building: null };
   return {
@@ -196,7 +241,10 @@ function isLeadRowFor(row: LeadTestRow, key: AddressKey): boolean {
 
 export async function getLeadResult(key: AddressKey): Promise<LeadResult> {
   const address = await loadAddress(key);
-  if (!address || isAmbiguousAddress(key)) return summarizeLeadTests([]);
+  // No published lead result for the linked cities: "not evaluated", never "no lead".
+  if (!address || isLinkedCity(address.borough) || isAmbiguousAddress(key)) {
+    return summarizeLeadTests([]);
+  }
   const pattern = `${likeText(address.civic)}%${streetPattern(address.street)}`;
   const rows = await citySql<LeadTestRow>(
     `SELECT id_branchement, adresses, statut_resultat, date

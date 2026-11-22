@@ -7,7 +7,7 @@ import { Text } from '@/shared/ui';
 import { CITY, riskTone } from '../cityColors';
 import { criterionLabel, type Criterion, type ShownSector } from '../criteria';
 import { MEASURES } from '../measures';
-import { BOROUGH_NAMES, formatCount, protectedShare } from '../sector';
+import { BOROUGH_NAMES, formatCount, hasPermitData, protectedShare } from '../sector';
 import { FIGURE } from '../textStyles';
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -120,7 +120,11 @@ export function SectorFocus({ sector, criterion, rank, total, topExtension }: Pr
       <SectionTitle>Déjà protégés</SectionTitle>
       <Metric
         label="Clapets connus par permis"
-        value={`${formatCount(sector.buildingsProtected)} · ${percent} %`}
+        value={
+          hasPermitData(sector)
+            ? `${formatCount(sector.buildingsProtected)} · ${percent} %`
+            : 'Non disponible'
+        }
       />
     </View>
   );

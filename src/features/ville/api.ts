@@ -12,7 +12,7 @@ import type { SectorShape } from './types';
 // Sector aggregates are precomputed by scripts/data and embedded in the app, so there is no live
 // variant: mock() only adds latency to keep loading states honest.
 
-// The 63 quartiers outside the 3 original boroughs, with figures computed ahead of time
+// The 63 quartiers and 14 linked cities outside the 3 original boroughs, with figures computed ahead of time
 // (scripts/data/build_city_sectors.py) so this tab never loads every address.
 type CitySector = Sector & { rings: LatLng[][]; stats: SectorStats };
 const CITY_SECTORS = rawCitySectors as unknown as CitySector[];

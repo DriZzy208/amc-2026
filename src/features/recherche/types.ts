@@ -1,4 +1,4 @@
-import type { CityBoroughId } from '@/shared/domain';
+import { LINKED_CITY_NAMES, type CityBoroughId } from '@/shared/domain';
 
 export const BOROUGH_NAMES: Record<CityBoroughId, string> = {
   'ahuntsic-cartierville': 'Ahuntsic-Cartierville',
@@ -20,4 +20,5 @@ export const BOROUGH_NAMES: Record<CityBoroughId, string> = {
   verdun: 'Verdun',
   'ville-marie': 'Ville-Marie',
   'villeray-saint-michel-parc-extension': 'Villeray–Saint-Michel–Parc-Extension',
+  ...LINKED_CITY_NAMES,
 };

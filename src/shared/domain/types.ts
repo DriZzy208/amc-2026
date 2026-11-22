@@ -1,9 +1,11 @@
 // Domain types shared by every feature.
 // Frozen after the architecture merge: a change here goes through a small PR announced to the whole team.
 
+import type { LinkedCityId } from './linkedCities';
+
 export type BoroughId = 'ahuntsic-cartierville' | 'plateau-mont-royal' | 'saint-leonard';
 
-/** Every borough an address or a sector can be in. */
+/** Every borough or linked city an address or a sector can be in. */
 export type CityBoroughId =
   | BoroughId
   | 'anjou'
@@ -21,7 +23,8 @@ export type CityBoroughId =
   | 'saint-laurent'
   | 'verdun'
   | 'ville-marie'
-  | 'villeray-saint-michel-parc-extension';
+  | 'villeray-saint-michel-parc-extension'
+  | LinkedCityId;
 
 /**
  * Stable join key across all datasets: "<civic>|<normalized street>", e.g. "3767|rue de mentana".

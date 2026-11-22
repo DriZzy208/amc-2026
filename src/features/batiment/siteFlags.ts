@@ -26,7 +26,10 @@ export function siteFlags(key: AddressKey): SiteFlags {
     const city = cityContextAt(key);
     // An address found in no file was not evaluated: never report it as clear.
     if (!city) return { quarry: null, contaminated: null };
-    const code = Number(city.file.sites[city.position]);
+    const mark = city.file.sites[city.position];
+    // The City's two lists do not cover the linked cities.
+    if (mark === '?') return { quarry: null, contaminated: null };
+    const code = Number(mark);
     const quarry = code % 3 === 2 ? 'inside' : code % 3 === 1 ? 'near' : 'none';
     return { quarry, contaminated: code >= 3 };
   }

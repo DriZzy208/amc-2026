@@ -1,5 +1,13 @@
 import { isProgramAvailable } from '@/shared/data';
-import type { Action, ActionId, Building, Permit, Risk, Work } from '@/shared/domain';
+import type {
+  Action,
+  ActionId,
+  Building,
+  CityBoroughId,
+  Permit,
+  Risk,
+  Work,
+} from '@/shared/domain';
 
 // Personalized action plan: the core business rules of the app (see docs/PRODUCT.md).
 // Each rule is a condition on the building and the action it suggests.
@@ -10,6 +18,7 @@ export type ActionPlanInput = {
   building: Building;
   permits: Permit[];
   works: Work[];
+  borough?: CityBoroughId;
 };
 
 type Rule = {
@@ -90,8 +99,9 @@ export function buildActionPlan(input: ActionPlanInput): Action[] {
     .slice(0, MAX_ACTIONS)
     .map((rule) => {
       const action = rule.build(input);
-      // Keep only the programs the active brand offers (Québec-wide ones are always there).
-      return { id: rule.id, ...action, subsidies: action.subsidies.filter(isProgramAvailable) };
+      // Keep only the programs offered here (Québec-wide ones are always there).
+      const subsidies = action.subsidies.filter((id) => isProgramAvailable(id, input.borough));
+      return { id: rule.id, ...action, subsidies };
     });
 }
 
