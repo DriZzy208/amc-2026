@@ -12,7 +12,7 @@ const POINTS: { title: string; body: string }[] = [
   },
   {
     title: 'À cibler',
-    body: 'Les adresses où au moins une mesure contre l’inondation est recommandée, sans les clapets déjà connus.',
+    body: 'Les adresses où au moins une mesure contre l’inondation est recommandée. Les clapets connus sont retirés seulement du détail « Clapet antiretour », car ces adresses peuvent encore avoir besoin d’une autre mesure.',
   },
   {
     title: 'Ordre',
