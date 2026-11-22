@@ -1,7 +1,7 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { router, Stack } from 'expo-router';
 import { useState } from 'react';
-import { FlatList, View } from 'react-native';
+import { FlatList, LayoutAnimation, View } from 'react-native';
 
 import { homeLabel, useSetHome } from '@/features/carnet';
 import { findAddress } from '@/shared/data';
@@ -11,6 +11,7 @@ import { Button, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/sh
 
 import { AddressRow } from '../components/AddressRow';
 import { BrandMark } from '../components/BrandMark';
+import { HowToSteps } from '../components/HowToSteps';
 import { NearestAddressButton } from '../components/NearestAddressButton';
 import { SearchField } from '../components/SearchField';
 import { MIN_QUERY_LENGTH, useAddressSearch, useSuggestedAddresses } from '../hooks';
@@ -40,8 +41,18 @@ export function SearchScreen({
   const search = useAddressSearch(text);
   const suggested = useSuggestedAddresses();
   const list = searching ? search : suggested;
-  // Empty and not typing: the brand mark. Focused with no text: the demo addresses as suggestions.
+  // Focused or typing: suggestions/results under the field. Otherwise (main screen): logo, field and
+  // short instructions centered on the screen.
   const showSuggestions = searching || focused;
+  const idle = !previous && !showSuggestions;
+
+  // Animates the field sliding up from the center (and back down) when the idle layout changes.
+  function changeFocus(next: boolean) {
+    if (!previous && !searching && next !== focused) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    }
+    setFocused(next);
+  }
 
   function selectAddress(address: AddressRecord) {
     if (!previous) return openAddress(address);
@@ -102,19 +113,30 @@ export function SearchScreen({
         data={showSuggestions ? list.data : []}
         keyExtractor={(address) => address.key}
         keyboardShouldPersistTaps="handled"
-        contentContainerStyle={{ flexGrow: 1, padding: spacing.lg, gap: spacing.xs }}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={{
+          flexGrow: 1,
+          justifyContent: idle ? 'center' : 'flex-start',
+          padding: spacing.lg,
+          gap: spacing.xs,
+        }}
         ListHeaderComponent={
-          <View style={{ gap: spacing.lg, paddingBottom: spacing.sm }}>
-            <Text variant="title">{previous ? 'Nouvelle maison' : 'Rechercher'}</Text>
+          <View style={{ gap: idle ? spacing.xl : spacing.lg, paddingBottom: spacing.sm }}>
+            {idle ? (
+              <BrandMark />
+            ) : (
+              <Text variant="title">{previous ? 'Nouvelle maison' : 'Rechercher'}</Text>
+            )}
             <SearchField
               value={text}
               onChangeText={setText}
               placeholder="Ex. 3767 rue de Mentana"
               autoCorrect={false}
               returnKeyType="search"
-              onFocus={() => setFocused(true)}
-              onBlur={() => setFocused(false)}
+              onFocus={() => changeFocus(true)}
+              onBlur={() => changeFocus(false)}
             />
+            {idle ? <HowToSteps /> : null}
             {previous ? <NearestAddressButton selecting onFound={selectAddress} /> : null}
             {showSuggestions ? (
               <Text variant="caption" color="textMuted" bold>
@@ -123,7 +145,7 @@ export function SearchScreen({
             ) : null}
           </View>
         }
-        ListEmptyComponent={showSuggestions ? <ListState query={list} /> : <BrandMark />}
+        ListEmptyComponent={showSuggestions ? <ListState query={list} /> : undefined}
         renderItem={({ item }) => <AddressRow address={item} onPress={() => selectAddress(item)} />}
       />
     </Screen>
