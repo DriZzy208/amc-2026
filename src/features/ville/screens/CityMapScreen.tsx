@@ -3,10 +3,11 @@ import { setStatusBarStyle } from 'expo-status-bar';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { EmptyState, ErrorState, LoadingState, Screen } from '@/shared/ui';
+import { ErrorState, LoadingState, Screen } from '@/shared/ui';
 
 import { CITY } from '../cityColors';
 import { MapRoundButton } from '../components/MapRoundButton';
+import { NoSectors } from '../components/NoSectors';
 import { RiskFilterButton } from '../components/RiskFilterButton';
 import { SectorFocus } from '../components/SectorFocus';
 import { SectorMap } from '../components/SectorMap';
@@ -108,7 +109,7 @@ export function CityMapScreen() {
               />
             ))
           ) : (
-            <EmptyState title="Aucun secteur" icon="map" />
+            <NoSectors topInset={firstBlockInset} />
           )
         }
       </SectorSheet>
