@@ -133,19 +133,6 @@ export function SectorSheet({ renderMap, controls, bar, revealSignal, children }
             }}>
             {map}
           </Animated.View>
-          {/* Moved rather than faded: an opacity on a parent breaks the glass button. */}
-          <Animated.View
-            pointerEvents="box-none"
-            style={{
-              position: 'absolute',
-              top: 0,
-              left: 0,
-              right: 0,
-              bottom: 0,
-              transform: [{ translateY: controlsTranslateY }],
-            }}>
-            {controls}
-          </Animated.View>
           <Animated.ScrollView
             ref={scrollRef}
             style={{
@@ -209,6 +196,20 @@ export function SectorSheet({ renderMap, controls, bar, revealSignal, children }
               />
             </View>
           </Animated.ScrollView>
+          {/* Above the scroll view, which would otherwise take the button's touches on a device.
+              Moved rather than faded: an opacity on a parent breaks the glass button. */}
+          <Animated.View
+            pointerEvents="box-none"
+            style={{
+              position: 'absolute',
+              top: 0,
+              left: 0,
+              right: 0,
+              bottom: 0,
+              transform: [{ translateY: controlsTranslateY }],
+            }}>
+            {controls}
+          </Animated.View>
           <Animated.View
             pointerEvents="none"
             style={{

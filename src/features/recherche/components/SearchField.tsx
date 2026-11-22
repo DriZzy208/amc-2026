@@ -1,4 +1,5 @@
 import { GlassView, isLiquidGlassAvailable } from 'expo-glass-effect';
+import { useRef, useState, type ComponentRef } from 'react';
 import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
@@ -7,15 +8,24 @@ import { Icon } from '@/shared/ui';
 // Native Liquid Glass on iOS 26+; elsewhere the same capsule on the pale brand green.
 const GLASS = isLiquidGlassAvailable();
 
-/** Large capsule search field: magnifier, text, and a clear button once typed. */
+/** Large capsule search field: magnifier, text, and an X that clears and closes it while in use. */
 export function SearchField({
   value,
   onChangeText,
+  onFocus,
+  onBlur,
   ...rest
 }: TextInputProps & { value: string; onChangeText: (text: string) => void }) {
   const { colors, spacing, radius, fontSize } = useTheme();
+  const input = useRef<ComponentRef<typeof TextInput>>(null);
+  const [focused, setFocused] = useState(false);
 
   const Container = GLASS ? GlassView : View;
+
+  function close() {
+    onChangeText('');
+    input.current?.blur();
+  }
 
   return (
     <Container
@@ -23,31 +33,40 @@ export function SearchField({
       style={{
         flexDirection: 'row',
         alignItems: 'center',
-        gap: spacing.sm,
-        paddingHorizontal: spacing.lg,
+        gap: spacing.md,
+        paddingHorizontal: spacing.xl,
         borderRadius: radius.pill,
         backgroundColor: GLASS ? undefined : colors.primarySoft,
       }}>
-      <Icon name="search" size={20} color="primaryDark" />
+      <Icon name="search" size={24} color="primaryDark" />
       <TextInput
+        ref={input}
         value={value}
         onChangeText={onChangeText}
         placeholderTextColor={colors.textMuted}
+        onFocus={(e) => {
+          setFocused(true);
+          onFocus?.(e);
+        }}
+        onBlur={(e) => {
+          setFocused(false);
+          onBlur?.(e);
+        }}
         style={{
           flex: 1,
-          paddingVertical: spacing.lg,
+          paddingVertical: spacing.xl,
           color: colors.text,
-          fontSize: fontSize.body,
+          fontSize: fontSize.subtitle,
         }}
         {...rest}
       />
-      {value ? (
+      {value || focused ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Effacer"
+          accessibilityLabel="Fermer la recherche"
           hitSlop={spacing.sm}
-          onPress={() => onChangeText('')}>
-          <Icon name="close" size={20} color="textMuted" />
+          onPress={close}>
+          <Icon name="close" size={24} color="textMuted" />
         </Pressable>
       ) : null}
     </Container>

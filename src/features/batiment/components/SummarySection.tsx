@@ -4,13 +4,15 @@ import { riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, LoadingState, Text } from '@/shared/ui';
 
-import { useBuilding } from '../hooks';
+import { useBuilding, useBuildingScore } from '../hooks';
 import { TABULAR } from '../tabular';
 import { explainRisk, overallRisk } from '../riskSummary';
+import { BuildingScoreCard } from './BuildingScoreCard';
 import { HOME_BUTTON_CLEARANCE } from './HomeButton';
 import { NotFoundNotice } from './NotFoundNotice';
 import { RiskRow } from './RiskRow';
 import { RiskScale } from './RiskScale';
+import { ScoreCriteriaCard } from './ScoreCriteriaCard';
 import { StatTile } from './StatTile';
 import { TintedCard } from './TintedCard';
 import { WaterLevel } from './WaterLevel';
@@ -21,6 +23,8 @@ const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing, dark } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
+  const { score, levels, lead, leadPending, surfaces, sites, context } = useBuildingScore(address);
+  const floodCriterion = score?.criteria.find((criterion) => criterion.id === 'flood');
   const { risk } = address;
   const overall = overallRisk(risk);
   // White on the card in both schemes: in dark mode onPrimary turns dark.
@@ -32,7 +36,17 @@ export function SummarySection({ address }: { address: AddressRecord }) {
     <ScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={{ gap: spacing.lg, paddingBottom: HOME_BUTTON_CLEARANCE }}>
-      {/* The risk comes first: it is what the owner opens the sheet for. */}
+      {/* Reading order: overall score, other criteria, then the flood score in detail. */}
+      <BuildingScoreCard score={score} />
+      <ScoreCriteriaCard
+        score={score}
+        levels={levels}
+        lead={lead}
+        leadPending={leadPending}
+        surfaces={surfaces}
+        sites={sites}
+        context={context}
+      />
       <TintedCard color="primary" hexagon={false} style={{ gap: spacing.md }}>
         <WaterLevel level={overall} color="surface" />
         <Text color={ink} style={{ opacity: 0.85 * dim }}>
@@ -62,6 +76,12 @@ export function SummarySection({ address }: { address: AddressRecord }) {
             ink={ink}
           />
         </View>
+        {floodCriterion?.points != null ? (
+          <Text variant="caption" color={ink} style={[TABULAR, { opacity: 0.85 * dim }]}>
+            Contribution au score global : {floodCriterion.points} points sur{' '}
+            {floodCriterion.weight}
+          </Text>
+        ) : null}
       </TintedCard>
 
       {/* Building figures from the assessment roll: a failed request only affects this block. */}
@@ -106,7 +126,8 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Icon name="info" size={16} color="textMuted" />
         <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
-          Ce score est une estimation pour le secteur (grille de vulnérabilité 2025 de la Ville).
+          Estimation basée sur la grille de vulnérabilité 2025 de la Ville. Ce n’est pas une
+          inspection.
         </Text>
       </View>
     </ScrollView>

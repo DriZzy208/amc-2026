@@ -29,6 +29,7 @@ const IONICONS: Record<IconName, IoniconName> = {
   verified: 'checkmark-circle-outline',
   warning: 'warning-outline',
   info: 'information-circle-outline',
+  help: 'help',
   'chevron-right': 'chevron-forward',
   'chevron-left': 'chevron-back',
   close: 'close',

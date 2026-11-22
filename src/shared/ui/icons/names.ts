@@ -19,6 +19,7 @@ export const ICON_NAMES = [
   'verified',
   'warning',
   'info',
+  'help',
   'chevron-right',
   'chevron-left',
   'close',
