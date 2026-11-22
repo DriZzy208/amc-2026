@@ -3,35 +3,50 @@ import { Pressable, View } from 'react-native';
 
 import type { Subsidy } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Icon, Text } from '@/shared/ui';
+import { Text } from '@/shared/ui';
 
-/** One subsidy program: name and official link. */
+/** One subsidy program, as a sub-point of the aid list: a bullet, the name and the official link. */
 export function SubsidySheet({ subsidy, enabled }: { subsidy: Subsidy; enabled: boolean }) {
-  const { spacing } = useTheme();
+  const { colors, spacing, radius, fontSize } = useTheme();
+  const dot = spacing.xs + 2;
 
   return (
-    <View style={{ gap: spacing.xs }}>
-      <Text bold accessibilityRole="header">
-        {subsidy.name}
-      </Text>
-      <Pressable
-        accessibilityRole="link"
-        disabled={!enabled}
-        tabIndex={enabled ? 0 : -1}
-        onPress={() => WebBrowser.openBrowserAsync(subsidy.url)}
-        style={({ pressed }) => ({
-          alignSelf: 'flex-start',
-          flexDirection: 'row',
-          alignItems: 'center',
-          gap: spacing.xs,
-          paddingVertical: spacing.md,
-          opacity: pressed ? 0.7 : 1,
-        })}>
-        <Text weight="semibold" color="primary" style={{ flexShrink: 1 }}>
-          Voir le programme officiel
+    <View style={{ flexDirection: 'row', gap: spacing.sm }}>
+      <View
+        style={{
+          width: dot,
+          height: dot,
+          borderRadius: radius.pill,
+          backgroundColor: colors.primary,
+          // Centered on the first line of the name.
+          marginTop: (fontSize.body * 1.4 - dot) / 2,
+        }}
+      />
+      <View style={{ flex: 1 }}>
+        <Text bold accessibilityRole="header">
+          {subsidy.name}
         </Text>
-        <Icon name="arrow-right" color="primary" size={spacing.lg} />
-      </Pressable>
+        <Pressable
+          accessibilityRole="link"
+          disabled={!enabled}
+          tabIndex={enabled ? 0 : -1}
+          onPress={() => WebBrowser.openBrowserAsync(subsidy.url)}
+          style={({ pressed }) => ({
+            alignSelf: 'flex-start',
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: spacing.xs,
+            paddingVertical: spacing.xs,
+            opacity: pressed ? 0.7 : 1,
+          })}>
+          <Text
+            weight="semibold"
+            color="primary"
+            style={{ flexShrink: 1, textDecorationLine: 'underline' }}>
+            Voir le programme officiel
+          </Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

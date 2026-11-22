@@ -1,5 +1,5 @@
 import { useId } from 'react';
-import Svg, { Defs, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
+import Svg, { Defs, G, LinearGradient, Polygon, Polyline, Stop } from 'react-native-svg';
 
 import type { ActionId } from '@/shared/domain';
 import { useTheme, type ColorName } from '@/shared/theme';
@@ -131,14 +131,13 @@ function house(): Shape[] {
     onLeft(2.4, 1.15, 1.65, 0.55, 1.05),
     onRight(2, 0.4, 1.0, 0.55, 1.05),
     onRight(2, 1.4, 2.0, 0.55, 1.05),
-    ...box(1.35, 1.65, 0.5, 0.8, 1.6, 2.5),
     // Roof plane facing the viewer, with a small overhang.
     {
       tone: 'top',
       points: [
         [1, -0.1, 2.4],
-        [1, 2.5, 2.4],
-        [2.2, 2.5, 1.25],
+        [1, 2.6, 2.4],
+        [2.2, 2.6, 1.25],
         [2.2, -0.1, 1.25],
       ],
     },
@@ -146,9 +145,58 @@ function house(): Shape[] {
       tone: 'right',
       points: [
         [2.2, -0.1, 1.25],
-        [2.2, 2.5, 1.25],
-        [2.2, 2.5, 1.1],
+        [2.2, 2.6, 1.25],
+        [2.2, 2.6, 1.1],
         [2.2, -0.1, 1.1],
+      ],
+    },
+    // Barge board along the gable, so the roof overhangs on the left as on the right.
+    {
+      tone: 'left',
+      points: [
+        [-0.2, 2.6, 1.25],
+        [1, 2.6, 2.4],
+        [2.2, 2.6, 1.25],
+        [2.2, 2.6, 1.1],
+        [1, 2.6, 2.25],
+        [-0.2, 2.6, 1.1],
+      ],
+    },
+    // After the roof, so the roof does not cover it.
+    ...chimney(),
+  ];
+}
+
+/** Chimney standing on the front roof slope (ridge at x = 1, z = 2.4, eave at x = 2.2, z = 1.25). */
+function chimney(): Shape[] {
+  const roofZ = (x: number) => 2.4 - ((x - 1) * 1.15) / 1.2;
+  const [x0, x1, y0, y1, top] = [1.35, 1.65, 0.5, 0.8, 2.5];
+  return [
+    {
+      tone: 'left',
+      points: [
+        [x0, y1, roofZ(x0)],
+        [x1, y1, roofZ(x1)],
+        [x1, y1, top],
+        [x0, y1, top],
+      ],
+    },
+    {
+      tone: 'right',
+      points: [
+        [x1, y0, roofZ(x1)],
+        [x1, y1, roofZ(x1)],
+        [x1, y1, top],
+        [x1, y0, top],
+      ],
+    },
+    {
+      tone: 'top',
+      points: [
+        [x0, y0, top],
+        [x1, y0, top],
+        [x1, y1, top],
+        [x0, y1, top],
       ],
     },
   ];
@@ -402,16 +450,20 @@ export function StatIllustration({
   name,
   size,
   color,
+  surface,
 }: {
   name: IllustrationName;
   size: number;
   color?: ColorName;
+  /** What the drawing sits on. Each face is first painted in it, so faces behind never show through. */
+  surface?: ColorName;
 }) {
   const { colors, dark } = useTheme();
   const id = useId();
   // The stat tiles use light ink on their saturated backgrounds in both schemes.
   const ink = color ? colors[color] : dark ? colors.text : colors.onPrimary;
   const dim = dark ? 0.9 : 1;
+  const backing = surface ?? (color ? 'background' : 'primary');
   const {
     shapes,
     box: { minX, minY, width, height },
@@ -461,13 +513,13 @@ export function StatIllustration({
             />
           );
         }
+        const points = shape.points.map((p) => project(p).join(',')).join(' ');
+        const solid = shape.tone !== 'detail' && shape.tone !== 'shadow';
         return (
-          <Polygon
-            key={i}
-            points={shape.points.map((p) => project(p).join(',')).join(' ')}
-            fill={fill(shape.tone)}
-            fillOpacity={opacity(shape.tone)}
-          />
+          <G key={i}>
+            {solid ? <Polygon points={points} fill={colors[backing]} /> : null}
+            <Polygon points={points} fill={fill(shape.tone)} fillOpacity={opacity(shape.tone)} />
+          </G>
         );
       })}
     </Svg>

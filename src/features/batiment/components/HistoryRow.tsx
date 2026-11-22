@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, View, Dimensions} from 'react-native';
+import { Pressable, StyleSheet, View, Dimensions } from 'react-native';
 
 import type { ColorName } from '@/shared/theme';
 import { useTheme } from '@/shared/theme';
@@ -18,7 +18,7 @@ const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; 
 const PREVIEW_LINES = 2;
 // Past this length the detail likely exceeds the preview lines, so it can be expanded.
 const windowWidth = Dimensions.get('window').width;
-const EXPANDABLE_LENGTH = windowWidth/7;
+const EXPANDABLE_LENGTH = windowWidth / 7;
 
 /** One entry of the list, City notice style: title, source tag, date, then the detail. */
 export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean }) {

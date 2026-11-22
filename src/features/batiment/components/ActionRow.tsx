@@ -5,7 +5,10 @@ import Animated, {
   ReduceMotion,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
+  withSequence,
   withSpring,
+  withTiming,
 } from 'react-native-reanimated';
 
 import { getSubsidy } from '@/shared/data';
@@ -16,6 +19,11 @@ import { Icon, Text } from '@/shared/ui';
 import { CostPill } from './CostPill';
 import { StatIllustration } from './StatIllustration';
 import { SubsidySheet } from './SubsidySheet';
+
+// A linked work flashes twice, then again after a pause, until the row is touched. It does not start
+// again until the work is linked again (a new screen from « En savoir plus »).
+const FLASH_MS = 700;
+const FLASH_PAUSE_MS = 1800;
 
 /** A suggested work with its rationale, estimated cost and available aid. */
 export function ActionRow({
@@ -36,6 +44,29 @@ export function ActionRow({
   const [aidHeight, setAidHeight] = useState(0);
   const animatedHeight = useSharedValue(0);
   const subsidies = action.subsidies.map(getSubsidy);
+  const flash = useSharedValue(0);
+  const [touched, setTouched] = useState(false);
+  const flashing = highlighted && !touched;
+
+  useEffect(() => {
+    if (!flashing) {
+      cancelAnimation(flash);
+      flash.value = withTiming(0, { duration: FLASH_MS, reduceMotion: ReduceMotion.System });
+      return;
+    }
+    const blink = () =>
+      withSequence(
+        withTiming(1, { duration: FLASH_MS, reduceMotion: ReduceMotion.System }),
+        withTiming(0, { duration: FLASH_MS, reduceMotion: ReduceMotion.System }),
+      );
+    flash.value = withRepeat(
+      withSequence(blink(), blink(), withTiming(0, { duration: FLASH_PAUSE_MS })),
+      -1,
+    );
+    return () => cancelAnimation(flash);
+  }, [flashing, flash]);
+
+  const flashStyle = useAnimatedStyle(() => ({ opacity: flash.value }));
 
   useEffect(() => {
     animatedHeight.value = withSpring(aidOpen ? aidHeight : 0, {
@@ -55,15 +86,20 @@ export function ActionRow({
 
   return (
     <View
+      // Any touch in the row stops the flashing, the aid programs' button included.
+      onTouchStart={flashing ? () => setTouched(true) : undefined}
       style={{
         flexDirection: 'row',
         gap: spacing.md,
         paddingHorizontal: spacing.sm,
-        backgroundColor: highlighted ? colors.primarySoft : undefined,
       }}>
+      <Animated.View
+        pointerEvents="none"
+        style={[StyleSheet.absoluteFill, { backgroundColor: colors.primarySoft }, flashStyle]}
+      />
       <View aria-hidden style={{ width: size, alignItems: 'center', gap: spacing.xs }}>
         <View style={[connector, { height: spacing.md, opacity: first ? 0 : 1 }]} />
-        <StatIllustration name={action.id} size={size} color="primary" />
+        <StatIllustration name={action.id} size={size} color="primary" surface="background" />
         {last ? null : <View style={[connector, { flex: 1 }]} />}
       </View>
       <View
@@ -71,8 +107,6 @@ export function ActionRow({
           flex: 1,
           paddingVertical: spacing.lg,
           gap: spacing.xs,
-          borderBottomWidth: last ? 0 : StyleSheet.hairlineWidth,
-          borderBottomColor: colors.border,
         }}>
         <Text variant="subtitle" accessibilityRole="header">
           {action.title}
@@ -114,7 +148,11 @@ export function ActionRow({
               style={[styles.aidClip, aidStyle]}>
               <View
                 onLayout={(event) => setAidHeight(event.nativeEvent.layout.height)}
-                style={[styles.aidContent, { gap: spacing.md, paddingTop: spacing.md }]}>
+                style={[
+                  styles.aidContent,
+                  // Indented under the label, after the shield icon: the programs read as sub-points.
+                  { gap: spacing.sm, paddingTop: spacing.xs, paddingLeft: spacing.lg + spacing.sm },
+                ]}>
                 {subsidies.map((subsidy) => (
                   <SubsidySheet key={subsidy.id} subsidy={subsidy} enabled={aidOpen} />
                 ))}

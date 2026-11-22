@@ -17,7 +17,7 @@ export const SUBSIDIES: Record<SubsidyId, Subsidy> = {
   },
   'renoclimat-simple': {
     id: 'renoclimat-simple',
-    name: 'Rénoclimat – Adaptation (parcours simplifié)',
+    name: 'Rénoclimat – Adaptation',
     provider: 'Gouvernement du Québec',
     maxAmount: 'Clapet 700 $, batardeau 800 $, pompe 1 000 $',
     url: RENOCLIMAT_URL,
