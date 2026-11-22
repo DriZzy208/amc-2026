@@ -78,7 +78,7 @@ Requêtes en direct (dans `api.ts`) :
 | 15  | Fiches subventions : RénoPlex, Rénoclimat, montants, liens officiels              | Fiche     | 1 h        | 14        | MVP      |             |
 | 16  | Onglet Plan d'action informatif : cartes geste avec coût et aide                 | Fiche     | 2 h        | 14, 15    | MVP      |             |
 | 17  | Stockage local du carnet (maison, travaux, gestes réalisés dérivés des travaux)   | Carnet    | 2 h        | 6         | MVP      |             |
-| 18  | Formulaire « Ajouter des travaux » : type, date, photo                            | Carnet    | 2,5 h      | 17        | MVP      |             |
+| 18  | Suggestions de travaux : sélection rapide, progression et stockage local         | Carnet    | 2,5 h      | 17        | MVP      |             |
 | 19  | Badge « déclaré » ou « vérifié par permis » (match type + année)                  | Carnet    | 1,5 h      | 11, 18    | MVP      |             |
 | 20  | Écran Mon carnet : ma maison, mes travaux, gestes et progression                  | Carnet    | 2 h        | 17        | MVP      |             |
 | 21  | Carte Ville : polygones colorés par vulnérabilité                                 | Ville     | 3 h        | 3         | MVP      |             |

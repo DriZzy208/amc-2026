@@ -15,10 +15,16 @@ import { SummarySection } from '../components/SummarySection';
 import { useAddress } from '../hooks';
 import type { BuildingSection } from '../types';
 
-export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
+export function BuildingScreen({
+  addressKey,
+  actionId,
+}: {
+  addressKey: AddressKey;
+  actionId?: string;
+}) {
   const { colors, spacing } = useTheme();
   const { bottom } = useSafeAreaInsets();
-  const [section, setSection] = useState<BuildingSection>('summary');
+  const [section, setSection] = useState<BuildingSection>(actionId ? 'plan' : 'summary');
   const { data: address, isPending, error, refetch } = useAddress(addressKey);
 
   if (isPending) return <LoadingState />;
@@ -43,7 +49,7 @@ export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
           <SummarySection address={address} />
         </View>
         {section === 'history' && <HistorySection addressKey={addressKey} />}
-        {section === 'plan' && <ActionPlanSection addressKey={addressKey} />}
+        {section === 'plan' && <ActionPlanSection addressKey={addressKey} actionId={actionId} />}
         {/* Floats over the content, with no footer band: the lists leave room for it at their end. */}
         <View style={{ position: 'absolute', left: 0, right: 0, bottom: bottom + spacing.sm }}>
           <HomeButton addressKey={addressKey} />

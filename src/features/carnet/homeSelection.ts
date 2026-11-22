@@ -9,15 +9,18 @@ export function homeLabel(key: AddressKey) {
   return address ? `${address.civic} ${address.street}` : key.replace('|', ' ');
 }
 
-export function beginHomeReplacement(previous: AddressKey, candidate?: AddressKey) {
-  const message = `Attention, votre ancienne maison sera perdue ainsi que toutes les données que vous y avez ajoutées.\n\nMaison actuelle : ${homeLabel(previous)}`;
-  const choose = () =>
-    router.push({
-      pathname: '/carnet/choisir',
-      params: candidate ? { previous, candidate } : { previous },
-    });
+export function beginHomeReplacement(previous: AddressKey) {
+  router.push({ pathname: '/carnet/choisir', params: { previous } });
+}
+
+export function confirmHomeReplacement(
+  previous: AddressKey,
+  candidate: AddressKey,
+  onConfirm: () => void,
+) {
+  const message = `Attention, votre ancienne maison sera perdue ainsi que toutes les données que vous y avez ajoutées.\n\nMaison actuelle : ${homeLabel(previous)}\nNouvelle maison : ${homeLabel(candidate)}`;
   if (Platform.OS === 'web') {
-    if (window.confirm(message)) choose();
+    if (window.confirm(message)) onConfirm();
     return;
   }
   Alert.alert(
@@ -25,7 +28,7 @@ export function beginHomeReplacement(previous: AddressKey, candidate?: AddressKe
     message,
     [
       { text: 'Annuler', style: 'cancel' },
-      { text: 'Choisir une nouvelle adresse', onPress: choose },
+      { text: 'Remplacer ma maison', style: 'destructive', onPress: onConfirm },
     ],
     { cancelable: true },
   );

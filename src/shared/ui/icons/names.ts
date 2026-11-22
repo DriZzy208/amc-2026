@@ -44,6 +44,12 @@ export const ICON_NAMES = [
   'pipe',
   'ground',
   'contamination',
+  'backflow-valve',
+  'sump-pump',
+  'barrier',
+  'drain',
+  'diagnosis',
+  'arrow-right',
 ] as const;
 
 export type IconName = (typeof ICON_NAMES)[number];

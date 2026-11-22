@@ -1,8 +1,9 @@
+import { router } from 'expo-router';
 import { ActivityIndicator, Pressable } from 'react-native';
 
 // Carnet modules, not its index: the index also exports screens that import batiment (require cycle).
 import { useHome, useSetHome } from '@/features/carnet/hooks';
-import { beginHomeReplacement } from '@/features/carnet/homeSelection';
+import { confirmHomeReplacement } from '@/features/carnet/homeSelection';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { ErrorState, Text } from '@/shared/ui';
@@ -28,7 +29,14 @@ export function HomeButton({ addressKey }: { addressKey: AddressKey }) {
         accessibilityRole="button"
         disabled={setHome.isPending}
         onPress={() =>
-          home.data ? beginHomeReplacement(home.data, addressKey) : setHome.mutate(addressKey)
+          home.data
+            ? confirmHomeReplacement(home.data, addressKey, () =>
+                setHome.mutate(
+                  { previous: home.data!, key: addressKey },
+                  { onSuccess: () => router.dismissTo('/carnet') },
+                ),
+              )
+            : setHome.mutate(addressKey, { onSuccess: () => router.dismissTo('/carnet') })
         }
         style={({ pressed }) => ({
           alignItems: 'center',

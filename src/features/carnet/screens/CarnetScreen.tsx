@@ -1,14 +1,13 @@
 import { router } from 'expo-router';
-import { FlatList, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 
 import { useAddress } from '@/features/batiment';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { Button, EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
+import { Button, EmptyState, ErrorState, Icon, LoadingState, Screen, Text } from '@/shared/ui';
 
 import { ResilienceCard } from '../components/ResilienceCard';
-import { WorkRow } from '../components/WorkRow';
-import { useHome, useWorks } from '../hooks';
+import { useHome } from '../hooks';
 
 export function CarnetScreen() {
   const { data: home, isPending, error, refetch } = useHome();
@@ -33,47 +32,56 @@ export function CarnetScreen() {
 }
 
 function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
-  const { spacing } = useTheme();
+  const { colors, spacing, radius } = useTheme();
   const address = useAddress(addressKey);
-  const works = useWorks(addressKey);
 
-  if (address.isPending || works.isPending) return <LoadingState />;
+  if (address.isPending) return <LoadingState />;
   if (address.error) return <ErrorState error={address.error} onRetry={address.refetch} />;
-  if (works.error) return <ErrorState error={works.error} onRetry={works.refetch} />;
 
   const params = { key: addressKey };
 
   return (
-    <Screen padded={false}>
-      <FlatList
-        data={works.data}
-        keyExtractor={(work) => work.id}
-        contentContainerStyle={{ padding: spacing.lg, gap: spacing.md }}
-        onRefresh={works.refetch}
-        refreshing={works.isRefetching}
-        ListHeaderComponent={
-          <View style={{ gap: spacing.md }}>
-            <Text variant="title">
-              {address.data.civic} {address.data.street}
-            </Text>
-            <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.sm }}>
-              <Button
-                title="Ajouter des travaux"
-                onPress={() => router.push({ pathname: '/carnet/ajouter', params })}
-              />
-              <Button
-                title="Voir la fiche"
-                variant="secondary"
-                onPress={() => router.push({ pathname: '/batiment/[key]', params })}
-              />
-            </View>
-            <ResilienceCard addressKey={addressKey} />
-            <Text variant="subtitle">Mes travaux</Text>
+    <Screen scroll>
+      <View style={{ gap: spacing.md }}>
+        <Text variant="title">
+          {address.data.civic} {address.data.street}
+        </Text>
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Voir ma fiche"
+          onPress={() => router.push({ pathname: '/batiment/[key]', params })}
+          style={({ pressed }) => ({
+            flexDirection: 'row',
+            alignItems: 'center',
+            alignSelf: 'stretch',
+            gap: spacing.md,
+            padding: spacing.lg,
+            marginBottom: spacing.sm,
+            borderRadius: radius.lg,
+            borderWidth: StyleSheet.hairlineWidth * 2,
+            borderColor: colors.primary,
+            backgroundColor: colors.primarySoft,
+            opacity: pressed ? 0.85 : 1,
+            transform: [{ scale: pressed ? 0.99 : 1 }],
+          })}>
+          <View
+            style={{
+              width: spacing.xxl + spacing.lg,
+              height: spacing.xxl + spacing.lg,
+              borderRadius: radius.md,
+              backgroundColor: colors.background,
+              alignItems: 'center',
+              justifyContent: 'center',
+            }}>
+            <Icon name="home" color="primary" size={spacing.xl} />
           </View>
-        }
-        ListEmptyComponent={<EmptyState icon="tool" title="Aucun travail pour l'instant" />}
-        renderItem={({ item }) => <WorkRow work={item} />}
-      />
+          <Text variant="subtitle" style={{ flex: 1 }}>
+            Voir ma fiche
+          </Text>
+          <Icon name="chevron-right" color="primary" size={spacing.xl} />
+        </Pressable>
+        <ResilienceCard addressKey={addressKey} />
+      </View>
     </Screen>
   );
 }

@@ -54,6 +54,12 @@ const IONICONS: Record<IconName, IoniconName> = {
   pipe: 'water-outline',
   ground: 'layers-outline',
   contamination: 'flask-outline',
+  'backflow-valve': 'construct-outline',
+  'sump-pump': 'cog-outline',
+  barrier: 'shield-outline',
+  drain: 'water-outline',
+  diagnosis: 'clipboard-outline',
+  'arrow-right': 'arrow-forward',
 };
 
 export type IconProps = {

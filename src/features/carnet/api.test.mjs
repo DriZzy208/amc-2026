@@ -354,6 +354,76 @@ test('filters progress by address and never matches a generic work by its note',
   );
 });
 
+test('quick completion creates one dated work per gesture and persists after reopening', async () => {
+  let api = await reopenCarnet();
+  await api.setHome(mentana);
+  const actions = ['backflow-valve', 'barrier', 'sump-pump', 'drain-check', 'resilience-diagnosis'];
+  const today = toWorkDate(new Date());
+  for (const actionId of actions) {
+    await Promise.all([
+      api.setActionCompleted(mentana, actionId, true),
+      api.setActionCompleted(mentana, actionId, true),
+    ]);
+  }
+  api = await reopenCarnet();
+  const works = await api.listWorks(mentana);
+  assert.equal(works.length, 5);
+  assert.ok(works.every((work) => work.date === today && isActionWork(work.actionId, work.type)));
+  assert.deepEqual(await api.getDoneActions(mentana), actions);
+  await Promise.all([
+    api.setActionCompleted(mentana, 'drain-check', false),
+    api.setActionCompleted(mentana, 'drain-check', true),
+  ]);
+  assert.equal((await api.listWorks()).length, 5);
+  assert.deepEqual(await api.getDoneActions(mentana), actions);
+});
+
+test('unchecking removes all matching works and owned photos but preserves unrelated entries', async () => {
+  const api = await reopenCarnet();
+  await api.setHome(mentana);
+  const picked = new LocalFile(paths.document, 'valve.jpg');
+  writeFileSync(new URL(picked.uri), 'photo');
+  const manual = await api.addWork({ ...other, type: 'backflow', photoUri: picked.uri });
+  await api.addWork({ ...other, type: 'backflow' });
+  const unrelated = await api.addWork(roof);
+  const neighbor = { ...manual, id: 'neighbor', key: christopheColomb };
+  delete neighbor.photoUri;
+  await storage.setItem('carnet:works', JSON.stringify([...(await api.listWorks()), neighbor]));
+  await api.setActionCompleted(mentana, 'backflow-valve', false);
+  await api.setActionCompleted(mentana, 'backflow-valve', false);
+  assert.deepEqual(await api.listWorks(), [unrelated, neighbor]);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  assert.equal(existsSync(new URL(manual.photoUri)), false);
+  assert.equal(picked.exists, true);
+});
+
+test('quick completion rejects other homes and preserves data on failed writes', async (t) => {
+  const api = await reopenCarnet();
+  await api.setHome(mentana);
+  await assert.rejects(
+    api.setActionCompleted(christopheColomb, 'barrier', true),
+    /maison a changé/,
+  );
+  await assert.rejects(api.setActionCompleted(mentana, 'toString', true), /Geste inconnu/);
+  const failure = t.mock.method(storage, 'setItem', async () => {
+    throw new Error('Storage full');
+  });
+  await assert.rejects(api.setActionCompleted(mentana, 'barrier', true), /Storage full/);
+  assert.deepEqual(await api.getDoneActions(mentana), []);
+  failure.mock.restore();
+  await api.setActionCompleted(mentana, 'barrier', true);
+  const saved = await api.listWorks();
+  const deletionFailure = t.mock.method(storage, 'setItem', async () => {
+    throw new Error('Storage full');
+  });
+  await assert.rejects(api.setActionCompleted(mentana, 'barrier', false), /Storage full/);
+  assert.deepEqual(await api.listWorks(), saved);
+  assert.deepEqual(await api.getDoneActions(mentana), ['barrier']);
+  deletionFailure.mock.restore();
+  await api.setHome(christopheColomb, mentana);
+  await assert.rejects(api.setActionCompleted(mentana, 'barrier', false), /maison a changé/);
+});
+
 test('form presets use valid action associations and preserve precise labels in the record and history', () => {
   for (const option of WORK_OPTIONS) {
     if (!option.actionId) continue;
