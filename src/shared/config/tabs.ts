@@ -22,8 +22,8 @@ export const TABS: TabConfig[] = [
   {
     route: 'carnet',
     label: 'Mon carnet',
-    sf: { default: 'house', selected: 'house.fill' },
-    md: 'home',
+    sf: { default: 'book.closed', selected: 'book.closed.fill' },
+    md: 'menu_book',
   },
   {
     route: 'ville',
