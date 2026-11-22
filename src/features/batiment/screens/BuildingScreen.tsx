@@ -9,7 +9,6 @@ import { ErrorState, LoadingState, Screen } from '@/shared/ui';
 
 import { ActionPlanSection } from '../components/ActionPlanSection';
 import { HistorySection } from '../components/HistorySection';
-import { HomeBadge } from '../components/HomeBadge';
 import { HomeButton } from '../components/HomeButton';
 import { SectionTabs } from '../components/SectionTabs';
 import { SummarySection } from '../components/SummarySection';
@@ -42,10 +41,13 @@ export function BuildingScreen({
           headerShadowVisible: false,
         }}
       />
-      <HomeBadge addressKey={addressKey} />
       <SectionTabs value={section} onChange={setSection} />
       <View style={{ flex: 1 }}>
-        {section === 'summary' && <SummarySection address={address} />}
+        {/* The summary stays mounted when another tab is shown: its animations play once and it keeps
+            its scroll position. */}
+        <View style={{ flex: 1, display: section === 'summary' ? 'flex' : 'none' }}>
+          <SummarySection address={address} />
+        </View>
         {section === 'history' && <HistorySection addressKey={addressKey} />}
         {section === 'plan' && <ActionPlanSection addressKey={addressKey} actionId={actionId} />}
         {/* Floats over the content, with no footer band: the lists leave room for it at their end. */}
