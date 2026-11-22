@@ -26,7 +26,7 @@ export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
   if (error) return <ErrorState error={error} onRetry={refetch} />;
 
   return (
-    <Screen edges={[]} style={{ paddingBottom: spacing.lg + bottom }}>
+    <Screen edges={[]} style={{ paddingBottom: 0 }}>
       {/* Opaque header: on iOS 26 the default native header is translucent and the content slid under it. */}
       <Stack.Screen
         options={{
@@ -42,8 +42,11 @@ export function BuildingScreen({ addressKey }: { addressKey: AddressKey }) {
         {section === 'summary' && <SummarySection address={address} />}
         {section === 'history' && <HistorySection addressKey={addressKey} />}
         {section === 'plan' && <ActionPlanSection addressKey={addressKey} />}
+        {/* Floats over the content, with no footer band: the lists leave room for it at their end. */}
+        <View style={{ position: 'absolute', left: 0, right: 0, bottom: bottom + spacing.sm }}>
+          <HomeButton addressKey={addressKey} />
+        </View>
       </View>
-      <HomeButton addressKey={addressKey} />
     </Screen>
   );
 }
