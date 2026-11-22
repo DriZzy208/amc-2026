@@ -32,8 +32,7 @@ const REVEAL_MARGIN = 120;
 export function SummarySection({ address }: { address: AddressRecord }) {
   const { spacing, dark } = useTheme();
   const { data: building, isPending, error, refetch } = useBuilding(address.key);
-  const { score, levels, lead, leadPending, surfaces, context, settled } =
-    useBuildingScore(address);
+  const { score, levels, lead, leadPending, surfaces, settled } = useBuildingScore(address);
   const { risk } = address;
   const overall = overallRisk(risk);
   // White on the card in both schemes: in dark mode onPrimary turns dark.
@@ -45,8 +44,6 @@ export function SummarySection({ address }: { address: AddressRecord }) {
   const linked = isLinkedCity(address.borough);
   const leadChecked = !ambiguous && !linked;
   const leadFact = leadText(leadChecked ? lead : undefined, leadChecked && leadPending);
-  const canopy =
-    context.canopyPercent === null ? undefined : `Canopée ${context.canopyPercent} % à 100 m`;
 
   // The climate card's sun and wind play once, when the card first scrolls into view. Each handler
   // checks with its own fresh value, so the order of the layout and scroll events does not matter.
@@ -182,7 +179,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           title="Autres risques"
           caption="Influencent le score global"
           facts={[
-            { icon: 'heat', label: 'Vagues de chaleur', level: levels.heat, detail: canopy },
+            { icon: 'heat', label: 'Vagues de chaleur', level: levels.heat },
             { icon: 'storm', label: 'Tempêtes', level: levels.storm },
             { icon: 'drought', label: 'Sécheresse', level: levels.drought },
             { icon: 'pipe', label: 'Entrée d’eau', ...leadFact },
