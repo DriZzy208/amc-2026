@@ -1,9 +1,10 @@
 import type { UseQueryResult } from '@tanstack/react-query';
 import { router, Stack, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { FlatList, LayoutAnimation, View } from 'react-native';
 
 import { confirmHomeReplacement, useSetHome } from '@/features/carnet';
+import { loadAddress } from '@/shared/data';
 import type { AddressKey, AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
@@ -46,7 +47,8 @@ function ListState({
 
 export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
   const { spacing } = useTheme();
-  const { focus } = useLocalSearchParams<{ focus?: string }>();
+  // picked: address chosen on the map picker, handed back as a route param.
+  const { focus, picked } = useLocalSearchParams<{ focus?: string; picked?: string }>();
   const [text, setText] = useState('');
   const [focused, setFocused] = useState(false);
   const setHome = useSetHome();
@@ -61,7 +63,6 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
   const showList = searching || focused;
   const idle = !previous && !showList;
 
-  // Animates the field sliding up from the center (and back down) when the idle layout changes.
   function changeFocus(next: boolean) {
     if (!previous && !searching && next !== focused) {
       LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
@@ -82,6 +83,21 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
       ),
     );
   }
+
+  function openMap() {
+    router.push({ pathname: '/recherche/carte', params: previous ? { previous } : {} });
+  }
+
+  // Takes the map's pick once, then clears it so coming back to this screen does not repeat it.
+  useEffect(() => {
+    if (!picked) return;
+    router.setParams({ picked: undefined });
+    loadAddress(picked).then((address) => {
+      if (address) selectAddress(address);
+    });
+    // selectAddress only reads the current screen state; the pick is what triggers this.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [picked]);
 
   return (
     <Screen padded={false}>
@@ -112,6 +128,7 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
               returnKeyType="search"
               onFocus={() => changeFocus(true)}
               onBlur={() => changeFocus(false)}
+              onMapPress={openMap}
               focusSignal={focus}
             />
             {idle ? <HowToSteps /> : null}
