@@ -3,6 +3,9 @@ import { File, Paths } from 'expo-file-system';
 
 import type { ActionId, AddressKey, Work } from '@/shared/domain';
 
+// Relative path with extension: Node runs this file in api.test.mjs, without the @/ alias.
+import { t } from '../../shared/i18n/t.ts';
+
 import { actionWorkType, completedActions, isActionWork } from './actionProgress.ts';
 import type { CarnetWork, NewWork } from './types';
 import { toWorkDate } from './workDate.ts';
@@ -96,7 +99,13 @@ export function setHome(key: AddressKey, previous: AddressKey | null = null): Pr
   return accessCarnet(async () => {
     const current = await AsyncStorage.getItem(STORAGE.home);
     if (current === key) return;
-    if (current !== previous) throw new Error('La maison a changé. Recommencez la sélection.');
+    if (current !== previous)
+      throw new Error(
+        t(
+          'La maison a changé. Recommencez la sélection.',
+          'The home changed. Start the selection again.',
+        ),
+      );
     if (!previous) return AsyncStorage.setItem(STORAGE.home, key);
     const works = await readJson<Work[]>(STORAGE.works, []);
     const photos = works
@@ -112,7 +121,9 @@ export function setHome(key: AddressKey, previous: AddressKey | null = null): Pr
 export function removeHome(previous: AddressKey): Promise<void> {
   return accessCarnet(async () => {
     if ((await AsyncStorage.getItem(STORAGE.home)) !== previous)
-      throw new Error('La maison a changé. Rouvrez votre carnet.');
+      throw new Error(
+        t('La maison a changé. Rouvrez votre carnet.', 'The home changed. Reopen your home log.'),
+      );
     const works = await readJson<Work[]>(STORAGE.works, []);
     const removed = works.filter((work) => work.key === previous);
     const retained = works.filter((work) => work.key !== previous);
@@ -136,11 +147,19 @@ export async function listWorks(key?: AddressKey): Promise<CarnetWork[]> {
 
 export function addWork(input: NewWork): Promise<CarnetWork> {
   return accessCarnet(async () => {
-    if (!isWorkDate(input.date)) throw new Error('Date des travaux invalide.');
+    if (!isWorkDate(input.date))
+      throw new Error(t('Date des travaux invalide.', 'Invalid work date.'));
     if (input.actionId !== undefined && !isActionWork(input.actionId, input.type))
-      throw new Error('Ce type de travaux ne correspond pas au geste choisi.');
+      throw new Error(
+        t(
+          'Ce type de travaux ne correspond pas au geste choisi.',
+          'This type of work does not match the chosen step.',
+        ),
+      );
     if ((await AsyncStorage.getItem(STORAGE.home)) !== input.key)
-      throw new Error('La maison a changé. Rouvrez votre carnet.');
+      throw new Error(
+        t('La maison a changé. Rouvrez votre carnet.', 'The home changed. Reopen your home log.'),
+      );
     const works = await readJson<Work[]>(STORAGE.works, []);
     const work: CarnetWork = { ...input, id: newId(), createdAt: new Date().toISOString() };
     let photoCopy: File | undefined;
@@ -156,7 +175,15 @@ export function addWork(input: NewWork): Promise<CarnetWork> {
       return work;
     } catch (error) {
       if (photoCopy) removePhotoCopy(photoCopy);
-      throw new Error('Impossible d’enregistrer ce travail sur l’appareil.', { cause: error });
+      throw new Error(
+        t(
+          'Impossible d’enregistrer ce travail sur l’appareil.',
+          'Could not save this work on the device.',
+        ),
+        {
+          cause: error,
+        },
+      );
     }
   });
 }
@@ -167,7 +194,12 @@ export function deleteWork(id: string): Promise<void> {
     const work = works.find((item) => item.id === id);
     if (!work) return;
     if ((await AsyncStorage.getItem(STORAGE.home)) !== work.key)
-      throw new Error('Ce travail n’appartient pas à votre maison actuelle.');
+      throw new Error(
+        t(
+          'Ce travail n’appartient pas à votre maison actuelle.',
+          'This work does not belong to your current home.',
+        ),
+      );
     await writeJson(
       STORAGE.works,
       works.filter((item) => item.id !== id),
@@ -194,7 +226,9 @@ export function setActionCompleted(
   return accessCarnet(async () => {
     const type = actionWorkType(actionId);
     if ((await AsyncStorage.getItem(STORAGE.home)) !== key)
-      throw new Error('La maison a changé. Rouvrez votre carnet.');
+      throw new Error(
+        t('La maison a changé. Rouvrez votre carnet.', 'The home changed. Reopen your home log.'),
+      );
     const works = await readJson<CarnetWork[]>(STORAGE.works, []);
     const matching = works.filter((work) => completedActions(key, [work]).includes(actionId));
     if (completed) {

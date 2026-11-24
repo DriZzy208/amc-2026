@@ -5,6 +5,7 @@ import { isAmbiguousAddress } from '@/shared/data';
 import { isLinkedCity, riskLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, LoadingState, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { area, leadText } from '../criteriaText';
 import { buildingType } from '../buildingType';
@@ -24,8 +25,6 @@ import { WaterLevel } from './WaterLevel';
 import { WindGust } from './WindGust';
 
 const UNKNOWN = '—';
-const NOT_FOUND_TITLE = 'Aucune donnée trouvée';
-const UNAVAILABLE_TITLE = 'Données non disponibles';
 // How far into the screen the climate card must come before its animation plays.
 const REVEAL_MARGIN = 120;
 
@@ -77,18 +76,22 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       {isPending ? (
         <LoadingState />
       ) : error ? (
-        <NotFoundNotice title={NOT_FOUND_TITLE} cause={error.message} onRetry={refetch} />
+        <NotFoundNotice
+          title={t('Aucune donnée trouvée', 'No data found')}
+          cause={error.message}
+          onRetry={refetch}
+        />
       ) : building && (building.matricule !== null || building.yearBuilt !== null) ? (
         <View style={{ gap: spacing.md }}>
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
             <StatTile
-              label="Construit en"
+              label={t('Construit en', 'Built in')}
               value={building.yearBuilt?.toString() ?? UNKNOWN}
               illustration="crane"
               tint="primary"
             />
             <StatTile
-              label="Étages"
+              label={t('Étages', 'Floors')}
               value={building.floors?.toString() ?? UNKNOWN}
               illustration="building"
               tint="primary"
@@ -96,13 +99,13 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
             <StatTile
-              label="Logements"
+              label={t('Logements', 'Units')}
               value={building.units?.toString() ?? UNKNOWN}
               illustration="house"
               tint="primary"
             />
             <StatTile
-              label="Type"
+              label={t('Type', 'Type')}
               value={buildingType(building.usage, building.units) ?? UNKNOWN}
               illustration="paper"
               tint="primary"
@@ -110,13 +113,13 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           </View>
           <View style={{ flexDirection: 'row', gap: spacing.md }}>
             <StatTile
-              label="Terrain (m²)"
+              label={t('Terrain (m²)', 'Lot (m²)')}
               value={area(surfaces?.land)}
               illustration="land"
               tint="primaryDark"
             />
             <StatTile
-              label="Bâtiment (m²)"
+              label={t('Bâtiment (m²)', 'Building (m²)')}
               value={area(surfaces?.building)}
               illustration="footprint"
               tint="primaryDark"
@@ -125,13 +128,26 @@ export function SummarySection({ address }: { address: AddressRecord }) {
         </View>
       ) : (
         <NotFoundNotice
-          title={ambiguous || linked ? UNAVAILABLE_TITLE : NOT_FOUND_TITLE}
+          title={
+            ambiguous || linked
+              ? t('Données non disponibles', 'Data not available')
+              : t('Aucune donnée trouvée', 'No data found')
+          }
           cause={
             ambiguous
-              ? 'Ce numéro et cette rue existent dans plusieurs arrondissements : le rôle foncier ne permet pas de relier ce bâtiment avec certitude.'
+              ? t(
+                  'Ce numéro et cette rue existent dans plusieurs arrondissements : le rôle foncier ne permet pas de relier ce bâtiment avec certitude.',
+                  'This number and street exist in several boroughs: the assessment roll cannot link this building with certainty.',
+                )
               : linked
-                ? 'Aucune unité du rôle foncier n’a pu être reliée avec certitude à cette adresse.'
-                : 'Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse.'
+                ? t(
+                    'Aucune unité du rôle foncier n’a pu être reliée avec certitude à cette adresse.',
+                    'No assessment roll unit could be linked to this address with certainty.',
+                  )
+                : t(
+                    'Le rôle foncier de la Ville n’a aucune unité d’évaluation à cette adresse.',
+                    'The City’s assessment roll has no unit at this address.',
+                  )
           }
         />
       )}
@@ -139,7 +155,7 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       <TintedCard color="primaryDark" hexagon={false} style={{ gap: spacing.md }}>
         <WaterLevel level={overall} color="surface" />
         <Text color={ink} style={{ opacity: 0.85 * dim }}>
-          Risque d’inondation
+          {t('Risque d’inondation', 'Flood risk')}
         </Text>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: spacing.sm }}>
           <Text variant="display" color={ink} style={{ flexShrink: 1, opacity: dim }}>
@@ -156,12 +172,22 @@ export function SummarySection({ address }: { address: AddressRecord }) {
           </Text>
         ))}
         <View style={{ opacity: dim }}>
-          <RiskRow icon="rain" label="Pluies abondantes" ink={ink} level={rainLevel(risk.rain)} />
-          <RiskRow icon="flood" label="Crue de rivière" ink={ink} level={risk.flood} />
+          <RiskRow
+            icon="rain"
+            label={t('Pluies abondantes', 'Heavy rain')}
+            ink={ink}
+            level={rainLevel(risk.rain)}
+          />
+          <RiskRow
+            icon="flood"
+            label={t('Crue de rivière', 'River flooding')}
+            ink={ink}
+            level={risk.flood}
+          />
           <RiskRow
             icon="basin"
-            label="Dans une cuvette"
-            value={risk.basin ? 'Oui' : 'Non'}
+            label={t('Dans une cuvette', 'In a basin')}
+            value={risk.basin ? t('Oui', 'Yes') : t('Non', 'No')}
             ink={ink}
           />
         </View>
@@ -176,13 +202,13 @@ export function SummarySection({ address }: { address: AddressRecord }) {
               <WindGust play={climateSeen} />
             </>
           }
-          title="Autres risques"
-          caption="Influencent le score global"
+          title={t('Autres risques', 'Other risks')}
+          caption={t('Influencent le score global', 'Count toward the overall score')}
           facts={[
-            { icon: 'heat', label: 'Vagues de chaleur', level: levels.heat },
-            { icon: 'storm', label: 'Tempêtes', level: levels.storm },
-            { icon: 'drought', label: 'Sécheresse', level: levels.drought },
-            { icon: 'pipe', label: 'Entrée d’eau', ...leadFact },
+            { icon: 'heat', label: t('Vagues de chaleur', 'Heat waves'), level: levels.heat },
+            { icon: 'storm', label: t('Tempêtes', 'Storms'), level: levels.storm },
+            { icon: 'drought', label: t('Sécheresse', 'Drought'), level: levels.drought },
+            { icon: 'pipe', label: t('Entrée d’eau', 'Water service line'), ...leadFact },
           ]}
         />
       </View>
@@ -190,8 +216,10 @@ export function SummarySection({ address }: { address: AddressRecord }) {
       <View style={{ flexDirection: 'row', gap: spacing.sm }}>
         <Icon name="info" size={16} color="textMuted" />
         <Text variant="caption" color="textMuted" style={{ flex: 1 }}>
-          Estimation basée sur les données ouvertes de la Ville : grille de vulnérabilité 2025, rôle
-          foncier et canopée 2019. Ce n’est pas une inspection.
+          {t(
+            'Estimation basée sur les données ouvertes de la Ville : grille de vulnérabilité 2025, rôle foncier et canopée 2019. Ce n’est pas une inspection.',
+            'Estimate based on the City’s open data: 2025 vulnerability grid, assessment roll and 2019 canopy. This is not an inspection.',
+          )}
         </Text>
       </View>
     </ScrollView>

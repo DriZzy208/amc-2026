@@ -3,6 +3,7 @@ import { ScrollView, View } from 'react-native';
 
 import type { AddressKey } from '@/shared/domain';
 import { EmptyState, LoadingState } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { useActionPlan } from '../hooks';
 import { ActionRow } from './ActionRow';
@@ -37,8 +38,11 @@ export function ActionPlanSection({
   if (plan.error) {
     return (
       <NotFoundNotice
-        title="Plan d’action indisponible"
-        cause={`Le plan dépend de l’année et des permis du bâtiment. ${plan.error.message}`}
+        title={t('Plan d’action indisponible', 'Action plan unavailable')}
+        cause={t(
+          `Le plan dépend de l’année et des permis du bâtiment. ${plan.error.message}`,
+          `The plan depends on the building’s year and permits. ${plan.error.message}`,
+        )}
         onRetry={plan.refetch}
       />
     );
@@ -55,8 +59,11 @@ export function ActionPlanSection({
       }}>
       {plan.data?.length === 0 ? (
         <EmptyState
-          title="Aucun travail recommandé"
-          message="Les données disponibles ne suggèrent aucun travail pour cette adresse."
+          title={t('Aucun travail recommandé', 'No work recommended')}
+          message={t(
+            'Les données disponibles ne suggèrent aucun travail pour cette adresse.',
+            'The available data suggests no work for this address.',
+          )}
           icon="shield"
         />
       ) : null}

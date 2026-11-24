@@ -1,6 +1,7 @@
 import type { AndroidSymbol, SFSymbol } from 'expo-symbols';
 
 import { brand } from '@/shared/brand';
+import { t } from '@/shared/i18n';
 
 // Bottom tabs, in order. Add an entry here when a feature gets its own tab.
 // `route` = file name in src/app/(tabs)/, `sf` = iOS SF Symbol, `md` = Android Material icon.
@@ -18,18 +19,27 @@ export type TabConfig = {
 
 export const TABS: TabConfig[] = [
   // tabs:start
-  { route: 'recherche', label: 'Rechercher', sf: 'magnifyingglass', md: 'search' },
+  {
+    route: 'recherche',
+    get label() {
+      return t('Rechercher', 'Search');
+    },
+    sf: 'magnifyingglass',
+    md: 'search',
+  },
   {
     route: 'carnet',
-    label: 'Mon carnet',
+    get label() {
+      return t('Mon carnet', 'My home');
+    },
     sf: { default: 'book.closed', selected: 'book.closed.fill' },
     md: 'menu_book',
   },
   {
     route: 'ville',
-    // Getter: read when the tabs draw, so it follows a brand switch.
+    // Getters: read when the tabs draw, so labels follow a brand or language switch.
     get label() {
-      return brand.copy.cityTabLabel;
+      return t(brand.copy.cityTabLabel);
     },
     sf: { default: 'map', selected: 'map.fill' },
     md: 'map',

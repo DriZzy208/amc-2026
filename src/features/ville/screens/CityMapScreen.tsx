@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTheme } from '@/shared/theme';
 import { ErrorState, LoadingState, Screen } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { CITY } from '../cityColors';
 import { HelpSheet } from '../components/HelpSheet';
@@ -118,7 +119,7 @@ export function CityMapScreen() {
           // Not just under the status bar: on iOS 27 devices that strip takes the touches.
           <MapRoundButton
             icon="help"
-            label="Comprendre cette carte"
+            label={t('Comprendre cette carte', 'Understand this map')}
             placement={{ top: insets.top + spacing.xxl + spacing.xs, right: spacing.xl }}
             onPress={() => {
               setHelpKey((key) => key + 1);
@@ -126,12 +127,7 @@ export function CityMapScreen() {
             }}
           />
         }
-        bar={
-          <SelectedSectorPill
-            selected={selected}
-            onClose={() => animateTo(null)}
-          />
-        }>
+        bar={<SelectedSectorPill selected={selected} onClose={() => animateTo(null)} />}>
         {(firstBlockInset) =>
           selected ? (
             <SectorFocus

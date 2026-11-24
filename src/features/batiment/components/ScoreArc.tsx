@@ -5,6 +5,7 @@ import Svg, { Path } from 'react-native-svg';
 import { riskColor } from '@/shared/domain';
 import { useTheme, type ColorName } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { scoreLevel } from '../buildingScore';
 import { TABULAR } from '../tabular';
@@ -104,7 +105,9 @@ export function ScoreArc({
     <View
       accessible
       accessibilityLabel={
-        low === high ? `Score ${low} sur 100` : `Score de ${low} à ${high} sur 100`
+        low === high
+          ? t(`Score ${low} sur 100`, `Score ${low} out of 100`)
+          : t(`Score de ${low} à ${high} sur 100`, `Score ${low} to ${high} out of 100`)
       }
       style={{ alignSelf: 'center', width: WIDTH, height: HEIGHT + drop }}>
       <Svg width={WIDTH} height={HEIGHT}>

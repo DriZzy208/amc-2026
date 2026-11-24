@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { riskLabel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { riskTone } from '../cityColors';
 import type { ShownSector } from '../criteria';
@@ -29,7 +30,10 @@ export function SectorRow({ sector, selected, onPress, topExtension = 0 }: Props
     <Pressable
       accessibilityRole="button"
       accessibilityState={{ selected }}
-      accessibilityLabel={`${sector.name}, risque ${risk}, ${sector.callsPer1000} appels pour inondation par 1 000 adresses, ${count} foyers à risque`}
+      accessibilityLabel={t(
+        `${sector.name}, risque ${risk}, ${sector.callsPer1000} appels pour inondation par 1 000 adresses, ${count} foyers à risque`,
+        `${sector.name}, ${risk} risk, ${sector.callsPer1000} flood calls per 1,000 addresses, ${count} homes at risk`,
+      )}
       onPress={onPress}
       style={({ pressed }) => ({
         height: SECTOR_ROW_HEIGHT + topExtension,
@@ -45,7 +49,7 @@ export function SectorRow({ sector, selected, onPress, topExtension = 0 }: Props
           {sector.name}
         </Text>
         <Text variant="caption" numberOfLines={1} style={[FIGURE, { color: tone.ink }]}>
-          Risque {risk.toLowerCase()}
+          {t(`Risque ${risk.toLowerCase()}`, `${risk} risk`)}
         </Text>
       </View>
       <View style={{ alignItems: 'flex-end' }}>
@@ -53,7 +57,7 @@ export function SectorRow({ sector, selected, onPress, topExtension = 0 }: Props
           {count}
         </Text>
         <Text variant="caption" style={{ color: tone.ink }}>
-          à risque
+          {t('à risque', 'at risk')}
         </Text>
       </View>
     </Pressable>

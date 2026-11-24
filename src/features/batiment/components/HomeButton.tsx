@@ -7,6 +7,7 @@ import { confirmHomeReplacement } from '@/features/carnet/homeSelection';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { ErrorState, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 /**
  * Room the lists leave at their end so their last item can scroll above the floating button,
@@ -60,7 +61,7 @@ export function HomeButton({ addressKey }: { addressKey: AddressKey }) {
             variant="subtitle"
             color={dark ? 'text' : 'onPrimary'}
             style={{ opacity: dark ? 0.9 : 1 }}>
-            C’est ma maison
+            {t('C’est ma maison', 'This is my home')}
           </Text>
         )}
       </Pressable>

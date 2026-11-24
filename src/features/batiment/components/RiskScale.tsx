@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { riskColor, type RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
+import { t } from '@/shared/i18n';
 
 const LEVELS: RiskLevel[] = [1, 2, 3, 4, 5];
 
@@ -12,7 +13,7 @@ export function RiskScale({ level }: { level: RiskLevel }) {
   return (
     <View
       accessible
-      accessibilityLabel={`Niveau ${level} sur 5`}
+      accessibilityLabel={t(`Niveau ${level} sur 5`, `Level ${level} of 5`)}
       style={{ flexDirection: 'row', gap: spacing.xs }}>
       {LEVELS.map((step) => (
         <View

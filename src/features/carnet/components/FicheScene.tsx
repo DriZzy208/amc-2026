@@ -5,6 +5,7 @@ import Svg, { Defs, G, LinearGradient, Polygon, Stop } from 'react-native-svg';
 
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 // Same look as the key figures of the Résumé: a colored card with a shaded white isometric drawing.
 const CARD_HEIGHT = 108;
@@ -75,11 +76,11 @@ const onLeft = (y: number, x0: number, x1: number, z0: number, z1: number): Shap
   ],
 });
 
-/** Kind of building drawn, from the short type of the Résumé (Maison, Duplex, Triplex…). */
+/** Kind of building drawn, from the short type of the summary (Maison/House, Duplex, Triplex…). */
 export type BuildingKind = 'house' | 'duplex' | 'triplex' | 'building';
 
 export function buildingKind(type: string | null | undefined): BuildingKind {
-  if (type === 'Maison') return 'house';
+  if (type === t('Maison', 'House')) return 'house';
   if (type === 'Duplex') return 'duplex';
   if (type === 'Triplex') return 'triplex';
   return 'building';
@@ -280,7 +281,7 @@ export function FicheScene({
   title,
   kind,
   onEnter,
-  cta = 'Voir ma fiche',
+  cta = t('Voir ma fiche', 'View my report'),
 }: {
   title: string;
   kind: BuildingKind;

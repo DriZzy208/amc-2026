@@ -4,6 +4,7 @@ import { Pressable, TextInput, View, type TextInputProps } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { Icon } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 // Native Liquid Glass on iOS 26+; elsewhere the same capsule on the pale brand green.
 const GLASS = isLiquidGlassAvailable();
@@ -81,7 +82,7 @@ export function SearchField({
       {value || focused ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Fermer la recherche"
+          accessibilityLabel={t('Fermer la recherche', 'Close search')}
           hitSlop={spacing.sm}
           onPress={close}>
           <Icon name="close" size={24} color="textMuted" />
@@ -89,7 +90,7 @@ export function SearchField({
       ) : onMapPress ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Choisir sur la carte"
+          accessibilityLabel={t('Choisir sur la carte', 'Pick on the map')}
           hitSlop={spacing.sm}
           onPress={onMapPress}>
           <Icon name="map" size={24} color="primaryDark" />

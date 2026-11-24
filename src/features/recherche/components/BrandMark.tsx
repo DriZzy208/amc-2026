@@ -7,6 +7,7 @@ import { BRAND_SCREEN } from '@/features/marque';
 import { useBrand, wordmarkFor } from '@/shared/brand';
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 const LOGO = require('@/assets/images/logo-mark.png');
 const LOGO_SIZE = 96;
@@ -26,7 +27,7 @@ export function BrandMark() {
           style={{ width: LOGO_SIZE, height: LOGO_SIZE }}
           contentFit="contain"
           tintColor={colors.primary}
-          accessibilityLabel={`Logo ${brand.appName}`}
+          accessibilityLabel={t(`Logo ${brand.appName}`, `${brand.appName} logo`)}
         />
       </Pressable>
       {wordmark ? (

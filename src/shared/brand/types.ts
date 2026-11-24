@@ -1,4 +1,5 @@
 import type { SubsidyId } from '@/shared/domain/types';
+import type { Localized } from '@/shared/i18n';
 import type { IconName } from '@/shared/ui/icons/names';
 
 // A brand is the organization that offers the app (the City of Montréal by default).
@@ -36,15 +37,16 @@ export type Brand = {
   id: string;
   appName: string;
   cityName: string;
-  tagline: string;
+  tagline: Localized;
   colors: { light: BrandColors; dark: BrandColors };
   font: BrandFont;
   icons: BrandIcons;
+  // Texts in both languages; read them with t() from shared/i18n.
   copy: {
-    welcomeTitle: string;
-    welcomeBody: string;
-    cityTabLabel: string;
-    cityIntro: string;
+    welcomeTitle: Localized;
+    welcomeBody: Localized;
+    cityTabLabel: Localized;
+    cityIntro: Localized;
   };
   // Programs offered on top of the Québec-wide ones (shared/data/subsidies.ts).
   programs: SubsidyId[];

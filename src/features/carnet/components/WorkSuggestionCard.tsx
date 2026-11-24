@@ -12,6 +12,7 @@ import Animated, {
 import type { Action, AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, Icon, Text, WorkActionIcon } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 export function WorkSuggestionCard({
   action,
@@ -70,7 +71,7 @@ export function WorkSuggestionCard({
             {action.title}
           </Text>
           <Text variant="caption" color="primary" style={{ textDecorationLine: 'underline' }}>
-            En savoir plus
+            {t('En savoir plus', 'Learn more')}
           </Text>
         </View>
         <Pressable
@@ -78,8 +79,11 @@ export function WorkSuggestionCard({
           accessibilityLabel={action.title}
           accessibilityHint={
             completed
-              ? 'Retire les travaux associés à ce geste'
-              : 'Ajoute le travail correspondant à la date du jour'
+              ? t('Retire les travaux associés à ce geste', 'Removes the work linked to this step')
+              : t(
+                  'Ajoute le travail correspondant à la date du jour',
+                  'Adds the matching work, dated today',
+                )
           }
           accessibilityState={{ checked: completed, disabled }}
           disabled={disabled}

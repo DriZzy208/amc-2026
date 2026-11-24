@@ -7,3 +7,4 @@ export * from './StateViews';
 export * from './Text';
 export * from './WorkActionIcon';
 export type { IconName } from './icons/names';
+export * from './LanguageToggle';

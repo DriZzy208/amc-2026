@@ -4,6 +4,7 @@ import { scoreLevel } from '@/features/batiment';
 import { riskLabel, type RiskLevel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { intlLocale, t } from '@/shared/i18n';
 
 import { CITY, riskTone } from '../cityColors';
 import type { ShownSector } from '../criteria';
@@ -100,11 +101,12 @@ export function SectorFocus({ sector, rank, total, topExtension }: Props) {
         <View style={{ flex: 1 }}>
           <Text variant="subtitle" style={{ color: tone.ink }}>
             {sector.score !== undefined
-              ? `Score global ${sector.score} · ${riskLabel(sector.level)}`
-              : `Score global · ${riskLabel(sector.level)}`}
+              ? `${t('Score global', 'Overall score')} ${sector.score} · ${riskLabel(sector.level)}`
+              : `${t('Score global', 'Overall score')} · ${riskLabel(sector.level)}`}
           </Text>
           <Text variant="caption" numberOfLines={1} style={{ color: tone.ink }}>
-            {BOROUGH_NAMES[sector.borough]} · priorité {rank} sur {total}
+            {BOROUGH_NAMES[sector.borough]} ·{' '}
+            {t(`priorité ${rank} sur ${total}`, `priority ${rank} of ${total}`)}
           </Text>
         </View>
         <View style={{ alignItems: 'flex-end' }}>
@@ -112,53 +114,67 @@ export function SectorFocus({ sector, rank, total, topExtension }: Props) {
             {formatCount(sector.targets)}
           </Text>
           <Text variant="caption" style={{ color: tone.ink }}>
-            foyers à risque
+            {t('foyers à risque', 'homes at risk')}
           </Text>
         </View>
       </View>
 
-      <SectionTitle>Pourquoi ce rang</SectionTitle>
+      <SectionTitle>{t('Pourquoi ce rang', 'Why this rank')}</SectionTitle>
       <Metric
-        label="Ratio appels pour inondation / adresse"
+        label={t('Ratio appels pour inondation / adresse', 'Flood calls per address')}
         value={
           sector.addresses > 0
-            ? `${((sector.pastFloodCalls / sector.addresses) * 100).toLocaleString('fr-CA', {
+            ? `${((sector.pastFloodCalls / sector.addresses) * 100).toLocaleString(intlLocale(), {
                 maximumFractionDigits: 1,
-              })} %`
+              })}${t(' %', '%')}`
             : '—'
         }
       />
-      <Metric label="Appels pompiers pour inondation" value={formatCount(sector.pastFloodCalls)} />
-      <Metric label="Adresses dans le quartier" value={formatCount(sector.addresses)} />
+      <Metric
+        label={t('Appels pompiers pour inondation', 'Fire department flood calls')}
+        value={formatCount(sector.pastFloodCalls)}
+      />
+      <Metric
+        label={t('Adresses dans le quartier', 'Addresses in the neighbourhood')}
+        value={formatCount(sector.addresses)}
+      />
 
-      <SectionTitle>Foyers qui ont besoin de…</SectionTitle>
+      <SectionTitle>{t('Foyers qui ont besoin de…', 'Homes that need…')}</SectionTitle>
       {/* Each measure, then the total: an address needing several measures counts once. */}
       {MEASURES.filter((m) => m.id !== 'all').map((m) => (
-        <Metric key={m.id} label={m.label} value={formatCount(sector.targetsByMeasure[m.id])} />
+        <Metric key={m.id} label={t(m.label)} value={formatCount(sector.targetsByMeasure[m.id])} />
       ))}
-      <Metric label="Total" value={formatCount(sector.targetsByMeasure.all)} />
+      <Metric label={t('Total', 'Total')} value={formatCount(sector.targetsByMeasure.all)} />
 
-      <SectionTitle>Le risque typique d’une adresse ici</SectionTitle>
+      <SectionTitle>
+        {t('Le risque typique d’une adresse ici', 'Typical risk of an address here')}
+      </SectionTitle>
       <LevelMetric
-        label="Score global"
+        label={t('Score global', 'Overall score')}
         value={sector.score === undefined ? undefined : scoreLevel(sector.score)}
       />
-      <LevelMetric label="Inondation" value={sector.levels.flood} />
-      <LevelMetric label="Chaleur" value={sector.levels.heat} />
-      <LevelMetric label="Tempêtes" value={sector.levels.storm} />
-      <LevelMetric label="Sécheresse" value={sector.levels.drought} />
+      <LevelMetric label={t('Inondation', 'Flooding')} value={sector.levels.flood} />
+      <LevelMetric label={t('Chaleur', 'Heat')} value={sector.levels.heat} />
+      <LevelMetric label={t('Tempêtes', 'Storms')} value={sector.levels.storm} />
+      <LevelMetric label={t('Sécheresse', 'Drought')} value={sector.levels.drought} />
 
-      <SectionTitle>Protections enregistrées</SectionTitle>
+      <SectionTitle>{t('Protections enregistrées', 'Recorded protections')}</SectionTitle>
       <Metric
-        label="Clapets déclarés par permis"
-        value={hasPermitData(sector) ? formatCount(sector.buildingsProtected) : 'Non disponible'}
+        label={t('Clapets déclarés par permis', 'Valves declared by permit')}
+        value={
+          hasPermitData(sector)
+            ? formatCount(sector.buildingsProtected)
+            : t('Non disponible', 'Not available')
+        }
       />
       {/* Permits only show what was declared: the real protection can be higher. */}
       <Text
         variant="caption"
         style={{ color: CITY.textMuted, paddingHorizontal: spacing.lg, paddingTop: spacing.sm }}>
-        Seuls les travaux déclarés à la Ville apparaissent ici. D’autres bâtiments peuvent être
-        protégés sans que ce soit enregistré publiquement.
+        {t(
+          'Seuls les travaux déclarés à la Ville apparaissent ici. D’autres bâtiments peuvent être protégés sans que ce soit enregistré publiquement.',
+          'Only work declared to the City shows here. Other buildings may be protected without a public record.',
+        )}
       </Text>
     </View>
   );

@@ -1,6 +1,7 @@
 import { View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
+import { t } from '@/shared/i18n';
 
 const DASHES_WHEN_EMPTY = 28;
 const DASH_GAP = 2;
@@ -21,7 +22,10 @@ export function ProtectionMeter({ share, height = 2 }: Props) {
   return (
     <View
       accessibilityRole="progressbar"
-      accessibilityLabel="Part des bâtiments à risque protégés"
+      accessibilityLabel={t(
+        'Part des bâtiments à risque protégés',
+        'Share of at-risk buildings protected',
+      )}
       accessibilityValue={{ min: 0, max: 100, now: percent }}
       style={{ flexDirection: 'row', gap: DASH_GAP, height }}>
       {percent > 0 ? (

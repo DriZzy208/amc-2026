@@ -4,6 +4,7 @@ import { Pressable, View } from 'react-native';
 import type { Subsidy } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 /** One subsidy program, as a sub-point of the aid list: a bullet, the name and the official link. */
 export function SubsidySheet({ subsidy, enabled }: { subsidy: Subsidy; enabled: boolean }) {
@@ -43,7 +44,7 @@ export function SubsidySheet({ subsidy, enabled }: { subsidy: Subsidy; enabled: 
             weight="semibold"
             color="primary"
             style={{ flexShrink: 1, textDecorationLine: 'underline' }}>
-            Voir le programme officiel
+            {t('Voir le programme officiel', 'See the official program')}
           </Text>
         </Pressable>
       </View>

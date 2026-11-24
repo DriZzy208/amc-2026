@@ -8,6 +8,7 @@ import { useBrand } from '@/shared/brand';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Button, Card, Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { useAddressAt } from '../hooks';
 import { BOROUGH_NAMES } from '../types';
@@ -103,12 +104,21 @@ export function MapPickerScreen({ previous }: { previous?: AddressKey }) {
             </>
           ) : (
             <Text color="textMuted">
-              {looking ? 'Recherche…' : 'Aucune adresse ici. Déplace la carte sur un bâtiment.'}
+              {looking
+                ? t('Recherche…', 'Searching…')
+                : t(
+                    'Aucune adresse ici. Déplace la carte sur un bâtiment.',
+                    'No address here. Move the map over a building.',
+                  )}
             </Text>
           )}
         </View>
         <Button
-          title={previous ? 'Choisir cette maison' : 'Voir ce bâtiment'}
+          title={
+            previous
+              ? t('Choisir cette maison', 'Choose this home')
+              : t('Voir ce bâtiment', 'View this building')
+          }
           fullWidth
           disabled={!found || moving}
           onPress={choose}

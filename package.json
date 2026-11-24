@@ -1,6 +1,8 @@
 {
   "name": "amc-2026",
   "version": "1.0.0",
+  "description": "InfoImmo: flood risk, permit history and an action plan for any address on the island of Montréal. Built in 24 h at the Applets Mobile Challenge 2026.",
+  "license": "MIT",
   "main": "expo-router/entry",
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
@@ -21,6 +23,7 @@
     "expo-image": "~58.0.18",
     "expo-image-picker": "~58.0.10",
     "expo-linking": "~58.0.17",
+    "expo-localization": "~58.0.5",
     "expo-location": "~58.0.22",
     "expo-router": "~58.0.32",
     "expo-splash-screen": "~58.0.14",
@@ -59,7 +62,8 @@
     "test:data": "node scripts/data/validate_data.cjs",
     "lint": "eslint .",
     "format": "prettier --write \"src/**/*.{ts,tsx}\"",
-    "check": "npm run typecheck && npm run lint"
+    "check": "npm run typecheck && npm run lint",
+    "test": "npm run test:carnet && npm run test:data"
   },
   "private": true
 }

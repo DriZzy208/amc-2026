@@ -34,7 +34,8 @@ export function CostPill({
       <View style={[StyleSheet.absoluteFill, { backgroundColor: colors.primary, opacity: 0.08 }]} />
       <Icon name="money" color="primary" size={spacing.lg} />
       <Text variant="caption" weight="semibold" style={[TABULAR, { flexShrink: 1 }]}>
-        {amount.replace(/\s*\$/g, '')}
+        {/* The icon stands for the $: drop it, French ("800 à 1 500 $") or English ("$800 to $1,500"). */}
+        {amount.replace(/ \$(?= |$)/g, '').replace(/\$/g, '')}
       </Text>
     </View>
   );

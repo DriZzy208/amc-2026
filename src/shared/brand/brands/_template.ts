@@ -10,7 +10,7 @@ export const template: Brand = {
   id: 'TODO', // same as the file name and the registry key, e.g. 'laval'
   appName: 'InfoImmo', // TODO: name under the icon on the phone
   cityName: 'TODO', // e.g. 'Laval'
-  tagline: 'TODO', // one short sentence
+  tagline: { fr: 'TODO', en: 'TODO' }, // one short sentence
   colors: {
     // TODO: brand colors only. Neutrals and the risk scale are fixed for every brand.
     light: {
@@ -36,10 +36,10 @@ export const template: Brand = {
   // TODO: 'phosphor', 'ionicons', 'material', 'feather', or 'city' (the City of Montréal's icons)
   icons: { set: 'phosphor' },
   copy: {
-    welcomeTitle: 'TODO', // 2 sentences max
-    welcomeBody: 'TODO', // 2 sentences max
-    cityTabLabel: 'Ville', // TODO: label of the City tab
-    cityIntro: 'TODO', // 2 sentences max
+    welcomeTitle: { fr: 'TODO', en: 'TODO' }, // 2 sentences max
+    welcomeBody: { fr: 'TODO', en: 'TODO' }, // 2 sentences max
+    cityTabLabel: { fr: 'Ville', en: 'City' }, // TODO: label of the City tab
+    cityIntro: { fr: 'TODO', en: 'TODO' }, // 2 sentences max
   },
   programs: [], // TODO: local programs, on top of the Québec-wide ones
   map: { latitude: 0, longitude: 0, latitudeDelta: 0.25, longitudeDelta: 0.25 }, // TODO: city center

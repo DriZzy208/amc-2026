@@ -2,6 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import * as Location from 'expo-location';
 
 import type { AddressKey, AddressRecord } from '@/shared/domain';
+import { t } from '@/shared/i18n';
 
 import {
   addressAt,
@@ -71,7 +72,13 @@ export function useNearestAddress() {
   return useMutation({
     mutationFn: async () => {
       const { granted } = await Location.requestForegroundPermissionsAsync();
-      if (!granted) throw new Error('Autorisez la localisation pour trouver votre maison.');
+      if (!granted)
+        throw new Error(
+          t(
+            'Autorisez la localisation pour trouver votre maison.',
+            'Allow location access to find your home.',
+          ),
+        );
       const { coords } = await Location.getCurrentPositionAsync();
       return nearestAddress(coords.latitude, coords.longitude);
     },

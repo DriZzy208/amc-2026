@@ -3,6 +3,7 @@ import { Pressable, View } from 'react-native';
 import { civicLabel, type AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { BOROUGH_NAMES } from '../types';
 
@@ -52,7 +53,10 @@ export function AddressRow({
       {onRemove ? (
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel={`Retirer ${civicLabel(address)} ${address.street} de l’historique`}
+          accessibilityLabel={t(
+            `Retirer ${civicLabel(address)} ${address.street} de l’historique`,
+            `Remove ${civicLabel(address)} ${address.street} from history`,
+          )}
           onPress={onRemove}
           hitSlop={spacing.sm}
           style={({ pressed }) => ({ opacity: pressed ? 0.5 : 1 })}>

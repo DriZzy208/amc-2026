@@ -1,16 +1,17 @@
+import { t, type Localized } from '@/shared/i18n';
 import type { ColorName } from '@/shared/theme';
 
 import type { RiskLevel } from './types';
 
 // One wording and one color scale for risk levels, used by the building sheet and the City map.
 // Always show the number, the word and the color together.
-const LABELS: Record<RiskLevel, string> = {
-  0: 'Aucun',
-  1: 'Faible',
-  2: 'Modéré',
-  3: 'Moyen',
-  4: 'Élevé',
-  5: 'Très élevé',
+const LABELS: Record<RiskLevel, Localized> = {
+  0: { fr: 'Aucun', en: 'None' },
+  1: { fr: 'Faible', en: 'Low' },
+  2: { fr: 'Modéré', en: 'Moderate' },
+  3: { fr: 'Moyen', en: 'Medium' },
+  4: { fr: 'Élevé', en: 'High' },
+  5: { fr: 'Très élevé', en: 'Very high' },
 };
 
 // Text drawn on top of a risk color: white on the deep tones, dark ink on the light ones.
@@ -24,7 +25,7 @@ const ON_COLORS: Record<RiskLevel, ColorName> = {
 };
 
 export function riskLabel(level: RiskLevel): string {
-  return LABELS[level];
+  return t(LABELS[level]);
 }
 
 /** Fixed risk color (risk0 to risk5), the same for every brand. */

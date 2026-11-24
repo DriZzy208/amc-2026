@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { Button, Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 /** "Nothing found" with its cause, and a retry button when the cause is a failed request. */
 export function NotFoundNotice({
@@ -28,7 +29,7 @@ export function NotFoundNotice({
       <Text color="textMuted">{cause}</Text>
       {onRetry ? (
         <Button
-          title="Réessayer"
+          title={t('Réessayer', 'Try again')}
           variant="ghost"
           style={{ paddingHorizontal: 0 }}
           onPress={onRetry}

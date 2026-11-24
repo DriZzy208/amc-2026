@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { useBrand } from '@/shared/brand';
 import { useTheme } from '@/shared/theme';
 import { Icon, Text, type IconName } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 /** Three short steps under the search field explaining how to use the app. */
 export function HowToSteps() {
@@ -10,9 +11,24 @@ export function HowToSteps() {
   const brand = useBrand();
 
   const steps: { icon: IconName; text: string }[] = [
-    { icon: 'search', text: `Cherche une adresse à ${brand.cityName}.` },
-    { icon: 'document', text: 'Obtiens le rapport complet du bâtiment.' },
-    { icon: 'checkbox-checked', text: 'Ajoute ton bâtiment au carnet pour suivre tes travaux.' },
+    {
+      icon: 'search',
+      text: t(
+        `Cherche une adresse à ${brand.cityName}.`,
+        `Search for an address in ${brand.cityName}.`,
+      ),
+    },
+    {
+      icon: 'document',
+      text: t('Obtiens le rapport complet du bâtiment.', 'Get the building’s full report.'),
+    },
+    {
+      icon: 'checkbox-checked',
+      text: t(
+        'Ajoute ton bâtiment au carnet pour suivre tes travaux.',
+        'Add your building to your home log to track your work.',
+      ),
+    },
   ];
 
   return (

@@ -2,6 +2,9 @@ import type { ActionId, AddressKey, WorkType } from '@/shared/domain';
 
 import type { CarnetWork } from './types';
 
+// Relative path with extension: Node runs this file in api.test.mjs, without the @/ alias.
+import { t } from '../../shared/i18n/t.ts';
+
 const ACTION_TYPES: Record<ActionId, WorkType> = {
   'backflow-valve': 'backflow',
   barrier: 'barrier',
@@ -11,7 +14,7 @@ const ACTION_TYPES: Record<ActionId, WorkType> = {
 };
 
 export function actionWorkType(actionId: ActionId): WorkType {
-  if (!Object.hasOwn(ACTION_TYPES, actionId)) throw new Error('Geste inconnu.');
+  if (!Object.hasOwn(ACTION_TYPES, actionId)) throw new Error(t('Geste inconnu.', 'Unknown step.'));
   return ACTION_TYPES[actionId];
 }
 

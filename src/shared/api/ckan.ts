@@ -1,4 +1,5 @@
 import { ApiError } from './client';
+import { t } from '@/shared/i18n';
 
 // Client for the SQL API of donnees.montreal.ca (CKAN datastore).
 // Only POST works: a GET answers "Valeur manquante".
@@ -27,7 +28,10 @@ export async function ckanSql<T>(sql: string, signal?: AbortSignal): Promise<T[]
   }
   const body = (await res.json()) as CkanResponse<T>;
   if (!body.success) {
-    throw new ApiError(body.error?.message ?? 'Erreur de l’API de la Ville', res.status);
+    throw new ApiError(
+      body.error?.message ?? t('Erreur de l’API de la Ville', 'City API error'),
+      res.status,
+    );
   }
   return body.result.records;
 }

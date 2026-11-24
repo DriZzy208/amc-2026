@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import type { Brand } from '@/shared/brand';
 import { useTheme } from '@/shared/theme';
 import { Card, Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { fontLabel, iconSetLabel } from '../labels';
 
@@ -49,7 +50,7 @@ export function BrandOption({ option, selected, onSelect }: Props) {
       <View style={{ flex: 1, gap: spacing.xs }}>
         <Text variant="subtitle">{option.cityName}</Text>
         <Text variant="caption" color="textMuted">
-          {`${fontLabel(option)} · icônes ${iconSetLabel(option)}`}
+          {`${fontLabel(option)} · ${t('icônes', 'icons')} ${iconSetLabel(option)}`}
         </Text>
       </View>
       {selected ? <Icon name="verified" color="primary" active /> : null}

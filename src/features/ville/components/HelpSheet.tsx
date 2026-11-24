@@ -3,25 +3,38 @@ import { Modal, ScrollView, View } from 'react-native';
 import { useBrand } from '@/shared/brand';
 import { useTheme } from '@/shared/theme';
 import { Button, Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { CITY } from '../cityColors';
 
 // How to use the screen, in the order the user does it.
 // Each detail is kept to one line.
-const STEPS: { title: string; detail: string }[] = [
-  { title: 'Parcourez les quartiers', detail: 'Les plus prioritaires en premier.' },
-  { title: 'Touchez un quartier', detail: 'Voyez son risque et ses adresses.' },
+const steps = (): { title: string; detail: string }[] => [
+  {
+    title: t('Parcourez les quartiers', 'Browse the neighbourhoods'),
+    detail: t('Les plus prioritaires en premier.', 'Highest priority first.'),
+  },
+  {
+    title: t('Touchez un quartier', 'Tap a neighbourhood'),
+    detail: t('Voyez son risque et ses adresses.', 'See its risk and its addresses.'),
+  },
 ];
 
 // How to read the figures.
-const TERMS: { title: string; body: string }[] = [
+const terms = (): { title: string; body: string }[] => [
   {
-    title: 'La couleur',
-    body: 'Le score global typique des adresses du quartier, du vert (faible) au rouge (très élevé).',
+    title: t('La couleur', 'The color'),
+    body: t(
+      'Le score global typique des adresses du quartier, du vert (faible) au rouge (très élevé).',
+      'The typical overall score of the neighbourhood’s addresses, from green (low) to red (very high).',
+    ),
   },
   {
-    title: 'Les foyers à risque',
-    body: 'Les adresses où au moins une mesure contre l’inondation est recommandée, sans compter les clapets déjà installés.',
+    title: t('Les foyers à risque', 'Homes at risk'),
+    body: t(
+      'Les adresses où au moins une mesure contre l’inondation est recommandée, sans compter les clapets déjà installés.',
+      'Addresses where at least one flood measure is recommended, not counting valves already installed.',
+    ),
   },
 ];
 
@@ -47,19 +60,21 @@ export function HelpSheet({ visible, onClose }: Props) {
         contentContainerStyle={{ gap: spacing.xl, padding: spacing.xl }}>
         <View style={{ gap: spacing.sm }}>
           <Text variant="title" accessibilityRole="header" style={{ color: CITY.text }}>
-            Où agir en priorité
+            {t('Où agir en priorité', 'Where to act first')}
           </Text>
           <Text style={{ color: CITY.textMuted }}>
-            Une vue d’ensemble de {cityName}, quartier par quartier, pour repérer où une campagne
-            contre les risques climatiques aurait le plus d’effet.
+            {t(
+              `Une vue d’ensemble de ${cityName}, quartier par quartier, pour repérer où une campagne contre les risques climatiques aurait le plus d’effet.`,
+              `An overview of ${cityName}, neighbourhood by neighbourhood, to spot where a climate risk campaign would have the most impact.`,
+            )}
           </Text>
         </View>
 
         <View style={{ gap: spacing.md }}>
           <Text variant="subtitle" accessibilityRole="header" style={{ color: CITY.text }}>
-            Comment ça marche
+            {t('Comment ça marche', 'How it works')}
           </Text>
-          {STEPS.map((step, index) => (
+          {steps().map((step, index) => (
             <View
               key={step.title}
               // Same indent as when each step had its round icon.
@@ -76,9 +91,9 @@ export function HelpSheet({ visible, onClose }: Props) {
 
         <View style={{ gap: spacing.md }}>
           <Text variant="subtitle" accessibilityRole="header" style={{ color: CITY.text }}>
-            Comment lire les chiffres
+            {t('Comment lire les chiffres', 'How to read the numbers')}
           </Text>
-          {TERMS.map((term) => (
+          {terms().map((term) => (
             <View key={term.title} style={{ gap: spacing.xs }}>
               <Text bold style={{ color: CITY.text }}>
                 {term.title}
@@ -91,12 +106,15 @@ export function HelpSheet({ visible, onClose }: Props) {
         <View style={{ flexDirection: 'row', gap: spacing.sm }}>
           <Icon name="info" size={16} color="textMuted" scheme="dark" />
           <Text variant="caption" style={{ flex: 1, color: CITY.textMuted }}>
-            Estimation basée sur les données ouvertes de la Ville. Ce n’est pas une inspection.
+            {t(
+              'Estimation basée sur les données ouvertes de la Ville. Ce n’est pas une inspection.',
+              'Estimate based on the City’s open data. This is not an inspection.',
+            )}
           </Text>
         </View>
 
         <Button
-          title="Compris"
+          title={t('Compris', 'Got it')}
           onPress={onClose}
           style={{ alignSelf: 'center', width: '70%', borderRadius: radius.sm }}
         />

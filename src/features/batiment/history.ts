@@ -2,8 +2,9 @@
 import { verifyWork } from '@/features/carnet/verification';
 import { workLabel } from '@/features/carnet/workOptions';
 import type { Permit, Work } from '@/shared/domain';
+import { t } from '@/shared/i18n';
 
-import { PERMIT_CATEGORY_LABELS } from './permitCategory';
+import { permitCategoryLabel } from './permitCategory';
 import type { HistoryEntry } from './types';
 
 /** Merges City permits and the owner's declared works into one timeline, newest first. */
@@ -11,7 +12,9 @@ export function buildHistory(permits: Permit[], works: Work[]): HistoryEntry[] {
   const fromPermits = permits.map<HistoryEntry>((p) => ({
     id: `permit-${p.id}`,
     date: p.date,
-    title: p.category === 'other' ? p.type || 'Permis' : PERMIT_CATEGORY_LABELS[p.category],
+    // Uncategorized permits keep the City's own wording (French).
+    title:
+      p.category === 'other' ? p.type || t('Permis', 'Permit') : permitCategoryLabel(p.category),
     detail: p.description || undefined,
     source: 'permit',
   }));

@@ -7,7 +7,8 @@ import { confirmHomeReplacement, useSetHome } from '@/features/carnet';
 import { loadAddress } from '@/shared/data';
 import type { AddressKey, AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
-import { EmptyState, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
+import { EmptyState, ErrorState, LanguageToggle, LoadingState, Screen, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { AddressRow } from '../components/AddressRow';
 import { BrandMark } from '../components/BrandMark';
@@ -38,11 +39,11 @@ function ListState({
   if (history) {
     return (
       <Text color="textMuted" style={{ textAlign: 'center' }}>
-        Aucune recherche récente
+        {t('Aucune recherche récente', 'No recent searches')}
       </Text>
     );
   }
-  return <EmptyState title="Aucune adresse trouvée" icon="search" />;
+  return <EmptyState title={t('Aucune adresse trouvée', 'No address found')} icon="search" />;
 }
 
 export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
@@ -101,7 +102,16 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
 
   return (
     <Screen padded={false}>
-      {previous ? <Stack.Screen options={{ title: 'Choisir une nouvelle adresse' }} /> : null}
+      {idle ? (
+        <View style={{ position: 'absolute', top: spacing.md, right: spacing.lg, zIndex: 1 }}>
+          <LanguageToggle />
+        </View>
+      ) : null}
+      {previous ? (
+        <Stack.Screen
+          options={{ title: t('Choisir une nouvelle adresse', 'Choose a new address') }}
+        />
+      ) : null}
       <FlatList
         data={showList ? list.data : []}
         keyExtractor={(address) => address.key}
@@ -118,12 +128,14 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
             {idle ? (
               <BrandMark />
             ) : (
-              <Text variant="title">{previous ? 'Nouvelle maison' : 'Rechercher'}</Text>
+              <Text variant="title">
+                {previous ? t('Nouvelle maison', 'New home') : t('Rechercher', 'Search')}
+              </Text>
             )}
             <SearchField
               value={text}
               onChangeText={setText}
-              placeholder="Ex. 3767 rue de Mentana"
+              placeholder={t('Ex. 3767 rue de Mentana', 'E.g. 3767 rue de Mentana')}
               autoCorrect={false}
               returnKeyType="search"
               onFocus={() => changeFocus(true)}
@@ -133,7 +145,9 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
             />
             {idle ? <HowToSteps /> : null}
             {previous ? <NearestAddressButton selecting onFound={selectAddress} /> : null}
-            {setHome.isPending ? <LoadingState label="Changement de maison…" /> : null}
+            {setHome.isPending ? (
+              <LoadingState label={t('Changement de maison…', 'Changing home…')} />
+            ) : null}
             {setHome.error ? (
               <Text accessibilityRole="alert" color="danger">
                 {setHome.error.message}
@@ -141,7 +155,9 @@ export function SearchScreen({ previous }: { previous?: AddressKey } = {}) {
             ) : null}
             {showList ? (
               <Text variant="caption" color="textMuted" bold>
-                {searching ? 'Résultats' : 'Recherches récentes'}
+                {searching
+                  ? t('Résultats', 'Results')
+                  : t('Recherches récentes', 'Recent searches')}
               </Text>
             ) : null}
           </View>

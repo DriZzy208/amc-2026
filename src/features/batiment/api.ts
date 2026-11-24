@@ -1,6 +1,7 @@
 import { ApiError, ckanSql, mock, RESOURCES, sqlString } from '@/shared/api';
 import { USE_MOCKS } from '@/shared/config/data';
 import { DEMO_BUILDINGS, DEMO_PERMITS, isAmbiguousAddress, loadAddress } from '@/shared/data';
+import { t } from '@/shared/i18n';
 import {
   bareAddressKey,
   isLinkedCity,
@@ -28,7 +29,7 @@ const LEAD_RESOURCE = 'dd23658a-23d3-428e-adda-f76b62cbd144';
 
 export async function getAddress(key: AddressKey): Promise<AddressRecord> {
   const address = await loadAddress(key);
-  if (!address) throw new Error('Adresse introuvable');
+  if (!address) throw new Error(t('Adresse introuvable', 'Address not found'));
   return address;
 }
 
@@ -44,14 +45,22 @@ function toNumber(value: string | null): number | null {
 
 const CITY_TIMEOUT_MS = 10_000;
 
-/** Runs a query on the City's API; any failure becomes an error whose message states the cause in French. */
+/** Runs a query on the City's API; any failure becomes an error whose message states the cause. */
 async function citySql<T>(sql: string): Promise<T[]> {
   let timer: ReturnType<typeof setTimeout> | undefined;
   // Cancels the request once it is given up on, so a slow answer does not keep downloading.
   const controller = new AbortController();
   const timeout = new Promise<never>((_, reject) => {
     timer = setTimeout(
-      () => reject(new Error('Les données de la Ville ont mis trop de temps à répondre.')),
+      () =>
+        reject(
+          new Error(
+            t(
+              'Les données de la Ville ont mis trop de temps à répondre.',
+              'The City’s data took too long to respond.',
+            ),
+          ),
+        ),
       CITY_TIMEOUT_MS,
     );
   });
@@ -60,19 +69,35 @@ async function citySql<T>(sql: string): Promise<T[]> {
   } catch (error) {
     if (error instanceof ApiError && error.status >= 400) {
       throw new Error(
-        `Le serveur de données de la Ville a répondu par une erreur (${error.status}).`,
+        t(
+          `Le serveur de données de la Ville a répondu par une erreur (${error.status}).`,
+          `The City’s data server returned an error (${error.status}).`,
+        ),
       );
     }
     if (error instanceof ApiError) {
-      throw new Error(`L’API de la Ville a refusé la requête : ${error.message}`);
+      throw new Error(
+        t(
+          `L’API de la Ville a refusé la requête : ${error.message}`,
+          `The City’s API rejected the request: ${error.message}`,
+        ),
+      );
     }
     if (error instanceof TypeError) {
-      throw new Error('Pas de connexion Internet : impossible de joindre les données de la Ville.');
+      throw new Error(
+        t(
+          'Pas de connexion Internet : impossible de joindre les données de la Ville.',
+          'No internet connection: cannot reach the City’s data.',
+        ),
+      );
     }
     // A body that is not JSON (a Wi-Fi login page, a proxy error): the raw parser message is in English.
     if (error instanceof SyntaxError) {
       throw new Error(
-        'Les données de la Ville sont illisibles pour le moment. Réessayez plus tard.',
+        t(
+          'Les données de la Ville sont illisibles pour le moment. Réessayez plus tard.',
+          'The City’s data cannot be read right now. Try again later.',
+        ),
       );
     }
     throw error;

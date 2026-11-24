@@ -1,46 +1,88 @@
 import type { ActionId, WorkType } from '@/shared/domain';
 
-import { WORK_TYPE_LABELS } from './labels.ts';
+import { t } from '../../shared/i18n/t.ts';
+
+import { workTypeLabel } from './labels.ts';
 import type { CarnetWork } from './types';
 
-type WorkOption = { id: string; label: string; type: WorkType; actionId?: ActionId };
+type WorkOption = { id: string; readonly label: string; type: WorkType; actionId?: ActionId };
 
+// Labels are getters, so they follow the active language.
 export const WORK_OPTIONS: WorkOption[] = [
   {
     id: 'backflow',
     type: 'backflow',
-    label: WORK_TYPE_LABELS.backflow,
+    get label() {
+      return workTypeLabel('backflow');
+    },
     actionId: 'backflow-valve',
   },
   {
     id: 'sump-pump',
     type: 'sump-pump',
-    label: WORK_TYPE_LABELS['sump-pump'],
+    get label() {
+      return workTypeLabel('sump-pump');
+    },
     actionId: 'sump-pump',
   },
-  { id: 'barrier', type: 'barrier', label: WORK_TYPE_LABELS.barrier, actionId: 'barrier' },
+  {
+    id: 'barrier',
+    type: 'barrier',
+    get label() {
+      return workTypeLabel('barrier');
+    },
+    actionId: 'barrier',
+  },
   {
     id: 'drain-check',
     type: 'drain',
-    label: 'Inspection du drain français',
+    get label() {
+      return t('Inspection du drain français', 'French drain inspection');
+    },
     actionId: 'drain-check',
   },
-  { id: 'drain', type: 'drain', label: 'Autres travaux de drain français' },
-  { id: 'foundation', type: 'foundation', label: WORK_TYPE_LABELS.foundation },
-  { id: 'roof', type: 'roof', label: WORK_TYPE_LABELS.roof },
+  {
+    id: 'drain',
+    type: 'drain',
+    get label() {
+      return t('Autres travaux de drain français', 'Other French drain work');
+    },
+  },
+  {
+    id: 'foundation',
+    type: 'foundation',
+    get label() {
+      return workTypeLabel('foundation');
+    },
+  },
+  {
+    id: 'roof',
+    type: 'roof',
+    get label() {
+      return workTypeLabel('roof');
+    },
+  },
   {
     id: 'resilience-diagnosis',
     type: 'other',
-    label: 'Diagnostic de résilience',
+    get label() {
+      return t('Diagnostic de résilience', 'Resilience assessment');
+    },
     actionId: 'resilience-diagnosis',
   },
-  { id: 'other', type: 'other', label: WORK_TYPE_LABELS.other },
+  {
+    id: 'other',
+    type: 'other',
+    get label() {
+      return workTypeLabel('other');
+    },
+  },
 ];
 
 export function workLabel(work: CarnetWork): string {
-  if (!work.actionId) return WORK_TYPE_LABELS[work.type];
+  if (!work.actionId) return workTypeLabel(work.type);
   return (
     WORK_OPTIONS.find((option) => option.actionId === work.actionId && option.type === work.type)
-      ?.label ?? WORK_TYPE_LABELS[work.type]
+      ?.label ?? workTypeLabel(work.type)
   );
 }

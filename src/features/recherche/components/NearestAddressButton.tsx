@@ -5,6 +5,7 @@ import { beginHomeReplacement, useHome, useSetHome } from '@/features/carnet';
 import type { AddressRecord } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Button, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { useNearestAddress } from '../hooks';
 
@@ -36,18 +37,28 @@ export function NearestAddressButton({
   return (
     <View style={{ gap: spacing.xs }}>
       <Button
-        title={selecting ? 'Utiliser ma position' : 'Choisir une maison'}
+        title={
+          selecting
+            ? t('Utiliser ma position', 'Use my location')
+            : t('Choisir une maison', 'Choose a home')
+        }
         variant="secondary"
         loading={home.isPending || nearest.isPending || setHome.isPending}
         disabled={Boolean(home.error)}
         onPress={locate}
       />
       {home.error ? (
-        <Button title="Réessayer de charger ma maison" onPress={() => home.refetch()} />
+        <Button
+          title={t('Réessayer de charger ma maison', 'Try loading my home again')}
+          onPress={() => home.refetch()}
+        />
       ) : null}
       {setHome.error ? (
         <Text variant="caption" color="danger">
-          Impossible d’enregistrer votre maison. Réessayez.
+          {t(
+            'Impossible d’enregistrer votre maison. Réessayez.',
+            'Could not save your home. Try again.',
+          )}
         </Text>
       ) : null}
       {nearest.error ? (
@@ -57,7 +68,7 @@ export function NearestAddressButton({
       ) : null}
       {nearest.isSuccess && nearest.data === null ? (
         <Text variant="caption" color="textMuted">
-          Aucune adresse trouvée près de vous
+          {t('Aucune adresse trouvée près de vous', 'No address found near you')}
         </Text>
       ) : null}
     </View>

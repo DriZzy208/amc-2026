@@ -2,6 +2,7 @@ import { View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { CITY } from '../cityColors';
 
@@ -19,7 +20,7 @@ export function NoSectors({ topInset }: { topInset: number }) {
       }}>
       <Icon name="map" size={40} color="textMuted" scheme="dark" />
       <Text variant="subtitle" center style={{ color: CITY.text }}>
-        Aucun secteur pour ce filtre
+        {t('Aucun secteur pour ce filtre', 'No area for this filter')}
       </Text>
     </View>
   );

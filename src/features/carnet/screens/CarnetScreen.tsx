@@ -5,6 +5,7 @@ import { buildingType, StatIllustration, useAddress, useBuilding } from '@/featu
 import { civicLabel, type AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Button, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { buildingKind, FicheScene } from '../components/FicheScene';
 import { ResilienceCard } from '../components/ResilienceCard';
@@ -31,7 +32,10 @@ function NoHome() {
       <View style={{ alignItems: 'center', gap: spacing.lg }}>
         <StatIllustration name="house" size={HOUSE_SIZE} color="primary" />
         <Text color="textMuted" style={{ textAlign: 'center' }}>
-          Trouvez votre maison pour commencer votre carnet.
+          {t(
+            'Trouvez votre maison pour commencer votre carnet.',
+            'Find your home to start your home log.',
+          )}
         </Text>
         <Pressable
           accessibilityRole="link"
@@ -40,7 +44,7 @@ function NoHome() {
           onPress={() => router.push({ pathname: '/recherche', params: { focus: Date.now() } })}
           style={({ pressed }) => ({ opacity: pressed ? 0.6 : 1 })}>
           <Text variant="subtitle" color="primary" style={{ textDecorationLine: 'underline' }}>
-            Rechercher mon adresse
+            {t('Rechercher mon adresse', 'Search my address')}
           </Text>
         </Pressable>
       </View>
@@ -71,7 +75,7 @@ function HomeRecord({ addressKey }: { addressKey: AddressKey }) {
         />
         <ResilienceCard addressKey={addressKey} />
         <Button
-          title="Ce n’est pas ma maison"
+          title={t('Ce n’est pas ma maison', 'This is not my home')}
           variant="secondary"
           fullWidth
           loading={removeHome.isPending}

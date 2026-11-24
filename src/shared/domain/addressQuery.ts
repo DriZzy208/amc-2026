@@ -20,7 +20,9 @@ const ABBREVIATIONS: Record<string, string> = {
 const PARTICLES = new Set(['d', 'de', 'des', 'du', 'l', 'la', 'le', 'les']);
 
 export function parseAddressQuery(raw: string): AddressQuery {
-  const text = normalizeStreet(raw).replace(/[’',.]/g, ' ').trim();
+  const text = normalizeStreet(raw)
+    .replace(/[’',.]/g, ' ')
+    .trim();
   const match = text.match(/^(\d+[a-z]?)(?:\s*[-–]\s*\d+[a-z]?)?(?:\s+(.*))?$/);
   // "36e" is a numbered street, not a civic number with a letter.
   const hasCivic = match !== null && !match[1].endsWith('e');

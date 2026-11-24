@@ -3,6 +3,7 @@ import { FlatList } from 'react-native';
 import { isLinkedCity, type AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { EmptyState, LoadingState, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { useAddress, useHistory } from '../hooks';
 import { HistoryRow } from './HistoryRow';
@@ -18,7 +19,13 @@ export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
 
   if (isPending) return <LoadingState />;
   if (error) {
-    return <NotFoundNotice title="Aucun permis trouvé" cause={error.message} onRetry={refetch} />;
+    return (
+      <NotFoundNotice
+        title={t('Aucun permis trouvé', 'No permits found')}
+        cause={error.message}
+        onRetry={refetch}
+      />
+    );
   }
 
   return (
@@ -34,17 +41,27 @@ export function HistorySection({ addressKey }: { addressKey: AddressKey }) {
       ListHeaderComponent={
         noPermitData && data && data.length > 0 ? (
           <Text variant="caption" color="textMuted">
-            Permis non disponibles pour cette ville.
+            {t('Permis non disponibles pour cette ville.', 'Permits not available for this city.')}
           </Text>
         ) : undefined
       }
       ListEmptyComponent={
         <EmptyState
-          title={noPermitData ? 'Permis non disponibles' : 'Aucun permis ni travaux'}
+          title={
+            noPermitData
+              ? t('Permis non disponibles', 'Permits not available')
+              : t('Aucun permis ni travaux', 'No permits or work')
+          }
           message={
             noPermitData
-              ? 'Les données de la Ville de Montréal ne couvrent pas les permis de cette ville. Les travaux que vous ajoutez dans votre carnet apparaîtront ici.'
-              : 'La Ville n’a aucun permis de construction à cette adresse depuis 1990. Les travaux que vous ajoutez dans votre carnet apparaîtront ici.'
+              ? t(
+                  'Les données de la Ville de Montréal ne couvrent pas les permis de cette ville. Les travaux que vous ajoutez dans votre carnet apparaîtront ici.',
+                  'The City of Montréal’s data does not cover this city’s permits. Work you add to your home log will show up here.',
+                )
+              : t(
+                  'La Ville n’a aucun permis de construction à cette adresse depuis 1990. Les travaux que vous ajoutez dans votre carnet apparaîtront ici.',
+                  'The City has no building permit at this address since 1990. Work you add to your home log will show up here.',
+                )
           }
           icon="history"
         />

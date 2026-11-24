@@ -11,6 +11,7 @@ import Svg, { Path } from 'react-native-svg';
 
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 /** A decorative construction pattern; progress remains available to screen readers. */
 export function WorkProgressCard({ completed, total }: { completed: number; total: number }) {
@@ -47,16 +48,21 @@ export function WorkProgressCard({ completed, total }: { completed: number; tota
   return (
     <View style={{ gap: spacing.md }}>
       <Text variant="subtitle" numberOfLines={1} adjustsFontSizeToFit>
-        {completed}/{total} travaux accomplis
+        {t(`${completed}/${total} travaux accomplis`, `${completed}/${total} jobs done`)}
       </Text>
       <View
         accessible
         onLayout={(event) => setTrackWidth(event.nativeEvent.layout.width)}
         accessibilityRole="progressbar"
-        accessibilityLabel="Progression des travaux accomplis"
+        accessibilityLabel={t('Progression des travaux accomplis', 'Progress of completed work')}
         accessibilityValue={
           percent === null
-            ? { text: 'Aucun travail suggéré selon les données disponibles' }
+            ? {
+                text: t(
+                  'Aucun travail suggéré selon les données disponibles',
+                  'No work suggested from the available data',
+                ),
+              }
             : { min: 0, max: 100, now: percent }
         }
         style={{

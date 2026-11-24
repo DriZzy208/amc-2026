@@ -3,6 +3,7 @@ import { View } from 'react-native';
 import { riskColor, riskLabel, type RiskLevel } from '@/shared/domain';
 import { useTheme, type ColorName } from '@/shared/theme';
 import { Icon, Text, type IconName } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { TABULAR } from '../tabular';
 
@@ -61,7 +62,7 @@ export function RiskRow({
           />
         ) : null}
         <Text bold color={ink} style={TABULAR}>
-          {scored ? riskLabel(level) : (value ?? 'Non évalué')}
+          {scored ? riskLabel(level) : (value ?? t('Non évalué', 'Not assessed'))}
         </Text>
       </View>
     </View>

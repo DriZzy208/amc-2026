@@ -1,5 +1,6 @@
 import { BRANDS, buildBrandId, resetActiveBrand, setActiveBrand, useBrand } from '@/shared/brand';
 import { Button, EmptyState, Screen, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { BrandOption } from '../components/BrandOption';
 import { BrandPreview } from '../components/BrandPreview';
@@ -14,13 +15,16 @@ export function BrandSwitcherScreen() {
   const brand = useBrand();
   const buildBrand = BRANDS[buildBrandId];
 
-  if (OPTIONS.length === 0) return <EmptyState title="Aucune marque enregistrée" />;
+  if (OPTIONS.length === 0)
+    return <EmptyState title={t('Aucune marque enregistrée', 'No brand registered')} />;
 
   return (
     <Screen scroll edges={['bottom']}>
       <Text color="textMuted">
-        Une seule app, aux couleurs de chaque ville : couleurs, police et icônes changent, les
-        écrans restent les mêmes.
+        {t(
+          'Une seule app, aux couleurs de chaque ville : couleurs, police et icônes changent, les écrans restent les mêmes.',
+          'One app, in each city’s colors: colors, font and icons change, the screens stay the same.',
+        )}
       </Text>
       {OPTIONS.map((option) => (
         <BrandOption
@@ -34,12 +38,15 @@ export function BrandSwitcherScreen() {
       {brand.id !== buildBrandId ? (
         <Button
           variant="ghost"
-          title={`Revenir à ${buildBrand.cityName}`}
+          title={t(`Revenir à ${buildBrand.cityName}`, `Back to ${buildBrand.cityName}`)}
           onPress={resetActiveBrand}
         />
       ) : null}
       <Text variant="caption" color="textMuted">
-        Démo : les adresses et les données restent celles de l’île de Montréal.
+        {t(
+          'Démo : les adresses et les données restent celles de l’île de Montréal.',
+          'Demo: addresses and data stay those of the island of Montréal.',
+        )}
       </Text>
     </Screen>
   );

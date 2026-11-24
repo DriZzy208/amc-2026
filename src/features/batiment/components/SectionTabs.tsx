@@ -3,13 +3,14 @@ import { Animated, Pressable, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
 import { Text } from '@/shared/ui';
+import { t, type Localized } from '@/shared/i18n';
 
 import type { BuildingSection } from '../types';
 
-const SECTIONS: { id: BuildingSection; label: string }[] = [
-  { id: 'summary', label: 'Résumé' },
-  { id: 'history', label: 'Historique' },
-  { id: 'plan', label: 'Plan d’action' },
+const SECTIONS: { id: BuildingSection; label: Localized }[] = [
+  { id: 'summary', label: { fr: 'Résumé', en: 'Summary' } },
+  { id: 'history', label: { fr: 'Historique', en: 'History' } },
+  { id: 'plan', label: { fr: 'Plan d’action', en: 'Action plan' } },
 ];
 
 /** Segmented control: the selected section is a white outlined button with green text, City style, that slides. */
@@ -73,7 +74,7 @@ export function SectionTabs({
             onPress={() => onChange(section.id)}
             style={{ flex: 1, alignItems: 'center', paddingVertical: spacing.sm }}>
             <Text bold={selected} color={selected ? 'primary' : 'textMuted'}>
-              {section.label}
+              {t(section.label)}
             </Text>
           </Pressable>
         );

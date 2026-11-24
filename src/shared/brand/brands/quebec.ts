@@ -8,7 +8,10 @@ export const quebec: Brand = {
   id: 'quebec',
   appName: 'InfoImmo',
   cityName: 'Québec',
-  tagline: 'Connais ta maison. Protège-la.',
+  tagline: {
+    fr: 'Connais ta maison. Protège-la.',
+    en: 'Know your home. Protect it.',
+  },
   colors: {
     light: {
       primary: '#8A6100',
@@ -33,12 +36,19 @@ export const quebec: Brand = {
   },
   icons: { set: 'feather' },
   copy: {
-    welcomeTitle: 'Connais ta maison. Protège-la.',
-    welcomeBody:
-      'Cherche ton adresse pour voir le risque d’inondation, les permis et les gestes qui protègent ton sous-sol.',
-    cityTabLabel: 'Ville',
-    cityIntro:
-      'Les secteurs où le plus de bâtiments à risque n’ont pas encore de clapet antiretour connu.',
+    welcomeTitle: {
+      fr: 'Connais ta maison. Protège-la.',
+      en: 'Know your home. Protect it.',
+    },
+    welcomeBody: {
+      fr: 'Cherche ton adresse pour voir le risque d’inondation, les permis et les gestes qui protègent ton sous-sol.',
+      en: 'Search your address to see the flood risk, the permits and the steps that protect your basement.',
+    },
+    cityTabLabel: { fr: 'Ville', en: 'City' },
+    cityIntro: {
+      fr: 'Les secteurs où le plus de bâtiments à risque n’ont pas encore de clapet antiretour connu.',
+      en: 'The areas where the most at-risk buildings have no known backwater valve yet.',
+    },
   },
   programs: [],
   map: { latitude: 46.8139, longitude: -71.208, latitudeDelta: 0.25, longitudeDelta: 0.25 },

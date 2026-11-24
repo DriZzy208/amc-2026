@@ -1,14 +1,19 @@
 import type { Risk } from '@/shared/domain';
+import type { Localized } from '@/shared/i18n';
 
 /** Measures of the building action plan that a campaign can target, or all of them together. */
 export type Measure = 'all' | 'backflow' | 'pump' | 'barrier' | 'diagnosis';
 
-export const MEASURES: { id: Measure; label: string; available: boolean }[] = [
-  { id: 'all', label: 'Toutes les mesures', available: true },
-  { id: 'backflow', label: 'Clapet antiretour', available: true },
-  { id: 'pump', label: 'Pompe avec batterie', available: true },
-  { id: 'barrier', label: 'Batardeau', available: true },
-  { id: 'diagnosis', label: 'Diagnostic de résilience', available: true },
+export const MEASURES: { id: Measure; label: Localized; available: boolean }[] = [
+  { id: 'all', label: { fr: 'Toutes les mesures', en: 'All measures' }, available: true },
+  { id: 'backflow', label: { fr: 'Clapet antiretour', en: 'Backwater valve' }, available: true },
+  { id: 'pump', label: { fr: 'Pompe avec batterie', en: 'Pump with battery' }, available: true },
+  { id: 'barrier', label: { fr: 'Batardeau', en: 'Flood barrier' }, available: true },
+  {
+    id: 'diagnosis',
+    label: { fr: 'Diagnostic de résilience', en: 'Resilience assessment' },
+    available: true,
+  },
 ];
 
 /**

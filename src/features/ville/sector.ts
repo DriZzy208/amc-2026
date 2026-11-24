@@ -4,6 +4,7 @@ import {
   type CityBoroughId,
   type Sector,
 } from '@/shared/domain';
+import { intlLocale } from '@/shared/i18n';
 
 /** Appends a 2-hex-digit alpha to a #RRGGBB theme color. */
 export function withAlpha(hex: string, alpha: string): string {
@@ -32,5 +33,5 @@ export function protectedShare(sector: Sector): number {
 }
 
 export function formatCount(value: number): string {
-  return value.toLocaleString('fr-CA');
+  return value.toLocaleString(intlLocale());
 }

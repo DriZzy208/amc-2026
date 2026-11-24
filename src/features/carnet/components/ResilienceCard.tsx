@@ -5,6 +5,7 @@ import { useActionChecklist } from '@/features/batiment';
 import type { AddressKey } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, ErrorState, LoadingState, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { useDoneActions, useLegacyDoneActions, useSetActionCompleted } from '../hooks';
 import { WorkProgressCard } from './WorkProgressCard';
@@ -21,7 +22,7 @@ export function ResilienceCard({ addressKey }: { addressKey: AddressKey }) {
   if (plan.isPending || done.isPending || legacy.isPending) {
     return (
       <View>
-        <LoadingState label="Chargement des gestes…" />
+        <LoadingState label={t('Chargement des gestes…', 'Loading steps…')} />
       </View>
     );
   }
@@ -29,9 +30,14 @@ export function ResilienceCard({ addressKey }: { addressKey: AddressKey }) {
   if (error || !plan.data || !done.data) {
     return (
       <Card>
-        <Text variant="subtitle">Gestes et progression indisponibles</Text>
+        <Text variant="subtitle">
+          {t('Gestes et progression indisponibles', 'Steps and progress unavailable')}
+        </Text>
         <ErrorState
-          error={error ?? new Error('Impossible de calculer les gestes.')}
+          error={
+            error ??
+            new Error(t('Impossible de calculer les gestes.', 'Could not compute the steps.'))
+          }
           onRetry={() => {
             plan.refetch();
             done.refetch();
@@ -45,7 +51,9 @@ export function ResilienceCard({ addressKey }: { addressKey: AddressKey }) {
   if (plan.data.length === 0) {
     return (
       <Card>
-        <Text color="textMuted">Vous n’avez aucun travail recommandé.</Text>
+        <Text color="textMuted">
+          {t('Vous n’avez aucun travail recommandé.', 'No work is recommended for your home.')}
+        </Text>
       </Card>
     );
   }
@@ -67,13 +75,15 @@ export function ResilienceCard({ addressKey }: { addressKey: AddressKey }) {
           }}
         />
         <Text variant="subtitle" style={{ flexShrink: 1 }}>
-          Suggestion de travaux
+          {t('Suggestion de travaux', 'Suggested work')}
         </Text>
       </View>
       {legacy.data ? (
         <Text color="textMuted">
-          Les anciennes coches manuelles ne comptent plus. Vos travaux et photos sont conservés.
-          Validez un geste pour enregistrer le travail correspondant.
+          {t(
+            'Les anciennes coches manuelles ne comptent plus. Vos travaux et photos sont conservés. Validez un geste pour enregistrer le travail correspondant.',
+            'Old manual checkmarks no longer count. Your work and photos are kept. Check a step to save the matching work.',
+          )}
         </Text>
       ) : null}
       {update.error ? (

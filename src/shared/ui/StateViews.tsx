@@ -1,6 +1,7 @@
 import { ActivityIndicator, View } from 'react-native';
 
 import { useTheme } from '@/shared/theme';
+import { t } from '@/shared/i18n';
 
 import { Button } from './Button';
 import { Icon } from './Icon';
@@ -58,14 +59,17 @@ export function EmptyState({
 }
 
 export function ErrorState({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
-  const message = error instanceof Error ? error.message : 'Une erreur est survenue.';
+  const message =
+    error instanceof Error ? error.message : t('Une erreur est survenue.', 'Something went wrong.');
   return (
     <Centered>
       <Icon name="error" size={40} color="danger" />
       <Text color="textMuted" center>
         {message}
       </Text>
-      {onRetry ? <Button title="Réessayer" variant="secondary" onPress={onRetry} /> : null}
+      {onRetry ? (
+        <Button title={t('Réessayer', 'Try again')} variant="secondary" onPress={onRetry} />
+      ) : null}
     </Centered>
   );
 }

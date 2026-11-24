@@ -4,6 +4,7 @@ import rawCitySectors from '@/assets/data/citywide/sectors.json';
 import { mock } from '@/shared/api';
 import { SECTORS, type LatLng, type SectorRecord } from '@/shared/data';
 import type { Sector } from '@/shared/domain';
+import { t } from '@/shared/i18n';
 
 import { QUARTIERS, sectorIdOf } from './quartiers';
 import { computeSectorStats, type SectorStats } from './sectorStats';
@@ -41,7 +42,7 @@ export async function getSector(id: string): Promise<Sector> {
   const record = SECTORS.find((s) => s.id === id);
   if (record) return mock(toSector(record));
   const city = CITY_SECTORS.find((s) => s.id === id);
-  if (!city) throw new Error('Secteur introuvable');
+  if (!city) throw new Error(t('Secteur introuvable', 'Area not found'));
   return mock(citySector(city));
 }
 

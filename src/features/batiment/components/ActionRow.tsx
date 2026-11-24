@@ -15,6 +15,7 @@ import { getSubsidy } from '@/shared/data';
 import type { Action } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { CostPill } from './CostPill';
 import { StatIllustration } from './StatIllustration';
@@ -113,7 +114,10 @@ export function ActionRow({
         </Text>
         <CostPill
           amount={action.estimatedCost}
-          accessibilityLabel={`Coût estimé : ${action.estimatedCost}`}
+          accessibilityLabel={t(
+            `Coût estimé : ${action.estimatedCost}`,
+            `Estimated cost: ${action.estimatedCost}`,
+          )}
         />
         <Text style={{ marginTop: spacing.xs }}>{action.why}</Text>
 
@@ -134,8 +138,8 @@ export function ActionRow({
               <Icon name="shield" size={spacing.lg} color="textMuted" />
               <Text bold style={{ flex: 1 }}>
                 {subsidies.length > 1
-                  ? `${subsidies.length} programmes d’aide`
-                  : '1 programme d’aide'}
+                  ? t(`${subsidies.length} programmes d’aide`, `${subsidies.length} aid programs`)
+                  : t('1 programme d’aide', '1 aid program')}
               </Text>
               <View style={{ transform: [{ rotate: aidOpen ? '90deg' : '0deg' }] }}>
                 <Icon name="chevron-right" size={spacing.lg} color="primary" />

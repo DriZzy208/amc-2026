@@ -4,6 +4,7 @@ import { View } from 'react-native';
 import { riskLabel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Card, ErrorState, LoadingState, Screen, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { ProtectionCard } from '../components/ProtectionCard';
 import { RiskDot } from '../components/RiskDot';
@@ -38,14 +39,14 @@ export function SectorScreen({ id }: { id: string }) {
       />
       <Text color="textMuted">
         {hasPermitData(data) && protectedShare(data) < PRIORITY_THRESHOLD
-          ? `${borough} · Prioritaire`
+          ? `${borough} · ${t('Prioritaire', 'Priority')}`
           : borough}
       </Text>
       <ProtectionCard sector={data} level={flood} />
       <View style={{ flexDirection: 'row', gap: spacing.md }}>
         <Card style={{ flex: 1 }}>
           <Text variant="caption" color="textMuted">
-            Inondation
+            {t('Inondation', 'Flooding')}
           </Text>
           {flood === undefined ? (
             <Text variant="subtitle">—</Text>
@@ -60,7 +61,7 @@ export function SectorScreen({ id }: { id: string }) {
         </Card>
         <Card style={{ flex: 1 }}>
           <Text variant="caption" color="textMuted">
-            Appels pompiers
+            {t('Appels pompiers', 'Fire calls')}
           </Text>
           <Text variant="subtitle" style={[MEDIUM, FIGURE]}>
             {formatCount(data.pastFloodCalls)}

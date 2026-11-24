@@ -448,7 +448,8 @@ test('keeps a completed valve in the personal checklist while the public plan ad
       "import { isProgramAvailable } from '@/shared/data';",
       'const isProgramAvailable = () => true;',
     )
-    .replace("import { rainLevel } from './riskSummary';", 'const rainLevel = (rain) => rain;');
+    .replace("import { rainLevel } from './riskSummary';", 'const rainLevel = (rain) => rain;')
+    .replace("import { t } from '@/shared/i18n';", 'const t = (fr) => fr;');
   const code = stripTypeScriptTypes(source);
   const { buildActionPlan, buildActionChecklist } = await import(
     `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`

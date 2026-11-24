@@ -4,16 +4,27 @@ import { Pressable, StyleSheet, View, Dimensions } from 'react-native';
 import type { ColorName } from '@/shared/theme';
 import { useTheme } from '@/shared/theme';
 import { Icon, Text, type IconName } from '@/shared/ui';
+import { t, type Localized } from '@/shared/i18n';
 
 import { formatIsoDate } from '../formatDate';
 import type { HistoryEntry } from '../types';
 // A plain City permit is the common case: its tag has no icon. Verified and declared works keep theirs.
-const BADGES: Record<HistoryEntry['source'], { label: string; color: ColorName; icon?: IconName }> =
-  {
-    permit: { label: 'Permis de la Ville', color: 'textMuted' },
-    'permit-verified': { label: 'Vérifié par permis', color: 'success', icon: 'verified' },
-    declared: { label: 'Déclaré par vous', color: 'warning', icon: 'tool' },
-  };
+const BADGES: Record<
+  HistoryEntry['source'],
+  { label: Localized; color: ColorName; icon?: IconName }
+> = {
+  permit: { label: { fr: 'Permis de la Ville', en: 'City permit' }, color: 'textMuted' },
+  'permit-verified': {
+    label: { fr: 'Vérifié par permis', en: 'Verified by permit' },
+    color: 'success',
+    icon: 'verified',
+  },
+  declared: {
+    label: { fr: 'Déclaré par vous', en: 'Declared by you' },
+    color: 'warning',
+    icon: 'tool',
+  },
+};
 
 const PREVIEW_LINES = 2;
 // Past this length the detail likely exceeds the preview lines, so it can be expanded.
@@ -48,7 +59,7 @@ export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean
         }}>
         {badge.icon ? <Icon name={badge.icon} size={16} color={badge.color} /> : null}
         <Text variant="caption" bold>
-          {badge.label}
+          {t(badge.label)}
         </Text>
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.sm }}>
@@ -67,7 +78,9 @@ export function HistoryRow({ entry, last }: { entry: HistoryEntry; last: boolean
               accessibilityRole="button"
               style={{ alignSelf: 'flex-start' }}>
               <Text variant="caption" bold color="primary">
-                {expanded ? 'Voir moins' : 'Voir le texte complet'}
+                {expanded
+                  ? t('Voir moins', 'Show less')
+                  : t('Voir le texte complet', 'Show full text')}
               </Text>
             </Pressable>
           ) : null}

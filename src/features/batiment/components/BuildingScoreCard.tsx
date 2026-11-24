@@ -3,6 +3,7 @@ import { Alert, Pressable, View } from 'react-native';
 import { riskLabel } from '@/shared/domain';
 import { useTheme } from '@/shared/theme';
 import { Icon, Text } from '@/shared/ui';
+import { t } from '@/shared/i18n';
 
 import { scoreLevel, type BuildingScore } from '../buildingScore';
 import { lessExposedShare } from '../scoreRank';
@@ -11,18 +12,30 @@ import { ScoreArc } from './ScoreArc';
 function levelText(score: BuildingScore) {
   const low = riskLabel(scoreLevel(score.low));
   const high = riskLabel(scoreLevel(score.high));
-  return low === high ? low : `${low} à ${high.toLowerCase()}`;
+  return low === high
+    ? low
+    : t(`${low} à ${high.toLowerCase()}`, `${low} to ${high.toLowerCase()}`);
 }
 
-const EXPLANATION =
-  'Inondation, chaleur, tempêtes, sécheresse et plomb réunis. Plus le score est haut, plus l’adresse est exposée.';
-
 function explanation(score: BuildingScore | null) {
-  if (!score) return EXPLANATION;
+  const base = t(
+    'Inondation, chaleur, tempêtes, sécheresse et plomb réunis. Plus le score est haut, plus l’adresse est exposée.',
+    'Flooding, heat, storms, drought and lead combined. The higher the score, the more exposed the address.',
+  );
+  if (!score) return base;
   const share = lessExposedShare(score);
   const rank =
-    share === null ? '' : `\n\nPlus exposée que ${share} % des adresses couvertes par l’app.`;
-  return `${EXPLANATION}${rank}\n\nDonnées disponibles : ${score.coverage} %`;
+    share === null
+      ? ''
+      : t(
+          `\n\nPlus exposée que ${share} % des adresses couvertes par l’app.`,
+          `\n\nMore exposed than ${share}% of the addresses the app covers.`,
+        );
+  return (
+    base +
+    rank +
+    t(`\n\nDonnées disponibles : ${score.coverage} %`, `\n\nData available: ${score.coverage}%`)
+  );
 }
 
 /** The headline of the sheet, straight on the page: overall score on a gauge, the explanation behind a help button. */
@@ -45,12 +58,12 @@ export function BuildingScoreCard({
           justifyContent: 'center',
           gap: spacing.sm,
         }}>
-        <Text variant="subtitle">Risque global</Text>
+        <Text variant="subtitle">{t('Risque global', 'Overall risk')}</Text>
         <Pressable
           accessibilityRole="button"
-          accessibilityLabel="Comment le score est calculé"
+          accessibilityLabel={t('Comment le score est calculé', 'How the score is computed')}
           hitSlop={spacing.md}
-          onPress={() => Alert.alert('Risque global', explanation(score))}>
+          onPress={() => Alert.alert(t('Risque global', 'Overall risk'), explanation(score))}>
           <Icon name="help" size={18} color="textMuted" />
         </Pressable>
       </View>
@@ -65,10 +78,13 @@ export function BuildingScoreCard({
       ) : (
         <>
           <Text variant="display" center>
-            Non évalué
+            {t('Non évalué', 'Not assessed')}
           </Text>
           <Text color="textMuted" center>
-            Le score d’inondation manque pour cette adresse.
+            {t(
+              'Le score d’inondation manque pour cette adresse.',
+              'The flood score is missing for this address.',
+            )}
           </Text>
         </>
       )}
