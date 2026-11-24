@@ -142,7 +142,8 @@ export const DEMO_PERMITS: Record<AddressKey, Permit[]> = {
       id: '3003213774',
       date: '2022-12-06',
       type: 'Aménagement de terrain',
-      description: 'Travaux de rénovation en cour avant (entrée, mur de soutènement, allée de garage)',
+      description:
+        'Travaux de rénovation en cour avant (entrée, mur de soutènement, allée de garage)',
       category: 'other',
     },
   ],

@@ -9,7 +9,7 @@ pip install -r scripts/data/requirements.txt
 python scripts/data/build_data.py
 ```
 
-## Étapes (voir `docs/TECH.md`)
+## Étapes
 
 1. Télécharger les adresses ponctuelles, la vulnérabilité 2025 (SHP C5), les cuvettes 2021 et les interventions
    des pompiers dans `scripts/data/.cache/`.
